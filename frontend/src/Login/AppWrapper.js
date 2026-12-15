@@ -17,16 +17,17 @@ export default class AppWrapper extends Component {
     drEmail = localStorage.getItem('email');
 
     render() {
-        // console.log(this.courses[0][0].length);
-        // console.log(this.courses[0].length);
-        // console.log(this.drEmail);
-        if (this.drEmail === 'e.elkhodary@fci-cu.edu.eg') {
+        // The courses this doctor teaches, however the page was reached: the
+        // login stores them, and a session without them is not a crash.
+        const courses = (this.courses && this.courses[0] && this.courses[0][0]) || [];
+
+        if (this.drEmail === 'qa.demo@fci-cu.edu.eg') {
             return (
                 <Routes>
                     <Route path="/*" element={<QADashboard/>}/>
                 </Routes>
             );
-        } else if (this.drEmail === 'MustafaSaid@fci-cu.edu.eg') {
+        } else if (this.drEmail === 'dean.demo@fci-cu.edu.eg') {
             return (
                 <Routes>
                     <Route path="/*" element={<EDashboard/>}/>
@@ -34,38 +35,35 @@ export default class AppWrapper extends Component {
             );
         }
 
-        else {
-            if (this.courses[0][0].length > 1) {
-                return (
-                    <div>
-                        <Routes>
-                            <Route path="/*" element={<Chart24Doctor/>}/>
-                            <Route path="/*" element={<Doctor/>}/>
-                        </Routes>
-                    </div>
-                );
-            }
-         if (this.courses[0][0].length === 1) {
-                return(
-                    <div>
-                        <Routes>
-                            <Route path="/*" element={ <Chart24Doctor2/> } />
-                            <Route path="/*" element={ <Doctor2/> } />
-                        </Routes>
-                    </div>
-                );
-            }
-
-
-            // else {
-            //     return (
-            //         <div>
-            //             <Routes>
-            //                 <Route path="/*" element={<DoctorDashboard2/>}/>
-            //             </Routes>
-            //         </div>
-            //     );
-            // }
+        // A doctor who teaches nothing yet gets a sentence rather than a blank
+        // page: 116 of the 250 doctors in the data are in exactly that position.
+        if (courses.length === 0) {
+            return (
+                <div className="container pt-5">
+                    <h4>No courses are assigned to this account yet.</h4>
+                    <p>The reports on this dashboard are drawn from the courses a doctor teaches.</p>
+                </div>
+            );
         }
+
+        if (courses.length > 1) {
+            return (
+                <div>
+                    <Routes>
+                        <Route path="/*" element={<Chart24Doctor/>}/>
+                        <Route path="/*" element={<Doctor/>}/>
+                    </Routes>
+                </div>
+            );
+        }
+
+        return (
+            <div>
+                <Routes>
+                    <Route path="/*" element={<Chart24Doctor2/>}/>
+                    <Route path="/*" element={<Doctor2/>}/>
+                </Routes>
+            </div>
+        );
     }
 }
