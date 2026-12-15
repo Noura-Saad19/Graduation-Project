@@ -54,7 +54,7 @@ export default class Chart1Dean extends Component {
             <div className="chart1 pt-4">
                 <div className="container1">
                     <div className="column-1 ps-5 ">
-                        <h4>Number of students have not Successeded Over Years</h4>
+                        <h4>Failed course results, by year</h4>
                     </div>
 
                     <div class="dash"></div>
@@ -74,7 +74,8 @@ export default class Chart1Dean extends Component {
                     <XAxis dataKey="name" />
                     <YAxis />
                     <Tooltip />
-                    <Area type="monotone" dataKey="uv" stroke="#8787FF" fill="rgba(135, 135, 255, 1)" />
+                    <Area type="monotone" dataKey="uv" stroke="#8787FF" fill="rgba(135, 135, 255, 1)"
+                          isAnimationActive={false} />
                 </AreaChart>
       </ResponsiveContainer>
             </div>

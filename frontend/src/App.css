@@ -279,3 +279,9 @@ h5
         margin-left: 0 !important;
     }
 }
+
+/* The dashboard grid sits beside the fixed sidebar, which is 250px wide, rather
+   than under it: at 1280 the sidebar was covering the left of every card. */
+.dashboard-page {
+    padding-left: 250px;
+}
