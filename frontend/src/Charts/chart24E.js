@@ -16,15 +16,18 @@ export default class chart24E extends Component {
     }
 
     async componentDidMount() {
-        await axios.get(`${API_BASE}/api/Dashboard/studentPerformance`).then(res => {
-            this.setState({StudentPerformance: Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10)}).catch(() => this.setState({ error: true, loading: false }))
-            console.log(this.state.StudentPerformance);
-        });
+        try {
+            const res = await axios.get(`${API_BASE}/api/Dashboard/studentPerformance`);
+            const res2 = await axios.get(`${API_BASE}/api/Dashboard/doctorPerformance`);
 
-        await axios.get(`${API_BASE}/api/Dashboard/doctorPerformance`).then(res => {
-            this.setState({DoctorPerformance: Number.parseInt(res.data.DoctorPerformance[0].DoctorPerformance, 10)});
-            console.log(this.state.DoctorPerformance);
-        });
+            this.setState({
+                StudentPerformance: Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10),
+                DoctorPerformance: Number.parseInt(res2.data.DoctorPerformance[0].DoctorPerformance, 10),
+                loading: false
+            });
+        } catch (e) {
+            this.setState({ error: true, loading: false });
+        }
 
 
     }

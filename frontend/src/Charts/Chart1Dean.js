@@ -22,20 +22,22 @@ export default class Chart1Dean extends Component {
     async componentDidMount(){
         // One point per row the API returns, in year order. The API decides how
         // many years there are; nothing here assumes a fixed set of five.
-        await axios.get(`${API_BASE}/api/Dashboard/relationBetSuccessYears`).then(res =>
-        {
+        try {
+            const res = await axios.get(`${API_BASE}/api/Dashboard/relationBetSuccessYears`);
             const rows = (res.data && res.data.chart1) || [];
 
             this.setState({
                 data: rows
                     .map(row => ({
                         name: String(row.Years),
-                        uv: Number(row.countSuccess)
+                        uv: Number(row.countFailed)
                     }))
                     .sort((a, b) => a.name.localeCompare(b.name)),
                 loading: false
-            }).catch(() => this.setState({ error: true, loading: false }))
-        });
+            });
+        } catch (e) {
+            this.setState({ error: true, loading: false });
+        }
     }
     render(){
         if (this.state.loading) {
