@@ -5,8 +5,13 @@ The repository carries no data. Every row the application reads is this script's
 output, written with the seed below; run it twice and you get the same bytes.
 
 The people in the data are not real. Names are built from a first and last name
-list, every student's address is first.last@gmail.com, ids run in sequence, and
-GPAs are continuous between 1.000 and 3.999 with no two students alike.
+list, every student's address is first.last@gmail.com, and ids run in sequence.
+
+Every figure is derived from the marks rather than drawn on its own, so the
+reports, the charts and the student records agree with each other: a pass is a
+mark of 50 or more, a GPA is that student's marks on the four point scale,
+attendance follows the marks, and the teaching scores are the marks their
+students reached.
 
 The line format is the one `php artisan warehouse:import` reads:
 
@@ -113,6 +118,15 @@ DEMO_PASSWORD = "FPAUS-demo-2022"
 DEMO_ACCOUNTS = ["qa.demo@fci-cu.edu.eg", "dean.demo@fci-cu.edu.eg"]
 
 
+def grade_points(mark):
+    """The four point scale a mark lands on."""
+    for floor, points in ((90, 4.0), (85, 3.7), (80, 3.3), (75, 3.0), (70, 2.7),
+                          (65, 2.3), (60, 2.0), (55, 1.7), (50, 1.3)):
+        if mark >= floor:
+            return points
+    return 0.0
+
+
 def student_ids(rng):
     """Three thousand ids in year blocks, 2017 to 2021."""
     blocks = {2017: 401, 2018: 400, 2019: 600, 2020: 800, 2021: 800}
@@ -157,10 +171,14 @@ def build_warehouse(rng):
         courses.append({
             "CID": i,
             "CourseName": name,
-            "CreditHours": rng.choice([0, 2, 3]),
+            # Three credit hours, except every fifth course, the lab-style one,
+            # which carries two.
+            "CreditHours": 2 if i % 5 == 0 else 3,
             "HoursNeaded": None,
-            "isElective": "Electives" if rng.random() < 0.42 else None,
-            "isRecorded": 1 if rng.random() < 0.43 else 0,
+            # One course in four is an elective, and an elective is not recorded
+            # on the transcript. Both are properties of the course, not of a row.
+            "isElective": "Electives" if i % 4 == 0 else None,
+            "isRecorded": 0 if i % 4 == 0 else 1,
         })
     tables["courses"] = courses
 
@@ -201,7 +219,9 @@ def build_warehouse(rng):
 
 
     students = []
-    for sid in student_ids(rng):
+    student_dept = {}
+    student_intake = {}
+    for position, sid in enumerate(student_ids(rng)):
         first = rng.choice(FIRST_NAMES)
         last = rng.choice(LAST_NAMES)
         students.append({
@@ -210,11 +230,16 @@ def build_warehouse(rng):
             "LastName": last,
             "FullName": "%s %s" % (first, last),
             "Gender": rng.choices(["Male", "Female"], weights=[51, 49])[0],
-            # Continuous, like the committed rows: 3,001 students, 3,001
-            # different values, none of them on a step a real grade would land on.
-            "GPA": round(rng.uniform(1.0, 3.999), 6),
+            # Filled in at the end, from the marks: the credit weighted average of
+            # the student's best mark in each course, on the four point scale.
+            "GPA": 0.0,
             "E-mail": ("%s%s@gmail.com" % (first, last)).lower(),
         })
+        # One department each, shared out evenly. A student takes their own
+        # department's courses, so a row's department is the course's.
+        student_dept[sid] = position % DEPARTMENTS + 1
+        # The id carries the intake year: 2017 to 2021.
+        student_intake[sid] = sid // 10000
     tables["students"] = students
 
     groups = []
@@ -226,38 +251,57 @@ def build_warehouse(rng):
         })
     tables["labgroups"] = groups
 
+    # An exam belongs to a course: a course is examined at one level and in one
+    # type every time, so its rows all point at exams of that pair. The exam rows
+    # are laid out in nine blocks, one per level and type, and a row picks an exam
+    # from its own course's block. One row carries no type, as the committed data
+    # has one such row, so the chart that groups by type still sees a group with
+    # no type - an exam nobody sat.
+    exam_pairs = [(level, kind) for level in EXAM_LEVELS for kind in EXAM_TYPES]
     exams = []
-    for i in range(1, EXAMS + 1):
-        if i == EXAMS:
-            # One row in the committed data carries no type at all.
-            level, kind = rng.choice(EXAM_LEVELS), None
-        else:
-            level, kind = rng.choice(EXAM_LEVELS), rng.choice(EXAM_TYPES)
-        exams.append({"examID": i, "ExamLevel": level, "ExamType": kind})
+    exam_pool = {}
+    typed = EXAMS - 1
+    per_pair = typed // len(exam_pairs)
+    for index, pair in enumerate(exam_pairs):
+        start = index * per_pair + 1
+        end = start + per_pair - 1 if index < len(exam_pairs) - 1 else typed
+        exam_pool[pair] = (start, end)
+        for exam_id in range(start, end + 1):
+            exams.append({"examID": exam_id, "ExamLevel": pair[0], "ExamType": pair[1]})
+    exams.append({"examID": EXAMS, "ExamLevel": rng.choice(EXAM_LEVELS), "ExamType": None})
     tables["exams"] = exams
 
-    # Between 12 and 54 rows for every student, adding up to FACT_ROWS: start
-    # everyone at the floor and hand out the rest without passing the ceiling.
+    # Which pair a course is examined under.
+    course_exam = {cid: exam_pairs[(cid - 1) % len(exam_pairs)] for cid in range(1, COURSES + 1)}
+
+    # Between 12 and 35 rows for every student, adding up to FACT_ROWS: start
+    # everyone at the floor and hand out the rest without passing the ceiling. The
+    # ceiling is the 35 courses a department teaches, because a student takes each
+    # of their courses once.
     counts = {student["StudentID"]: 12 for student in students}
     remaining = FACT_ROWS - 12 * len(students)
     order = [student["StudentID"] for student in students]
     while remaining > 0:
         sid = rng.choice(order)
-        if counts[sid] < 54:
+        if counts[sid] < 35:
             counts[sid] += 1
             remaining -= 1
 
-    # A course is taught by one doctor, sometimes a few, and by a dozen teaching
-    # assistants - not by a fresh doctor on every row. In the committed data 118
-    # of the 175 courses have rows at all, a course has one doctor (at most five),
-    # a dozen TAs and one department. Those three are what the reports group by,
-    # so they are decided here, per course, and the rows only pick from them.
-    taught = rng.sample(range(1, COURSES + 1), 118)
+    # Every course belongs to one department, and the 175 courses are shared out
+    # evenly, 35 each. A student takes the courses of their own department.
+    course_dept = {cid: (cid - 1) % DEPARTMENTS + 1 for cid in range(1, COURSES + 1)}
+    taught = list(range(1, COURSES + 1))
+    taught_by_dept = {
+        dept: [cid for cid in range(1, COURSES + 1) if course_dept[cid] == dept]
+        for dept in range(1, DEPARTMENTS + 1)
+    }
 
+    # A course is taught by one doctor, sometimes a few, and by a dozen teaching
+    # assistants - not by a fresh doctor on every row. Those two are what the
+    # reports group by, so they are decided here, per course, and the rows only
+    # pick from them.
     course_doctors = {}
     course_tas = {}
-    course_dept = {}
-
     for cid in taught:
         roll = rng.random()
         if roll < 0.80:
@@ -269,7 +313,6 @@ def build_warehouse(rng):
 
         course_doctors[cid] = rng.sample(range(1, DOCTORS + 1), size)
         course_tas[cid] = rng.sample(range(1, ASSISTANTS + 1), rng.randint(1, 26))
-        course_dept[cid] = rng.choice([None, 1, 2, 3, 4, 5])
 
     # A demo account lands on its own dashboard whatever its courses are, but a
     # doctor with no courses is a state the front end should never be handed, so
@@ -278,28 +321,107 @@ def build_warehouse(rng):
         if not any(demo_id in roster for roster in course_doctors.values()):
             course_doctors[rng.choice(taught)].append(demo_id)
 
+    # Results are recorded in September, the month the faculty registers by.
+    september = {row["Year"]: row["TimeID"] for row in tables["time"] if row["mounth"] == 9}
+
     fact = []
     for student in students:
-        for _ in range(counts[student["StudentID"]]):
-            course = rng.choice(taught)
+        sid = student["StudentID"]
+        dept = student_dept[sid]
+        courses_here = taught_by_dept[dept]
+        n = counts[sid]
+
+        # The student's rows run forward from their intake year, one year at a
+        # time, as evenly as the count allows.
+        years = list(range(student_intake[sid], 2024))
+        per_year = [n // len(years)] * len(years)
+        for i in range(n % len(years)):
+            per_year[i] += 1
+        plan = [year for year, times in zip(years, per_year) for _ in range(times)]
+
+        # A student's marks sit around their own level rather than around the
+        # cohort's, which is what makes one student's average differ from another's
+        # and a GPA worth reporting.
+        ability = rng.gauss(0, 9)
+
+        # Each of the department's courses once, in the order the years fall.
+        assert n <= len(courses_here), (sid, n, len(courses_here))
+        remaining_courses = list(courses_here)
+        for year in plan:
+            course = remaining_courses.pop(rng.randrange(len(remaining_courses)))
+
+            year_work = rng.randint(25, 35)
+            final_work = min(60, max(5, int(round(rng.randint(5, 60) + ability))))
+            mark = year_work + final_work
+
+            level, kind = course_exam[course]
+            low, high = exam_pool[(level, kind)]
 
             fact.append({
-                "StudentID": student["StudentID"],
+                "StudentID": sid,
                 "CourseID": course,
-                "DeptCode": course_dept[course],
+                "DeptCode": dept,
                 "DoctorID": rng.choice(course_doctors[course]),
-                "examID": rng.randint(1, EXAMS),
-                "TimeID": rng.randint(1, 21),
+                "examID": rng.randint(low, high),
+                "TimeID": september[year],
                 "GID": rng.randint(1, LAB_GROUPS),
                 "TAID": rng.choice(course_tas[course]),
                 "LocationID": rng.randint(1, LOCATIONS),
-                "TaScore": round(rng.uniform(0, 1), 4),
-                "DrScore": round(rng.uniform(0, 1), 4),
-                "YearWork": rng.randint(25, 35),
-                "FinalWork": rng.randint(5, 60),
-                "CourseSuccess": 1 if rng.random() < 0.5 else 0,
-                "AttendancePercentage": round(rng.uniform(0.35, 0.90), 2),
+                # Filled in below, from the marks.
+                "TaScore": 0.0,
+                "DrScore": 0.0,
+                "YearWork": year_work,
+                "FinalWork": final_work,
+                # A pass is the mark: 50 or more.
+                "CourseSuccess": 1 if mark >= 50 else 0,
+                "AttendancePercentage": 0.0,
             })
+
+    # The TA is judged on the coursework and the doctor on the final exam: each
+    # course's score in a year is the average its students reached, on the 0 to 1
+    # scale the pages print as a percentage.
+    coursework = {}
+    exam_marks = {}
+    for row in fact:
+        key = (row["CourseID"], row["TimeID"])
+        coursework.setdefault(key, []).append(row["YearWork"])
+        exam_marks.setdefault(key, []).append(row["FinalWork"])
+    for row in fact:
+        key = (row["CourseID"], row["TimeID"])
+        ta = sum(coursework[key]) / float(len(coursework[key]))
+        dr = sum(exam_marks[key]) / float(len(exam_marks[key]))
+        row["TaScore"] = round((ta - 25) / 10.0, 4)
+        row["DrScore"] = round((dr - 5) / 55.0, 4)
+
+    # Attendance follows the marks: half the course's mark and half the student's
+    # own average, with a little noise, inside the band the pages expect.
+    marks_by_student = {}
+    for row in fact:
+        marks_by_student.setdefault(row["StudentID"], []).append(row["YearWork"] + row["FinalWork"])
+    student_mean = {sid: sum(v) / float(len(v)) for sid, v in marks_by_student.items()}
+    for row in fact:
+        mark = row["YearWork"] + row["FinalWork"]
+        level = 0.5 * mark + 0.5 * student_mean[row["StudentID"]]
+        attendance = 0.35 + 0.55 * (level - 30) / 65.0
+        attendance += rng.uniform(-0.03, 0.03)
+        row["AttendancePercentage"] = round(min(0.95, max(0.30, attendance)), 2)
+
+    # The GPA is the credit weighted average of the student's best mark in each
+    # course, on the four point scale.
+    credits = {course["CID"]: course["CreditHours"] for course in courses}
+    per_student = {}
+    for row in fact:
+        key = (row["StudentID"], row["CourseID"])
+        mark = row["YearWork"] + row["FinalWork"]
+        per_student.setdefault(row["StudentID"], {})
+        if mark > per_student[row["StudentID"]].get(row["CourseID"], -1):
+            per_student[row["StudentID"]][row["CourseID"]] = mark
+    for student in students:
+        best_marks = per_student.get(student["StudentID"], {})
+        weight = sum(credits[cid] for cid in best_marks)
+        total = sum(grade_points(mark) * credits[cid] for cid, mark in best_marks.items())
+        student["GPA"] = round(total / float(weight), 6) if weight else 0.0
+
     tables["studentfacttable"] = fact
 
     return tables

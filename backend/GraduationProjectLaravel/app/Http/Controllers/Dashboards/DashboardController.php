@@ -200,8 +200,11 @@ class DashboardController extends Controller
         ]);
     }
 
+    // The GPA is on the four point scale, so the percentage it prints is the
+    // average out of 4.0 - not the average times ten, which reads as a mark out
+    // of ten and disagrees with the GPA every other page shows.
     public function studentPerformance(){
-        $data=\DB::select('select avg(GPA)*10 as StudentPerformance from students;');
+        $data=\DB::select('select avg(GPA)/4*100 as StudentPerformance from students;');
         return response()->json([
             'status' => 200,
             'StudentPerformance' => $data,
