@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
@@ -17,7 +18,7 @@ export default class Deanreport extends Component {
     }
 
     async componentDidMount() {
-        const res = await axios.get('http://127.0.0.1:8000/api/Reports/DeanReport');
+        const res = await axios.get(`${API_BASE}/api/Reports/DeanReport`);
         // console.log(res);
         if (res.status === 200) {
             this.setState({

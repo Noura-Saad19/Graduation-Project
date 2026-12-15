@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 
 
 
@@ -32,7 +33,7 @@ export default class CourseByManyDoctors extends Component {
     }
 
     async componentDidMount() {
-        const res = await axios.get('http://127.0.0.1:8000/api/Reports/getAllCourses');
+        const res = await axios.get(`${API_BASE}/api/Reports/getAllCourses`);
         console.log(res);
         if (res.status === 200) {
             this.setState({
@@ -49,7 +50,7 @@ export default class CourseByManyDoctors extends Component {
 
         };
         console.log(Datas);
-       const response= await axios.post("http://127.0.0.1:8000/api/Reports/getScoreBySpecificCourse", Datas);
+       const response= await axios.post(`${API_BASE}/api/Reports/getScoreBySpecificCourse`, Datas);
        console.log(response);
        this.setState({
                 Courses: response.data.data,

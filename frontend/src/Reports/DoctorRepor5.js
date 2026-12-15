@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
@@ -28,7 +29,7 @@ export default class DoctorReport5 extends Component {
         };
         console.log(Datas);
 
-        const response= await axios.post("http://127.0.0.1:8000/api/Reports/DoctorReport3", Datas);
+        const response= await axios.post(`${API_BASE}/api/Reports/DoctorReport3`, Datas);
         console.log(response);
         this.setState({
             Courses: response.data.data,

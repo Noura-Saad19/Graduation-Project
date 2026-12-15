@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import {FiUsers} from "react-icons/fi";
@@ -18,10 +19,10 @@ export default class Chart3 extends Component {
     }
 
     async componentDidMount() {
-        const res = await axios.get('http://127.0.0.1:8000/api/Dashboard/getStudentsCount');
-        const result = await axios.get('http://127.0.0.1:8000/api/Dashboard/getDoctorsCount');
-        const result1 = await axios.get('http://127.0.0.1:8000/api/Dashboard/getTAsCount');
-        const result2 = await axios.get('http://127.0.0.1:8000/api/Dashboard/getDepartmentsCount');
+        const res = await axios.get(`${API_BASE}/api/Dashboard/getStudentsCount`);
+        const result = await axios.get(`${API_BASE}/api/Dashboard/getDoctorsCount`);
+        const result1 = await axios.get(`${API_BASE}/api/Dashboard/getTAsCount`);
+        const result2 = await axios.get(`${API_BASE}/api/Dashboard/getDepartmentsCount`);
         if (res.status === 200) {
             this.setState({
                 Students: res.data.Students,

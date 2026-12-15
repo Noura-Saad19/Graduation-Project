@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 import {
     BarChart,
@@ -21,7 +22,7 @@ export default class Chart4Dean extends Component {
         loading: true
     }
     async componentDidMount(){
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/getCSCount').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getCSCount`).then(res =>
         {
             console.log(res);
             this.setState(
@@ -33,24 +34,24 @@ export default class Chart4Dean extends Component {
             console.log(this.state.CSDept);
         });
 
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/getISCount').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getISCount`).then(res =>
         {
             // console.log(res);
             this.setState({ISDept: Number.parseInt(res.data.ISCount[0].ISStudents, 10)});
             console.log(this.state.ISDept);
         });
 
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/getITCount').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getITCount`).then(res =>
         {
             this.setState({ITDept: Number.parseInt(res.data.ITCount[0].ITStudents, 10)});
             console.log(this.state.ITDept);
         });
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/getDSCount').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getDSCount`).then(res =>
         {
             this.setState({DSDept: Number.parseInt(res.data.DSCount[0].DSStudents, 10)});
             console.log(this.state.DSDept);
         });
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/getAICount').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getAICount`).then(res =>
         {
             this.setState({AIDept: Number.parseInt(res.data.AICount[0].AIStudents, 10)});
             console.log(this.state.AIDept);
