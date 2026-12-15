@@ -44,14 +44,27 @@ class DashboardController extends Controller
     }*/
     //Chart1 Doctor
     public function relationExamType(Request $request){
-        $course=course::select('CID')->where('CourseName',$request->course1)->get();
+        // The course is named, the way the three ...ForCourse endpoints beside
+        // this one take it. An unknown name has nothing to count, so it answers
+        // with an empty chart rather than failing.
+        $course=course::select('CID')->where('CourseName',$request->course1)->first();
+
+        if ($course === null) {
+            return response()->json([
+                'status' => 200,
+                'chart1' => [],
+            ]);
+        }
+
         $data=studentfacttable::
         selectRaw('exams.ExamType ,
         count(studentfacttables.FinalWork) as avgFinalWork')
-            ->where("studentfacttables.CourseID", $course0->CID)
+            ->where("studentfacttables.CourseID", $course->CID)
             ->where('studentfacttables.FinalWork', '>', 18)
             ->join("exams", "studentfacttables.ExamID", "=", "exams.examID")
+            ->whereNotNull('exams.ExamType')
             ->groupBy('exams.ExamType')
+            ->orderBy('exams.ExamType')
             ->get();
         return response()->json([
             'status' => 200,
