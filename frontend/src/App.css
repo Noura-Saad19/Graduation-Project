@@ -241,3 +241,41 @@ h5
 .chart-state--failed {
   color: #B3261E;
 }
+
+/* Report tables: the header stays put while the rows scroll, and the pager
+   under the table says which rows are on screen. */
+.table-scroll {
+    max-height: 70vh;
+    overflow: auto;
+}
+
+.table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #5C66D0;
+    color: #fff;
+}
+
+.pager {
+    margin-top: 0.75rem;
+}
+
+.pager-count,
+.pager-page {
+    font-size: 0.9rem;
+    color: #495057;
+}
+
+/* On a phone the report tables take the whole width, so four columns fit
+   instead of running off the right edge. */
+@media (max-width: 767.98px) {
+    .table-scroll .table {
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+
+    .pager {
+        margin-left: 0 !important;
+    }
+}
