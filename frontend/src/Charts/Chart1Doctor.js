@@ -16,11 +16,21 @@ export default class Chart1Doctor extends Component {
         loading: true
     }
     async componentDidMount(){
-        // One point per row the API returns, in the order it returns them. The
-        // endpoint answers POST only, so this call is refused today and the
-        // chart stays empty; it no longer crashes when that happens or when
-        // fewer than four rows arrive.
-        await axios.get(`${API_BASE}/api/Dashboard/relationExamType`).then(res => {
+        await this.load(this.props.course);
+    }
+    async componentDidUpdate(prevProps){
+        if (prevProps.course !== this.props.course) {
+            await this.load(this.props.course);
+        }
+    }
+    async load(course){
+        // No course chosen yet: nothing to count, and no request worth making.
+        if (!course) {
+            this.setState({ data: [], loading: false });
+            return;
+        }
+
+        await axios.post(`${API_BASE}/api/Dashboard/relationExamType`, { course1: course }).then(res => {
             const rows = (res.data && res.data.chart1) || [];
 
             this.setState({

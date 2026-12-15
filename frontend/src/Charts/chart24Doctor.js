@@ -79,6 +79,7 @@ export default class Chart24Doctor extends Component {
 
       const response=   await axios.post(`${API_BASE}/api/Dashboard/TAPerformanceForCourse`, Datas);
         this.setState({
+            course1: value,
             TAper: response.data.TAper,
             loading: false
         });
@@ -184,7 +185,7 @@ export default class Chart24Doctor extends Component {
                         </div>
                         <div className="col-md-8 ">
                             <div className="col-one bg-white mb-5 w-100">
-                                <Chart1Doctor/>
+                                <Chart1Doctor course={this.state.course1}/>
                             </div>
                             <div className="col-two bg-white  w-100">
                                 <div className="chart2">
