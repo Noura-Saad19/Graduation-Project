@@ -220,7 +220,6 @@ def build_warehouse(rng):
 
     students = []
     student_dept = {}
-    student_intake = {}
     for position, sid in enumerate(student_ids(rng)):
         first = rng.choice(FIRST_NAMES)
         last = rng.choice(LAST_NAMES)
@@ -238,8 +237,6 @@ def build_warehouse(rng):
         # One department each, shared out evenly. A student takes their own
         # department's courses, so a row's department is the course's.
         student_dept[sid] = position % DEPARTMENTS + 1
-        # The id carries the intake year: 2017 to 2021.
-        student_intake[sid] = sid // 10000
     tables["students"] = students
 
     groups = []
@@ -324,6 +321,11 @@ def build_warehouse(rng):
     # Results are recorded in September, the month the faculty registers by.
     september = {row["Year"]: row["TimeID"] for row in tables["time"] if row["mounth"] == 9}
 
+    # How hard that year's exams were: a mark shift for every result recorded in
+    # the year, drawn once. A positive year is an easier paper than the one before
+    # it, a negative year a harder one.
+    difficulty = {year: round(max(-4.0, min(4.0, rng.gauss(0, 2.5))), 2) for year in range(2017, 2024)}
+
     fact = []
     for student in students:
         sid = student["StudentID"]
@@ -331,9 +333,11 @@ def build_warehouse(rng):
         courses_here = taught_by_dept[dept]
         n = counts[sid]
 
-        # The student's rows run forward from their intake year, one year at a
-        # time, as evenly as the count allows.
-        years = list(range(student_intake[sid], 2024))
+        # The window covers seven years and the results are spread across all of
+        # them, as evenly as the count allows. A year's exams are not as hard as
+        # the next year's, and that is what makes the failure count rise in one
+        # year and fall in the next.
+        years = list(range(2017, 2024))
         per_year = [n // len(years)] * len(years)
         for i in range(n % len(years)):
             per_year[i] += 1
@@ -351,7 +355,7 @@ def build_warehouse(rng):
             course = remaining_courses.pop(rng.randrange(len(remaining_courses)))
 
             year_work = rng.randint(25, 35)
-            final_work = min(60, max(5, int(round(rng.randint(5, 60) + ability))))
+            final_work = min(60, max(5, int(round(rng.randint(5, 60) + ability + difficulty[year]))))
             mark = year_work + final_work
 
             level, kind = course_exam[course]
@@ -416,10 +420,14 @@ def build_warehouse(rng):
         per_student.setdefault(row["StudentID"], {})
         if mark > per_student[row["StudentID"]].get(row["CourseID"], -1):
             per_student[row["StudentID"]][row["CourseID"]] = mark
+    # The GPA averages the courses the student passed. A failed course is not
+    # counted at all: it is retaken, and counting it as nothing would say a
+    # student who failed one course had done half as well as one who did not.
     for student in students:
         best_marks = per_student.get(student["StudentID"], {})
-        weight = sum(credits[cid] for cid in best_marks)
-        total = sum(grade_points(mark) * credits[cid] for cid, mark in best_marks.items())
+        passed = {cid: mark for cid, mark in best_marks.items() if mark >= 50}
+        weight = sum(credits[cid] for cid in passed)
+        total = sum(grade_points(mark) * credits[cid] for cid, mark in passed.items())
         student["GPA"] = round(total / float(weight), 6) if weight else 0.0
 
     tables["studentfacttable"] = fact
