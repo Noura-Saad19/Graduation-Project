@@ -1,7 +1,7 @@
 {
-    "name": "laravel/laravel",
+    "name": "noura-saad19/faculty-performance-analysis",
     "type": "project",
-    "description": "The Laravel Framework.",
+    "description": "Faculty Performance Analysis Unit System: a Laravel API over a teaching warehouse, with a React dashboard for deans, doctors, teaching assistants and the quality office.",
     "keywords": [
         "framework",
         "laravel"

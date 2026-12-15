@@ -30,6 +30,28 @@ o	Used it to test our system.
 Website's Video
 https://drive.google.com/file/d/1kbpcg1eVcSf-6y0KgBCfgsjF2yMSsLeQ/view?usp=sharing
 
+## What it looks like
+
+Four screens of the running application, taken against the dataset in this
+repository:
+
+![The dashboard](docs/screenshots/dashboard.png)
+
+*The quality office dashboard: the counts the warehouse holds and the averages
+it computes.*
+
+![A report](docs/screenshots/dean-report.png)
+
+*A report: the average grade a course's doctor gave, by year.*
+
+![Another report](docs/screenshots/qa-report.png)
+
+*A report: the students who failed a course, by year.*
+
+![The sign-in screen](docs/screenshots/login.png)
+
+*The sign-in screen, where the front end starts.*
+
 ## Running it
 
 The system is two halves: a Laravel API in `backend/GraduationProjectLaravel` and a
