@@ -83,7 +83,7 @@
 //                             <Table className="courseName w-75 me-5" striped bordered hover responsive="sm">
 //                                 <thead>
 //                                 <tr style={{
-//                                     backgroundColor: '#7A83DF', textAlign: "center"
+//                                     backgroundColor: '#5C66D0', textAlign: "center"
 //                                 }}>
 //                                     <th>Courses</th>
 //                                 </tr>

@@ -74,7 +74,7 @@ export default class CourseByManyDoctors extends Component {
                             <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr  style={{
-                                    backgroundColor: '#7A83DF'}}>
+                                    backgroundColor: '#5C66D0'}}>
                                     <th>Courses</th>
 
 
@@ -101,7 +101,7 @@ export default class CourseByManyDoctors extends Component {
                             <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr  style={{
-                                    backgroundColor: '#7A83DF'}}>
+                                    backgroundColor: '#5C66D0'}}>
                                     <th>Doctor Name</th>
                                     <th>Student Performance</th>
                                     <th>Doctor Performance</th>
