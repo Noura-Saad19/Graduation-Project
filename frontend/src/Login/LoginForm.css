@@ -215,7 +215,7 @@ body{
 .form-input:focus {
     outline: 3px solid rgba(122, 131, 223, 0.45);
     outline-offset: 1px;
-    border-color: #7A83DF;
+    border-color: #5C66D0;
 }
 
 .form-password {
@@ -259,7 +259,7 @@ body{
     font-size: 1rem;
     font-weight: 600;
     color: #fff;
-    background: #7A83DF;
+    background: #5C66D0;
     border: 0;
     border-radius: 6px;
     cursor: pointer;

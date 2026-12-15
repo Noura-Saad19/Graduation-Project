@@ -59,7 +59,7 @@ export default class DoctorReport3 extends Component {
                             <Table className="w-75 " striped bordered hover responsive="sm">
                                 <thead>
                                 <tr style={{
-                                    backgroundColor: '#7A83DF', textAlign: "center"
+                                    backgroundColor: '#5C66D0', textAlign: "center"
                                 }}>
                                     <th>Courses</th>
                                 </tr>
@@ -93,7 +93,7 @@ export default class DoctorReport3 extends Component {
                             <Table className="w-75 " striped bordered hover responsive="sm">
                                 <thead>
                                 <tr style={{
-                                    backgroundColor: '#7A83DF'}}>
+                                    backgroundColor: '#5C66D0'}}>
                                     <th>Student Performance</th>
                                     <th>Attendance Percentage</th>
 
