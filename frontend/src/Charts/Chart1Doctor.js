@@ -11,9 +11,11 @@ import {
   ResponsiveContainer
 } from "recharts";
 import axios from "axios";
+import { ChartLoading, ChartFailed } from './ChartStates';
 export default class Chart1Doctor extends Component {
 // /Dashboard/averageGPA
     state = {
+        error: false,
         data: [],
         loading: true
     }
@@ -47,6 +49,13 @@ export default class Chart1Doctor extends Component {
         });
     }
     render(){
+        if (this.state.loading) {
+            return <ChartLoading />;
+        }
+
+        if (this.state.error) {
+            return <ChartFailed />;
+        }
 // function Chart1(){
         const data = this.state.data;
 

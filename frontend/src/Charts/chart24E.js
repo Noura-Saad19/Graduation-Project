@@ -4,9 +4,11 @@ import {PieChart, Pie, Cell,
   ResponsiveContainer
 } from "recharts";
 import axios from "axios";
+import { ChartLoading, ChartFailed } from './ChartStates';
 
 export default class chart24E extends Component {
     state = {
+        error: false,
         StudentPerformance: [],
         DoctorPerformance: [],
         loading: true
@@ -15,7 +17,7 @@ export default class chart24E extends Component {
 
     async componentDidMount() {
         await axios.get(`${API_BASE}/api/Dashboard/studentPerformance`).then(res => {
-            this.setState({StudentPerformance: Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10)});
+            this.setState({StudentPerformance: Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10)}).catch(() => this.setState({ error: true, loading: false }))
             console.log(this.state.StudentPerformance);
         });
 
@@ -29,6 +31,13 @@ export default class chart24E extends Component {
 
 
     render() {
+        if (this.state.loading) {
+            return <ChartLoading />;
+        }
+
+        if (this.state.error) {
+            return <ChartFailed />;
+        }
 
         const data1 = [
             {name: "Group A", value: 400},
