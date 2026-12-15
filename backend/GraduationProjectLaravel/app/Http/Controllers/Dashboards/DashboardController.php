@@ -218,11 +218,21 @@ class DashboardController extends Controller
 
     public function studentPerformanceForCourse(Request $request)
     {
-        //691
-        $course=course::select('CID')->where('CourseName',$request->course1)->get();
-        $result= studentfacttable::selectRaw( "SUM( YearWork + FinalWork ) as SUM" )->where('CourseID',$course0->CID)->get("SUM");
-        $result2=studentfacttable::selectRaw("CAST(count(StudentID) AS INT) as countt")->where('CourseID',$course0->CID)->get();
-        $avg=($result->sum("SUM")/$result20->countt);
+        // The course is named, the way every ...ForCourse endpoint beside this
+        // one takes it. An unknown name has nothing to average, so it answers
+        // with null rather than dividing by nothing.
+        $course=course::select('CID')->where('CourseName',$request->course1)->first();
+
+        if ($course === null) {
+            return response()->json([
+                'status'=> 200,
+                'Studentper'=> null,
+            ]);
+        }
+
+        $sum=studentfacttable::where('CourseID',$course->CID)->sum(\DB::raw('YearWork + FinalWork'));
+        $count=studentfacttable::where('CourseID',$course->CID)->count();
+        $avg=$count > 0 ? $sum/$count : null;
         session(['Studentper' => $avg]);
         return response()->json([
             'status'=> 200,
@@ -232,8 +242,16 @@ class DashboardController extends Controller
     }
     public function TAPerformanceForCourse(Request $request)
     {
-        $course=course::select('CID')->where('CourseName',$request->course1)->get();
-        $result= studentfacttable::where('CourseID',$course0->CID)->avg('TaScore')*100;
+        $course=course::select('CID')->where('CourseName',$request->course1)->first();
+
+        if ($course === null) {
+            return response()->json([
+                'status'=> 200,
+                'TAper'=> null,
+            ]);
+        }
+
+        $result= studentfacttable::where('CourseID',$course->CID)->avg('TaScore')*100;
         session(['TAper' => $result]);
         return response()->json([
             'status'=> 200,
@@ -242,8 +260,16 @@ class DashboardController extends Controller
 
     }
     public function attendancePercentageForCourse(Request $request){
-        $course=course::select('CID')->where('CourseName',$request->course1)->get();
-        $result= studentfacttable::where('CourseID',$course0->CID)->avg('AttendancePercentage')*100;
+        $course=course::select('CID')->where('CourseName',$request->course1)->first();
+
+        if ($course === null) {
+            return response()->json([
+                'status'=> 200,
+                'Attendper'=> null,
+            ]);
+        }
+
+        $result= studentfacttable::where('CourseID',$course->CID)->avg('AttendancePercentage')*100;
         session(['Attendper' => $result]);
         return response()->json([
             'status'=> 200,
