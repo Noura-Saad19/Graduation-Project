@@ -2,6 +2,7 @@ import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
+import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -45,34 +46,35 @@ export default class Deanreport extends Component {
             <div className="container">
                 <div className="row">
                     <div className="col-sm-12">
-                        <Table className="w-75 ms-5" striped bordered hover responsive="sm">
+                        <PagedTable rows={this.state.Doctors}>{rows => (
+<Table className="w-75 ms-5" striped bordered hover responsive="sm">
                             <thead>
                             <tr style={{
                                 backgroundColor: '#5C66D0'}}>
                                 <th>Course Name</th>
                                 <th>Doctor Name</th>
-                                <th>Year</th>
-                                <th>Average Of Grades</th>
+                                <th className="text-end">Year</th>
+                                <th className="text-end">Average Of Grades</th>
 
                             </tr>
                             </thead>
                             <tbody>
 
                             {
-                                this.state.Doctors.map((item) =>
+                                rows.map((item) =>
                                     <>
                                         <tr>
                                             <td> {item.CourseName}</td>
                                             <td>{item.DrName}</td>
-                                            <td>{item.Year}</td>
-                                            <td>{isNaN(item.AverageOfGrades) ? item.AverageOfGrades : Number(item.AverageOfGrades).toFixed(2)}</td>
+                                            <td className="text-end">{item.Year}</td>
+                                            <td className="text-end">{isNaN(item.AverageOfGrades) ? item.AverageOfGrades : Number(item.AverageOfGrades).toFixed(2)}</td>
                                         </tr>
                                     </>
                                 )
 
                             }
                             </tbody>
-                        </Table>
+                        </Table>)}</PagedTable>
                     </div>
                 </div>
 

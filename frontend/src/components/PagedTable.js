@@ -1,0 +1,58 @@
+import React, {Component} from "react";
+
+export const PAGE_SIZE = 50;
+
+// Wraps a report table: shows one page of rows at a time, keeps the header in
+// view while the body scrolls, and says how many rows there are in total.
+// Pages keep their own table markup; they just read the rows this hands them.
+export default class PagedTable extends Component {
+    state = {page: 0}
+
+    componentDidUpdate(prevProps) {
+        if (prevProps.rows !== this.props.rows && this.state.page !== 0) {
+            this.setState({page: 0});
+        }
+    }
+
+    go(next, pages) {
+        this.setState({page: Math.max(0, Math.min(pages - 1, next))});
+    }
+
+    render() {
+        const rows = this.props.rows || [];
+        const size = this.props.pageSize || PAGE_SIZE;
+        const pages = Math.max(1, Math.ceil(rows.length / size));
+        const page = Math.min(this.state.page, pages - 1);
+        const start = page * size;
+        const visible = rows.slice(start, start + size);
+        const from = rows.length === 0 ? 0 : start + 1;
+        const to = Math.min(start + size, rows.length);
+        const count = rows.length === 0
+            ? "No rows to show"
+            : `${from}-${to} of ${rows.length.toLocaleString()}`;
+
+        return (
+            <React.Fragment>
+                <div className="table-scroll">
+                    {this.props.children(visible)}
+                </div>
+                <div className="pager ms-5 d-flex align-items-center flex-wrap gap-2">
+                    <span className="pager-count">{count}</span>
+                    {pages > 1 &&
+                        <React.Fragment>
+                            <button type="button" className="btn btn-sm btn-outline-primary"
+                                    onClick={() => this.go(0, pages)} disabled={page === 0}>First</button>
+                            <button type="button" className="btn btn-sm btn-outline-primary"
+                                    onClick={() => this.go(page - 1, pages)} disabled={page === 0}>Previous</button>
+                            <span className="pager-page">Page {page + 1} of {pages}</span>
+                            <button type="button" className="btn btn-sm btn-outline-primary"
+                                    onClick={() => this.go(page + 1, pages)} disabled={page === pages - 1}>Next</button>
+                            <button type="button" className="btn btn-sm btn-outline-primary"
+                                    onClick={() => this.go(pages - 1, pages)} disabled={page === pages - 1}>Last</button>
+                        </React.Fragment>
+                    }
+                </div>
+            </React.Fragment>
+        );
+    }
+}

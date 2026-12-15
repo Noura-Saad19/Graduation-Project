@@ -8,6 +8,7 @@ import API_BASE from '../api';
 import React, {Component} from "react";
 
 import Table from 'react-bootstrap/Table'
+import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -71,7 +72,8 @@ export default class CourseByManyDoctors extends Component {
                 <div className="container">
                     <div className="row pt-5">
                         <div className="col-sm-3">
-                            <Table className="w-75 ms-5" striped bordered hover responsive="sm">
+                            <PagedTable rows={this.state.Courses2}>{rows => (
+<Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr  style={{
                                     backgroundColor: '#5C66D0'}}>
@@ -83,7 +85,7 @@ export default class CourseByManyDoctors extends Component {
                                 <tbody>
 
                                 {
-                                    this.state.Courses2.map((item) =>
+                                    rows.map((item) =>
                                         <>
                                             <tr>
                                                 <td><a onClick={this.handleClick.bind(this,item.CourseName)}>{item.CourseName}</a>
@@ -95,36 +97,37 @@ export default class CourseByManyDoctors extends Component {
 
                                 }
                                 </tbody>
-                            </Table>
+                            </Table>)}</PagedTable>
                         </div>
                         <div className="col-sm-9">
-                            <Table className="w-75 ms-5" striped bordered hover responsive="sm">
+                            <PagedTable rows={this.state.Courses}>{rows => (
+<Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr  style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>Doctor Name</th>
-                                    <th>Student Performance</th>
-                                    <th>Doctor Performance</th>
-                                    <th>TA Performance</th>
+                                    <th className="text-end">Student Performance</th>
+                                    <th className="text-end">Doctor Performance</th>
+                                    <th className="text-end">TA Performance</th>
                                 </tr>
                                 </thead>
                                 <tbody>
 
                                 {
-                                    this.state.Courses.map((item) =>
+                                    rows.map((item) =>
                                         <>
                                             <tr>
                                                 <td>{item.DrName}</td>
-                                                <td>{item.StudentScore} % </td>
-                                                <td>{item.DRScore} % </td>
-                                                <td>{item.TAScore} % </td>
+                                                <td className="text-end">{item.StudentScore} % </td>
+                                                <td className="text-end">{item.DRScore} % </td>
+                                                <td className="text-end">{item.TAScore} % </td>
                                             </tr>
                                         </>
                                     )
 
                                 }
                                 </tbody>
-                            </Table>
+                            </Table>)}</PagedTable>
                         </div>
 
                     </div>
