@@ -125,7 +125,10 @@ class ImportWarehouse extends Command
             return database_path('warehouse/warehouse.ndjson.gz');
         }
 
-        if (str_starts_with($option, '/')) {
+        // An absolute path on either system: /x, \\server\share, or C:\x and C:/x.
+        if (str_starts_with($option, '/')
+            || str_starts_with($option, '\\')
+            || preg_match('/^[A-Za-z]:[\\\\\\/]/', $option) === 1) {
             return $option;
         }
 
