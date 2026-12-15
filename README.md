@@ -32,17 +32,13 @@ https://drive.google.com/file/d/1kbpcg1eVcSf-6y0KgBCfgsjF2yMSsLeQ/view?usp=shari
 
 ## What it looks like
 
-Four screens of the running application, taken against the dataset in this
-repository:
+Three screens of the running application, taken against the data
+`Dataset/generate.py` writes:
 
 ![The dashboard](docs/screenshots/dashboard.png)
 
 *The quality office dashboard: the counts the warehouse holds and the averages
 it computes.*
-
-![A report](docs/screenshots/dean-report.png)
-
-*A report: the average grade a course's doctor gave, by year.*
 
 ![Another report](docs/screenshots/qa-report.png)
 
