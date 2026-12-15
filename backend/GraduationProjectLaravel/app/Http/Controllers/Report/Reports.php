@@ -240,7 +240,8 @@ group by time.Year');
 
         $data = \DB::select('select count(studentfacttables.StudentID) AS NoStudentsFailed,courses.CourseName
 from studentfacttables
-INNER JOIN courses ON studentfacttables.CourseID=courses.CID where studentfacttables.CourseSuccess=0
+INNER JOIN courses ON studentfacttables.CourseID=courses.CID
+where studentfacttables.FinalWork + studentfacttables.YearWork < 50
 group by courses.CourseName');
 
 
@@ -251,124 +252,73 @@ group by courses.CourseName');
     }
 
 
+    // A course is failed when the mark is under 50: the year work plus the
+    // final exam is the mark out of 100, and 50 is the pass line the reports
+    // were written against. CourseSuccess cannot be used for this - it is set
+    // without reference to the mark, so it lists students who passed.
+    private function failedStudentsOfYear($year)
+    {
+        return \DB::select('select
+       students.FullName,
+       studentfacttables.FinalWork + studentfacttables.YearWork AS FinalGrade,
+       courses.CourseName,
+       time.Year,
+       courses.CreditHours
+       from studentfacttables
+       inner join students on students.StudentID = studentfacttables.StudentID
+       inner join courses on courses.CID = studentfacttables.CourseID
+       inner join time on time.TimeID = studentfacttables.TimeID
+       where studentfacttables.FinalWork + studentfacttables.YearWork < 50
+       and time.Year = ?
+       order by courses.CourseName, students.FullName', [$year]);
+    }
+
     public function FailedStudent2017()
     {
-        $data = \DB::select(' select
-       students.FullName,studentfacttables.FinalWork+studentfacttables.YearWork AS FinalGrade,courses.CourseName,time.Year,courses.CreditHours
-       from studentfacttables,students,time,courses,exams
-       where
-             studentfacttables.StudentID=students.StudentID and
-             studentfacttables.CourseID=courses.CID and
-             studentfacttables.examID=exams.examID and
-             studentfacttables.TimeID=time.TimeID and
-             studentfacttables.CourseSuccess=0 and
-             time.Year=2017;');
-
         return response()->json([
             'status' => 200,
-            'Students' => $data,
+            'Students' => $this->failedStudentsOfYear(2017),
         ]);
-
     }
 
     public function FailedStudent2018()
     {
-        $data = \DB::select(' select
-       students.FullName,studentfacttables.FinalWork+studentfacttables.YearWork AS FinalGrade,courses.CourseName,time.Year,courses.CreditHours
-       from studentfacttables,students,time,courses,exams
-       where
-             studentfacttables.StudentID=students.StudentID and
-             studentfacttables.CourseID=courses.CID and
-             studentfacttables.examID=exams.examID and
-             studentfacttables.TimeID=time.TimeID and
-             studentfacttables.CourseSuccess=0 and
-             time.Year=2018;');
-
         return response()->json([
             'status' => 200,
-            'Students' => $data,
+            'Students' => $this->failedStudentsOfYear(2018),
         ]);
-
     }
 
     public function FailedStudent2019()
     {
-        $data = \DB::select(' select
-       students.FullName,studentfacttables.FinalWork+studentfacttables.YearWork AS FinalGrade,courses.CourseName,time.Year,courses.CreditHours
-       from studentfacttables,students,time,courses,exams
-       where
-             studentfacttables.StudentID=students.StudentID and
-             studentfacttables.CourseID=courses.CID and
-             studentfacttables.examID=exams.examID and
-             studentfacttables.TimeID=time.TimeID and
-             studentfacttables.CourseSuccess=0 and
-             time.Year=2019;');
-
         return response()->json([
             'status' => 200,
-            'Students' => $data,
+            'Students' => $this->failedStudentsOfYear(2019),
         ]);
-
     }
 
     public function FailedStudent2020()
     {
-        $data = \DB::select(' select
-       students.FullName,studentfacttables.FinalWork+studentfacttables.YearWork AS FinalGrade,courses.CourseName,time.Year,courses.CreditHours
-       from studentfacttables,students,time,courses,exams
-       where
-             studentfacttables.StudentID=students.StudentID and
-             studentfacttables.CourseID=courses.CID and
-             studentfacttables.examID=exams.examID and
-             studentfacttables.TimeID=time.TimeID and
-             studentfacttables.CourseSuccess=0 and
-             time.Year=2020;');
-
         return response()->json([
             'status' => 200,
-            'Students' => $data,
+            'Students' => $this->failedStudentsOfYear(2020),
         ]);
-
     }
 
     public function FailedStudent2021()
     {
-        $data = \DB::select(' select
-       students.FullName,studentfacttables.FinalWork+studentfacttables.YearWork AS FinalGrade,courses.CourseName,time.Year,courses.CreditHours
-       from studentfacttables,students,time,courses,exams
-       where
-             studentfacttables.StudentID=students.StudentID and
-             studentfacttables.CourseID=courses.CID and
-             studentfacttables.examID=exams.examID and
-             studentfacttables.TimeID=time.TimeID and
-             studentfacttables.CourseSuccess=0 and
-             time.Year=2021;');
-
         return response()->json([
             'status' => 200,
-            'Students' => $data,
+            'Students' => $this->failedStudentsOfYear(2021),
         ]);
-
     }
 
     public function FailedStudent2022()
     {
-        $data = \DB::select(' select
-       students.FullName,studentfacttables.FinalWork+studentfacttables.YearWork AS FinalGrade,courses.CourseName,time.Year,courses.CreditHours
-       from studentfacttables,students,time,courses,exams
-       where
-             studentfacttables.StudentID=students.StudentID and
-             studentfacttables.CourseID=courses.CID and
-             studentfacttables.examID=exams.examID and
-             studentfacttables.TimeID=time.TimeID and
-             studentfacttables.CourseSuccess=0 and
-             time.Year=2022;');
-
         return response()->json([
             'status' => 200,
-            'Students' => $data,
+            'Students' => $this->failedStudentsOfYear(2022),
         ]);
-
     }
 
     public function getAllCourses(){
