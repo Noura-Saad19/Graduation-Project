@@ -113,11 +113,11 @@ export default class Chart4Dean extends Component {
                     <YAxis />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="IS" stackId="a" fill="#165146" />
-                    <Bar dataKey="IT" stackId="a" fill="#365068" />
-                    <Bar dataKey="CS" stackId="a" fill="#622727" />
-                    <Bar dataKey="DS" stackId="a" fill="#1E174E" />
-                    <Bar dataKey="AI" stackId="a" fill="#694568" />
+                    <Bar dataKey="IS" stackId="a" fill="#165146" isAnimationActive={false} />
+                    <Bar dataKey="IT" stackId="a" fill="#365068" isAnimationActive={false} />
+                    <Bar dataKey="CS" stackId="a" fill="#622727" isAnimationActive={false} />
+                    <Bar dataKey="DS" stackId="a" fill="#1E174E" isAnimationActive={false} />
+                    <Bar dataKey="AI" stackId="a" fill="#694568" isAnimationActive={false} />
                 </BarChart>
       </ResponsiveContainer>
             </div>

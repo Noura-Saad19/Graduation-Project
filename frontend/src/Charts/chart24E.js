@@ -66,15 +66,16 @@ export default class chart24E extends Component {
                 <ResponsiveContainer width="100%" height={400}><PieChart height={400}>
                     <Pie
                         data={data1}
-                        cx={140}
+                        cx="30%"
                         cy={100}
-                        startAngle={60}
-                        endAngle={this.state.StudentPerformance}
+                        startAngle={90}
+                        endAngle={90 - 3.6 * this.state.StudentPerformance}
                         innerRadius={60}
                         outerRadius={80}
                         fill="#8884d8"
                         paddingAngle={5}
                         dataKey="value"
+                        isAnimationActive={false}
                     >
                         {data1.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={color1[index % color1.length]}/>
@@ -82,15 +83,16 @@ export default class chart24E extends Component {
                     </Pie>
                     <Pie
                         data={data2}
-                        cx={370}
+                        cx="70%"
                         cy={100}
-                        startAngle={15}
-                        endAngle={this.state.DoctorPerformance}
+                        startAngle={90}
+                        endAngle={90 - 3.6 * this.state.DoctorPerformance}
                         innerRadius={60}
                         outerRadius={80}
                         fill="#8884d8"
                         paddingAngle={5}
                         dataKey="value"
+                        isAnimationActive={false}
                     >
                         {data2.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={color2[index % color2.length]}/>

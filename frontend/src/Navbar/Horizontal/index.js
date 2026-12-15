@@ -13,7 +13,7 @@ const Navbar = () => {
   return (
     <>
       <Nav>
-        <NavLink to='/'>
+        <NavLink to='/' className='brand'>
         <img style={{ width:'122px'}}src={fpauslogo} />
         </NavLink>
         <NavMenu>
