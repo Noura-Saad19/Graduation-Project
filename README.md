@@ -102,6 +102,24 @@ REACT_APP_API_BASE=http://127.0.0.1:8000 npm start   # http://localhost:3000
 `REACT_APP_API_BASE` is the API's address. Leave it out and the front end talks to
 `http://127.0.0.1:8000`, which is what it always did.
 
+### Signing in
+
+Three accounts work as soon as the data is loaded:
+
+| address | password | lands on |
+|---|---|---|
+| `qa.demo@fci-cu.edu.eg` | `FPAUS-demo-2022` | the QA dashboard |
+| `dean.demo@fci-cu.edu.eg` | `FPAUS-demo-2022` | the executive dashboard |
+| any doctor's address from the `doctors` table | `FPAUS-demo-2022` | that doctor's own view |
+
+Every doctor in the generated data carries that password. To read an address out of the table, in phpMyAdmin or `php artisan tinker`:
+
+```sql
+select DrID, DrName, email from doctors limit 5;
+```
+
+The front end picks the dashboard by comparing the signed-in address against those two demo addresses (`frontend/src/Login/AppWrapper.js`); every other address is a doctor and gets the doctor view. There is no role system behind this - the two addresses are the whole mechanism.
+
 ### What was run here, and what was not
 
 On this machine: MariaDB 10.11 and PHP 8.2.32.

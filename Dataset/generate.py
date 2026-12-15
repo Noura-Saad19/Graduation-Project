@@ -100,6 +100,19 @@ FEEDBACK_OPENERS = {
 }
 
 
+
+# The two accounts the front end sends to the QA and the executive dashboard, and
+# the one password that opens every doctor account in this dataset.
+#
+# The hash is written out rather than computed here on purpose: bcrypt salts are
+# random, so hashing a password while generating would write different bytes on
+# every run and break the promise that the same seed produces the same file.
+# This is the bcrypt hash of "FPAUS-demo-2022", cost 10.
+DEMO_PASSWORD_HASH = "$2y$10$bXd1MiQMwqFNxtZ2aBesXuc5Q.S6EQmNd0ZkcA4jLJ/.9knaJQWbm"
+DEMO_PASSWORD = "FPAUS-demo-2022"
+DEMO_ACCOUNTS = ["qa.demo@fci-cu.edu.eg", "dean.demo@fci-cu.edu.eg"]
+
+
 def student_ids(rng):
     """Three thousand ids in year blocks, 2017 to 2021."""
     blocks = {2017: 401, 2018: 400, 2019: 600, 2020: 800, 2021: 800}
@@ -161,14 +174,14 @@ def build_warehouse(rng):
             "DrID": i,
             "DrName": "%s %s" % (first, last),
             "Gender": rng.choices(["Male", "Female", None], weights=[87, 12, 1])[0],
-            "email": "%s@fci-cu.edu.eg" % local,
+            "email": DEMO_ACCOUNTS[i - 1] if i <= len(DEMO_ACCOUNTS) else "%s@fci-cu.edu.eg" % local,
             "BirthYear": rng.randint(1960, 1995),
             "MasterDegree": rng.choice(DEGREES),
             "GraduationYear": rng.randint(1985, 2014),
             "old": "".join(rng.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%#&$") for _ in range(8)),
-            # The committed rows carry bcrypt hashes; so does this, of a password
-            # nobody knows. The application checks one with Hash::check.
-            "password": "$2y$10$" + "".join(rng.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./") for _ in range(53)),
+            # Every doctor signs in with the demo password, so the accounts are
+            # usable without a trip to tinker.
+            "password": DEMO_PASSWORD_HASH,
             "Description": "%s %s" % (rng.choice(FEEDBACK_OPENERS["positive"]), rng.choice(FEEDBACK_OPENERS["neutral"])),
         })
     tables["doctors"] = doctors
@@ -257,6 +270,13 @@ def build_warehouse(rng):
         course_doctors[cid] = rng.sample(range(1, DOCTORS + 1), size)
         course_tas[cid] = rng.sample(range(1, ASSISTANTS + 1), rng.randint(1, 26))
         course_dept[cid] = rng.choice([None, 1, 2, 3, 4, 5])
+
+    # A demo account lands on its own dashboard whatever its courses are, but a
+    # doctor with no courses is a state the front end should never be handed, so
+    # the two demo doctors are given one.
+    for demo_id in range(1, len(DEMO_ACCOUNTS) + 1):
+        if not any(demo_id in roster for roster in course_doctors.values()):
+            course_doctors[rng.choice(taught)].append(demo_id)
 
     fact = []
     for student in students:
