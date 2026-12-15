@@ -179,3 +179,53 @@ h5
 /*  text-align: center;*/
 /*  padding-bottom: 15px;*/
 /*}*/
+/* --- The shell: a sidebar that gets out of the way, and content that can fit --
+   The pages were laid out with percentage left margins (50%, 75%, 80%) to clear
+   a fixed 250px sidebar, which pushed content off the screen on anything
+   narrower than a laptop. */
+@media screen and (min-width: 901px) {
+  .container {
+    margin-left: 250px !important;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .container {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  .col-one,
+  .col-two,
+  .col1,
+  .col11,
+  .col2,
+  .col22,
+  .courseName {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .chart3,
+  .chart4 {
+    width: 100% !important;
+  }
+
+  .column-1 h5,
+  .column-2 h5,
+  .column-3 h5 {
+    width: 100% !important;
+    margin-left: 0;
+  }
+
+  .container1 {
+    flex-wrap: wrap;
+  }
+}
+
+@media screen and (max-width: 1200px) {
+  .col-one,
+  .col-two {
+    margin-left: 0 !important;
+  }
+}

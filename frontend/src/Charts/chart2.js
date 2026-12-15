@@ -1,6 +1,8 @@
 import API_BASE from '../api';
 import React, {Component} from "react";
-import { PieChart, Pie, Cell } from "recharts";
+import { PieChart, Pie, Cell ,
+  ResponsiveContainer
+} from "recharts";
 import axios from "axios";
 export default class chart2 extends Component {
 
@@ -96,7 +98,7 @@ export default class chart2 extends Component {
             </div>
         </div>
 
-    <PieChart width={800} height={400}>
+    <ResponsiveContainer width="100%" height={400}><PieChart height={400}>
 
       <Pie
         data={data1}
@@ -157,6 +159,7 @@ export default class chart2 extends Component {
       </Pie>
 
     </PieChart>
+      </ResponsiveContainer>
     </div>
     );
 }
