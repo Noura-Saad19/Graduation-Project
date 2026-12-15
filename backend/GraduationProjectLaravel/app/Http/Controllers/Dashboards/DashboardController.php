@@ -147,6 +147,52 @@ class DashboardController extends Controller
         // dd($data);
     }
     // Chart 3,2
+    // The five departments' student counts, which the dean's dashboard draws
+    // beside the average each one scores. Same shape as the ...Performance
+    // methods above: one row, the count under the department's own key.
+    public function getCSCount()
+    {
+        return $this->departmentCount(1, 'CSCount', 'CSStudents');
+    }
+
+    public function getISCount()
+    {
+        return $this->departmentCount(2, 'ISCount', 'ISStudents');
+    }
+
+    public function getITCount()
+    {
+        return $this->departmentCount(3, 'ITCount', 'ITStudents');
+    }
+
+    public function getDSCount()
+    {
+        return $this->departmentCount(4, 'DSCount', 'DSStudents');
+    }
+
+    public function getAICount()
+    {
+        return $this->departmentCount(5, 'AICount', 'AIStudents');
+    }
+
+    /**
+     * How many students a department has taught, counted once each however many
+     * rows they appear in.
+     */
+    private function departmentCount($deptCode, $key, $alias)
+    {
+        $data = \DB::select(
+            'select count(distinct studentfacttables.StudentID) as '.$alias.'
+             from studentfacttables where DeptCode = ?',
+            [$deptCode]
+        );
+
+        return response()->json([
+            'status' => 200,
+            $key => $data,
+        ]);
+    }
+
     public function studentPerformance(){
         $data=\DB::select('select avg(GPA)*10 as StudentPerformance from students;');
         return response()->json([
