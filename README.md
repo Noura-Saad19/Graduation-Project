@@ -85,16 +85,15 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Then create the tables and load the data:
+Then create the tables:
 
 ```sh
 php artisan migrate          # the app's own tables, plus the warehouse's ten
-php artisan warehouse:import # the rows, from database/warehouse/warehouse.ndjson.gz
 php artisan serve            # http://127.0.0.1:8000
 ```
 
-`warehouse:import --fresh` empties the warehouse tables first. The import takes a
-minute or two: 91,099 fact rows, 88,096 exam rows and 3,001 students.
+The warehouse tables start empty: the repository carries no data. Generate it and
+load it as described under [The data](#the-data).
 
 ### The front end
 
@@ -113,10 +112,10 @@ On this machine: MariaDB 10.11 and PHP 8.2.32.
 
 - `php artisan migrate:fresh` created the app's own tables and the ten warehouse
   tables.
-- `php artisan warehouse:import` loaded every row in about four seconds.
+- `php artisan warehouse:import --path Dataset/generated/warehouse.ndjson.gz` loaded every row in about four seconds.
 - 42 GET endpoints under `/api` were called over HTTP. 36 answered 200 with
   numbers taken from those tables (for example `/api/Dashboard/averageGPA`:
-  2.997 for 2018, 2.86 for 2019). Six do not work, and none of them because of
+  2.482 for 2017, 2.498 for 2021). Six do not work, and none of them because of
   the move to MariaDB:
   - `/api/Dashboard/getCSCount`, `getISCount`, `getITCount`, `getDSCount` and
     `getAICount` are routed to controller methods that do not exist, so they
@@ -154,18 +153,18 @@ address. The front end is a static build, so `npm run build` and upload
 no authentication), the five `...Count` dashboard routes above, and anything
 depending on files in `storage/` staying writable between deploys.
 
-### What the data is
+### The data
 
-The rows are hers. They were decoded from `Dataset/FinalDataWarehouses.bacpac` -
-a SQL Server export, which stores its rows in SQL Server's binary format - and
-written to `database/warehouse/warehouse.ndjson.gz` once, outside the
-application. Nothing was generated, sampled or invented: 175 courses, 250
-doctors, 251 teaching assistants, 3,001 students, 91,099 fact rows.
+The repository carries no dataset. Everything the application reads is produced by `Dataset/generate.py`, which is the only place that says what the data looks like. The people in it are not real: names are built from a first and last name list, every student's address is `first.last@gmail.com`, ids run in sequence, and GPAs are continuous between 1.000 and 3.999 with no two students alike.
 
-Two things were changed on the way out, and only these: one doctor's name
-(`HaceroÄŸlu`, which was UTF-8 that had been read as Latin-1) was put back
-together, and SQL Server's datetime pairs became ordinary timestamps.
+From the repository root:
 
-The other file in `Dataset/`, `FacultyPerformanceAnalaysis.bacpac`, is the
-operational database the warehouse was built from. It is not used by the
-application and is not imported.
+    python3 Dataset/generate.py --out Dataset/generated
+    php backend/GraduationProjectLaravel/artisan migrate
+    php backend/GraduationProjectLaravel/artisan warehouse:import --path Dataset/generated/warehouse.ndjson.gz
+
+The import takes a minute or two: 91,099 fact rows, 88,096 exam rows and 3,001 students. `--fresh` empties the warehouse tables first.
+
+The script writes two files. `warehouse.ndjson.gz` holds the ten warehouse tables: 5 departments, 12 locations, 21 time rows, 175 courses, 250 doctors, 251 teaching assistants, 2,458 lab groups, 3,001 students, 88,096 exams and 91,099 fact rows. `feedback.ndjson.gz` holds the two feedback tables, `drfeedback` (20,000 rows) and `TaFeedback` (60,000); the warehouse has no tables for them, so the importer does not read that file, and the mining part of the project was built on that labelled corpus.
+
+The seed is in the script, so the same command writes the same bytes every time.
