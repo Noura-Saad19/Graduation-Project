@@ -73,11 +73,18 @@ class DashboardController extends Controller
 
     }
     //chart 1 Dean
+    // The chart counts students who did not pass a course. A course is failed
+    // when the mark - year work plus the final exam - is under 50, which is the
+    // same test the failed-students reports use. CourseSuccess is not used: it
+    // is set without reference to the mark.
     public function relationBetSuccessYears(){
-        $result = DB::select(DB::raw("SELECT YEAR(time.FullTime) AS Years, count(studentfacttables.CourseSuccess) AS countSuccess
-        FROM (studentfacttables
-        INNER JOIN time ON studentfacttables.TimeID  = time.TimeID) where time.mounth=9 and studentfacttables.CourseSuccess=0
-		group by time.FullTime"));
+        $result = DB::select(DB::raw("SELECT YEAR(time.FullTime) AS Years,
+        sum(case when studentfacttables.YearWork + studentfacttables.FinalWork < 50 then 1 else 0 end) AS countFailed
+        FROM studentfacttables
+        INNER JOIN time ON studentfacttables.TimeID = time.TimeID
+        where time.mounth=9
+        group by YEAR(time.FullTime)
+        order by YEAR(time.FullTime)"));
         return response()->json([
             'status' => 200,
             'chart1' => $result,
