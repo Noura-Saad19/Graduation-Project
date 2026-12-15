@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 import {PieChart, Pie, Cell} from "recharts";
 import axios from "axios";
@@ -69,14 +70,14 @@ export default class Chart24Doctor2 extends Component {
 
         console.log(Datas.course1);
 
-        const response=   await axios.post("http://127.0.0.1:8000/api/Dashboard/TAPerformanceForCourse", Datas);
+        const response=   await axios.post(`${API_BASE}/api/Dashboard/TAPerformanceForCourse`, Datas);
         this.setState({
             TAper: response.data.TAper,
             loading: false
         });
         // localStorage.setItem("TAper", response.data.TAper);
 
-        const response1=  await axios.post("http://127.0.0.1:8000/api/Dashboard/attendancePercentageForCourse", Datas);
+        const response1=  await axios.post(`${API_BASE}/api/Dashboard/attendancePercentageForCourse`, Datas);
         console.log(response1.data);
         // localStorage.setItem("Attendper", response1.data.Attendper);
         this.setState({
@@ -84,7 +85,7 @@ export default class Chart24Doctor2 extends Component {
             loading: false
         });
 
-        const response2=   await axios.post("http://127.0.0.1:8000/api/Dashboard/studentPerformanceForCourse", Datas);
+        const response2=   await axios.post(`${API_BASE}/api/Dashboard/studentPerformanceForCourse`, Datas);
         this.setState({
             Studentper: response2.data.Studentper,
             loading: false

@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import './LoginForm.css'
 import React, {useState} from 'react'
 import axios from 'axios';
@@ -23,7 +24,7 @@ const {users} = useParams();
       async function login() {
         console.warn(email, password);
         let item = { email, password };
-        let result = await fetch("http://localhost:8000/api/login", {
+        let result = await fetch(`${API_BASE}/api/login`, {
           method: 'POST',
           headers: {
             "Content-Type": "application/json",
@@ -57,7 +58,7 @@ const {users} = useParams();
       password:loginInput.password,
     }
 
-    axios.post("http://localhost:8000/api/login",data).then(res => {
+    axios.post(`${API_BASE}/api/login`,data).then(res => {
 
     });
   }
@@ -93,7 +94,7 @@ const LoginForm = () => {
         } else if (user.password === '') {
             alert('Password Field is empty')
         }
-        axios.post("http://127.0.0.1:8000/api/login", user).then(response => {
+        axios.post(`${API_BASE}/api/login`, user).then(response => {
             console.log(response);
             if (response.data==="Username or Password is not matched"){
                 alert("Credentials Are Wrong, Contact Adminstration");

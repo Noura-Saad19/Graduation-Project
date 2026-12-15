@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 
 import Table from 'react-bootstrap/Table'
@@ -31,7 +32,7 @@ export default class RelationExam extends Component {
             // course2:value
         };
         console.log(Datas);
-        await axios.post("http://127.0.0.1:8000/api/Reports/examRelation", Datas).then(response => {
+        await axios.post(`${API_BASE}/api/Reports/examRelation`, Datas).then(response => {
             console.log(response.data);
             // localStorage.setItem("TAper", response.data.TAper);
         });

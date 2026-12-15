@@ -48,7 +48,7 @@ class DashboardController extends Controller
         $data=studentfacttable::
         selectRaw('exams.ExamType ,
         count(studentfacttables.FinalWork) as avgFinalWork')
-            ->where("studentfacttables.CourseID", $course[0]->CID)
+            ->where("studentfacttables.CourseID", $course0->CID)
             ->where('studentfacttables.FinalWork', '>', 18)
             ->join("exams", "studentfacttables.ExamID", "=", "exams.examID")
             ->groupBy('exams.ExamType')
@@ -77,9 +77,9 @@ class DashboardController extends Controller
     //CS
     public function getCSPerformance()
     {
-        $data = \DB::select('select avg(distinct[dbo].[students].[GPA]) as CSStudents
-        from [dbo].[students],[dbo].[studentfacttables]
-        where DeptCode=1 and [dbo].[students].StudentID=[dbo].[studentfacttables].StudentID');
+        $data = \DB::select('select avg(distinct students.GPA) as CSStudents
+        from students,studentfacttables
+        where DeptCode=1 and students.StudentID=studentfacttables.StudentID');
         return response()->json([
             'status' => 200,
             'CSPerformance' => $data,
@@ -88,9 +88,9 @@ class DashboardController extends Controller
     //IS
     public function getISPerformance()
     {
-        $data = \DB::select('select avg(distinct [dbo].[students].[GPA]) as ISStudents
-        from [dbo].[students],[dbo].[studentfacttables]
-        where [DeptCode]=2 and [dbo].[students].StudentID=[dbo].[studentfacttables].StudentID');
+        $data = \DB::select('select avg(distinct students.GPA) as ISStudents
+        from students,studentfacttables
+        where DeptCode=2 and students.StudentID=studentfacttables.StudentID');
         return response()->json([
             'status' => 200,
             'ISPerformance' => $data,
@@ -100,9 +100,9 @@ class DashboardController extends Controller
     //IT
     public function getITPerformance()
     {
-        $data = \DB::select('select avg(distinct [dbo].[students].[GPA]) as ITStudents
-        from [dbo].[students],[dbo].[studentfacttables]
-        where [DeptCode]=3 and [dbo].[students].StudentID=[dbo].[studentfacttables].StudentID');
+        $data = \DB::select('select avg(distinct students.GPA) as ITStudents
+        from students,studentfacttables
+        where DeptCode=3 and students.StudentID=studentfacttables.StudentID');
         return response()->json([
             'status' => 200,
             'ITPerformance' => $data,
@@ -112,9 +112,9 @@ class DashboardController extends Controller
     //DS
     public function getDSPerformance()
     {
-        $data = \DB::select('select avg(distinct [dbo].[students].[GPA]) as DSStudents
-        from [dbo].[students],[dbo].[studentfacttables]
-        where [DeptCode]=4 and [dbo].[students].StudentID=[dbo].[studentfacttables].StudentID');
+        $data = \DB::select('select avg(distinct students.GPA) as DSStudents
+        from students,studentfacttables
+        where DeptCode=4 and students.StudentID=studentfacttables.StudentID');
         return response()->json([
             'status' => 200,
             'DSPerformance' => $data,
@@ -124,9 +124,9 @@ class DashboardController extends Controller
     //AI
     public function getAIPerformance()
     {
-        $data = \DB::select('select avg(distinct [dbo].[students].[GPA]) as AIStudents
-        from [dbo].[students],[dbo].[studentfacttables]
-        where [DeptCode]=5 and [dbo].[students].StudentID=[dbo].[studentfacttables].StudentID');
+        $data = \DB::select('select avg(distinct students.GPA) as AIStudents
+        from students,studentfacttables
+        where DeptCode=5 and students.StudentID=studentfacttables.StudentID');
         return response()->json([
             'status' => 200,
             'AIPerformance' => $data,
@@ -161,9 +161,9 @@ class DashboardController extends Controller
     {
         //691
         $course=course::select('CID')->where('CourseName',$request->course1)->get();
-        $result= studentfacttable::selectRaw( "SUM( YearWork + FinalWork ) as SUM" )->where('CourseID',$course[0]->CID)->get("SUM");
-        $result2=studentfacttable::selectRaw("CAST(count(StudentID) AS INT) as countt")->where('CourseID',$course[0]->CID)->get();
-        $avg=($result->sum("SUM")/$result2[0]->countt);
+        $result= studentfacttable::selectRaw( "SUM( YearWork + FinalWork ) as SUM" )->where('CourseID',$course0->CID)->get("SUM");
+        $result2=studentfacttable::selectRaw("CAST(count(StudentID) AS INT) as countt")->where('CourseID',$course0->CID)->get();
+        $avg=($result->sum("SUM")/$result20->countt);
         session(['Studentper' => $avg]);
         return response()->json([
             'status'=> 200,
@@ -174,7 +174,7 @@ class DashboardController extends Controller
     public function TAPerformanceForCourse(Request $request)
     {
         $course=course::select('CID')->where('CourseName',$request->course1)->get();
-        $result= studentfacttable::where('CourseID',$course[0]->CID)->avg('TaScore')*100;
+        $result= studentfacttable::where('CourseID',$course0->CID)->avg('TaScore')*100;
         session(['TAper' => $result]);
         return response()->json([
             'status'=> 200,
@@ -184,7 +184,7 @@ class DashboardController extends Controller
     }
     public function attendancePercentageForCourse(Request $request){
         $course=course::select('CID')->where('CourseName',$request->course1)->get();
-        $result= studentfacttable::where('CourseID',$course[0]->CID)->avg('AttendancePercentage')*100;
+        $result= studentfacttable::where('CourseID',$course0->CID)->avg('AttendancePercentage')*100;
         session(['Attendper' => $result]);
         return response()->json([
             'status'=> 200,
@@ -233,10 +233,10 @@ class DashboardController extends Controller
 
     //    public function studentPerformanceForCourse(Request $request){
 //        $course=course::select('CID')->where('CourseName',$request->course1)->get();
-//        $sum=studentfacttable::select(\DB::raw('SUM(YearWork + FinalWork) as StudentPerformanceForCourse')->where('CourseID',$course[0]->CID)->get();
+//        $sum=studentfacttable::select(\DB::raw('SUM(YearWork + FinalWork) as StudentPerformanceForCourse')->where('CourseID',$course0->CID)->get();
 //        $result= studentfacttable::
 //            select(DB::raw('SUM(YearWork + FinalWork) as StudentPerformanceForCourse'))
-//                ->where('CourseID',$course[0]->CID)->avg('StudentPerformanceForCourse')*1000;
+//                ->where('CourseID',$course0->CID)->avg('StudentPerformanceForCourse')*1000;
 //        session(['Studentper' => $result]);
 //        return response()->json([
 //            'status'=> 200,
@@ -289,23 +289,23 @@ class DashboardController extends Controller
 //Nfs el Qa lel students w el doctors bs
 }
 
-//select count(distinct [StudentID]) as CSStudents
-//from [dbo].[studentfacttable]
-//where [DeptCode]=1
+//select count(distinct StudentID) as CSStudents
+//from studentfacttable
+//where DeptCode=1
 //------------------------------------
-//select count(distinct [StudentID]) as ISStudents
-//from [dbo].[studentfacttable]
-//where [DeptCode]=2
+//select count(distinct StudentID) as ISStudents
+//from studentfacttable
+//where DeptCode=2
 //-------------------------------------
-//select count(distinct [StudentID]) as ITStudents
-//from [dbo].[studentfacttable]
-//where [DeptCode]=3
+//select count(distinct StudentID) as ITStudents
+//from studentfacttable
+//where DeptCode=3
 //-------------------------------------
-//select count(distinct [StudentID]) as DSStudents
-//from [dbo].[studentfacttable]
-//where [DeptCode]=4
+//select count(distinct StudentID) as DSStudents
+//from studentfacttable
+//where DeptCode=4
 //-------------------------------------
-//select count(distinct [StudentID]) as AIStudents
-//from [dbo].[studentfacttable]
-//where [DeptCode]=5
+//select count(distinct StudentID) as AIStudents
+//from studentfacttable
+//where DeptCode=5
 

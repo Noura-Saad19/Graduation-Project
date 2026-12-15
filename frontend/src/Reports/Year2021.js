@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
@@ -18,8 +19,8 @@ export default class Year2021 extends Component {
     }
 
     async componentDidMount() {
-        const res = await axios.get('http://127.0.0.1:8000/api/Reports/Year2021');
-        const res1 = await axios.get('http://127.0.0.1:8000/api/Reports/AverageYear2021');
+        const res = await axios.get(`${API_BASE}/api/Reports/Year2021`);
+        const res1 = await axios.get(`${API_BASE}/api/Reports/AverageYear2021`);
         console.log(res1);
         if (res.status === 200) {
             this.setState({
