@@ -7,6 +7,8 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip
+,
+  ResponsiveContainer
 } from "recharts";
 import axios from "axios";
 export default class Chart1Dean extends Component {
@@ -47,8 +49,7 @@ export default class Chart1Dean extends Component {
                     <div class="dash"></div>
                 </div>
 
-                <AreaChart
-                    width={700}
+                <ResponsiveContainer width="100%" height={400}><AreaChart
                     height={400}
                     data={data}
                     margin={{
@@ -64,6 +65,7 @@ export default class Chart1Dean extends Component {
                     <Tooltip />
                     <Area type="monotone" dataKey="uv" stroke="#8787FF" fill="rgba(135, 135, 255, 1)" />
                 </AreaChart>
+      </ResponsiveContainer>
             </div>
         );
     }

@@ -8,6 +8,8 @@ import {
     CartesianGrid,
     Tooltip,
     Legend
+,
+  ResponsiveContainer
 } from "recharts";
 import axios from "axios";
 
@@ -87,8 +89,7 @@ export default class Chart4Dean extends Component {
         ];
         return (
             <div className="chart4 pb-4">
-                <BarChart
-                    width={400}
+                <ResponsiveContainer width="100%" height={400}><BarChart
                     height={300}
                     data={data}
                     margin={{
@@ -109,6 +110,7 @@ export default class Chart4Dean extends Component {
                     <Bar dataKey="DS" stackId="a" fill="#1E174E" />
                     <Bar dataKey="AI" stackId="a" fill="#694568" />
                 </BarChart>
+      </ResponsiveContainer>
             </div>
         );
     }
