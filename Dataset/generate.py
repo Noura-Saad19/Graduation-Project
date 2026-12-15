@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Build a dataset of the shape this project uses.
+"""Build the dataset this project runs on.
 
-The rows that ship in backend/GraduationProjectLaravel/database/warehouse/
-warehouse.ndjson.gz came from a Python script that was never committed and is
-not preserved. This one builds a dataset with the same ten warehouse tables,
-the same column names and the same counts and value ranges, so the project can
-be regenerated from source instead of only from the .bacpac files.
+The repository carries no data. Every row the application reads is this script's
+output, written with the seed below; run it twice and you get the same bytes.
 
-It does not reproduce the committed rows. It writes a dataset of the same
-shape, with a fixed seed, and the same line format that
-`php artisan warehouse:import` reads:
+The people in the data are not real. Names are built from a first and last name
+list, every student's address is first.last@gmail.com, ids run in sequence, and
+GPAs are continuous between 1.000 and 3.999 with no two students alike.
+
+The line format is the one `php artisan warehouse:import` reads:
 
     {"t": "<table>", "r": {<column>: <value>, ...}}
 
@@ -26,6 +25,7 @@ Requires nothing outside the standard library.
 import argparse
 import datetime
 import gzip
+import io
 import json
 import os
 import random
@@ -291,7 +291,11 @@ def build_feedback(rng, students, groups):
 
 def write_ndjson(path, tables, order):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with gzip.open(path, "wt", encoding="utf8") as out:
+    # mtime=0 and no embedded filename, so the same seed writes the same bytes and
+    # a regeneration leaves the working tree clean.
+    with open(path, "wb") as raw, \
+            gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, filename="") as gz, \
+            io.TextIOWrapper(gz, encoding="utf8", newline="\n") as out:
         for table in order:
             for row in tables[table]:
                 out.write(json.dumps({"t": table, "r": row}, ensure_ascii=False))
