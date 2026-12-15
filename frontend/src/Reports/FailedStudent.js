@@ -49,7 +49,7 @@ export default class FailedStudent extends Component {
                             <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr style={{
-                                    backgroundColor: '#7A83DF'}}>
+                                    backgroundColor: '#5C66D0'}}>
                                     <th>Course Name</th>
                                     <th>NoStudentsFailed</th>
 
