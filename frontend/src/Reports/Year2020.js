@@ -58,8 +58,8 @@ export default class Year2020 extends Component {
                             {
                                 this.state.AverageYear2020.map((item) =>
                                     <>
-                                        <h5>Dr Score = {item.DRScore} %</h5>
-                                        <h5>TA Score = {item.TAScore} %</h5>
+                                        <h5>Dr Score = {Number(item.DRScore).toFixed(2)} %</h5>
+                                        <h5>TA Score = {Number(item.TAScore).toFixed(2)} %</h5>
                                     </>
                                 )
 
