@@ -31,7 +31,7 @@ export default class chart2 extends Component {
 
         await axios.get(`${API_BASE}/api/Dashboard/doctorPerformance`).then(res =>
         {
-            this.setState({DoctorPerformance: Number.parseInt(res.data.DoctorPerformance[0].DoctorPerformance, 10)});
+            this.setState({DoctorPerformance: Number.parseInt(res.data.DoctorPerformance[0].DoctorPerformance, 10), loading: false});
             // console.log(this.state.DoctorPerformance);
         });
 
