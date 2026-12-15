@@ -11,9 +11,11 @@ import {
   ResponsiveContainer
 } from "recharts";
 import axios from "axios";
+import { ChartLoading, ChartFailed } from './ChartStates';
 
 export default class chart1 extends Component {
     state = {
+        error: false,
         data: [],
         loading: true
     }
@@ -35,10 +37,17 @@ export default class chart1 extends Component {
                     .sort((a, b) => a.name.localeCompare(b.name)),
                 loading: false
             });
-        });
+        }).catch(() => this.setState({ error: true, loading: false }));
     }
 
     render(){
+        if (this.state.loading) {
+            return <ChartLoading />;
+        }
+
+        if (this.state.error) {
+            return <ChartFailed />;
+        }
     const data = this.state.data;
 
 
