@@ -85,6 +85,53 @@ REACT_APP_API_BASE=http://127.0.0.1:8000 npm start   # http://localhost:3000
 `REACT_APP_API_BASE` is the API's address. Leave it out and the front end talks to
 `http://127.0.0.1:8000`, which is what it always did.
 
+### What was run here, and what was not
+
+On this machine: MariaDB 10.11 and PHP 8.2.32.
+
+- `php artisan migrate:fresh` created the app's own tables and the ten warehouse
+  tables.
+- `php artisan warehouse:import` loaded every row in about four seconds.
+- 42 GET endpoints under `/api` were called over HTTP. 36 answered 200 with
+  numbers taken from those tables (for example `/api/Dashboard/averageGPA`:
+  2.997 for 2018, 2.86 for 2019). Six do not work, and none of them because of
+  the move to MariaDB:
+  - `/api/Dashboard/getCSCount`, `getISCount`, `getITCount`, `getDSCount` and
+    `getAICount` are routed to controller methods that do not exist, so they
+    throw `BadMethodCallException`. The routes and the missing methods are the
+    original code's.
+  - `/api/user` expects a signed-in user, and this app has no sign-in on the API
+    side.
+- The front end installs and builds: `npm install` (1,586 packages) and
+  `npm run build` finish, with three unused-variable warnings from the original
+  code. `REACT_APP_API_BASE` was checked by building with it set to a test
+  address and finding that address in the bundle.
+- Not run: the POST endpoints (they take form values the dashboards send), the
+  login screen against real users, and any SQL Server connection - the app no
+  longer opens one.
+
+### Dependencies
+
+The lock file dated from 2022 and would not install on PHP 8.1 or newer:
+`nette/schema` and Carbon both refused PHP 8.2, and `fzaninotto/faker` stopped at
+PHP 7. `composer.json` now accepts PHP 8, `fzaninotto/faker` became
+`fakerphp/faker`, phpunit moved to `^9.6`, and `composer update` refreshed the
+lock. `composer install` completes on PHP 8.2 again.
+
+Laravel 8 is out of support: `composer audit` reports 39 advisories across 3
+packages. That is the framework generation the project was written on, not
+something these changes introduced. Upgrading it is a separate piece of work.
+
+### On a host like alwaysdata
+
+Nothing here needs SQL Server any more, so the API can run on ordinary PHP
+hosting with MySQL: create the database, set the six `DB_*` values, run the two
+commands above, and point the front end's `REACT_APP_API_BASE` at the site's
+address. The front end is a static build, so `npm run build` and upload
+`frontend/build`. What still would not work there: the login screen (the API has
+no authentication), the five `...Count` dashboard routes above, and anything
+depending on files in `storage/` staying writable between deploys.
+
 ### What the data is
 
 The rows are hers. They were decoded from `Dataset/FinalDataWarehouses.bacpac` -
