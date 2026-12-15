@@ -12,10 +12,12 @@ import {
   ResponsiveContainer
 } from "recharts";
 import axios from "axios";
+import { ChartLoading, ChartFailed } from './ChartStates';
 
 export default class Chart4 extends Component {
 
     state ={
+        error: false,
             CSDept: [],
             ISDept: [],
             ITDept: [],
@@ -34,7 +36,7 @@ export default class Chart4 extends Component {
                 );
 
             console.log(this.state.CSDept);
-        });
+        }).catch(() => this.setState({ error: true, loading: false }))
 
         await axios.get(`${API_BASE}/api/Dashboard/getISPerformance`).then(res =>
         {
@@ -64,6 +66,13 @@ export default class Chart4 extends Component {
 
 
     render(){
+        if (this.state.loading) {
+            return <ChartLoading />;
+        }
+
+        if (this.state.error) {
+            return <ChartFailed />;
+        }
 // function Chart4(){
     const data = [
         {

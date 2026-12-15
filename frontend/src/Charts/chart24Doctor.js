@@ -4,6 +4,7 @@ import {PieChart, Pie, Cell,
   ResponsiveContainer
 } from "recharts";
 import axios from "axios";
+import { ChartLoading, ChartFailed } from './ChartStates';
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -31,7 +32,7 @@ export default class Chart24Doctor extends Component {
     //     //     // console.log(res);
     //     //     this.setState({
     //     //         StudentPerformanceForCourse: Number.parseInt(res.data.studentPerformanceForCourse[0].StudentPerformanceForCourse, 10)
-    //     //     });
+    //     //     }).catch(() => this.setState({ error: true, loading: false }))
     //     //     // console.log(this.state.StudentPerformanceForCourse);
     //     // });
     //
@@ -58,6 +59,7 @@ export default class Chart24Doctor extends Component {
     constructor(props) {
         super(props);
         this.state = {
+            error: false,
             course1: "",
             TAper: "",
             Attendper:"",
@@ -102,6 +104,13 @@ export default class Chart24Doctor extends Component {
 
     }
     render() {
+        if (this.state.loading) {
+            return <ChartLoading />;
+        }
+
+        if (this.state.error) {
+            return <ChartFailed />;
+        }
 
         var k = JSON.parse(localStorage.getItem("c"));
 
