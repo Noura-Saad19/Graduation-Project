@@ -11,63 +11,32 @@ import {
 import axios from "axios";
 export default class Chart1Doctor extends Component {
 // /Dashboard/averageGPA
-    state ={
-        ExamType: [],
-        avgFinalWork:[],
-        ExamType1: [],
-        avgFinalWork1:[],
-        ExamType2: [],
-        avgFinalWork2:[],
-        ExamType3: [],
-        avgFinalWork3:[],
-
+    state = {
+        data: [],
         loading: true
     }
     async componentDidMount(){
-        await axios.get(`${API_BASE}/api/Dashboard/relationExamType`).then(res =>
-        {
-            console.log(res);
-            this.setState(
-                {
+        // One point per row the API returns, in the order it returns them. The
+        // endpoint answers POST only, so this call is refused today and the
+        // chart stays empty; it no longer crashes when that happens or when
+        // fewer than four rows arrive.
+        await axios.get(`${API_BASE}/api/Dashboard/relationExamType`).then(res => {
+            const rows = (res.data && res.data.chart1) || [];
 
-                    ExamType: res.data.chart1[0].ExamType,
-                    avgFinalWork: res.data.chart1[0].avgFinalWork,
-
-                    ExamType1: res.data.chart1[1].ExamType,
-                    avgFinalWork1:  res.data.chart1[1].avgFinalWork,
-
-                    ExamType2:res.data.chart1[2].ExamType,
-                    avgFinalWork2:  res.data.chart1[0].avgFinalWork,
-
-                    ExamType3:res.data.chart1[3].ExamType,
-                    avgFinalWork3:  res.data.chart1[3].avgFinalWork,
-
-
-                }
-            );
-
+            this.setState({
+                data: rows.map(row => ({
+                    name: String(row.ExamType),
+                    uv: Number(row.avgFinalWork)
+                })),
+                loading: false
+            });
+        }).catch(() => {
+            this.setState({ loading: false });
         });
     }
     render(){
 // function Chart1(){
-        const data = [
-            {
-                name: this.state.ExamType,
-                uv: this.state.avgFinalWork
-            },
-            {
-                name: this.state.ExamType1,
-                uv: this.state.avgFinalWork1
-            },
-            {
-                name: this.state.ExamType2,
-                uv: this.state.avgFinalWork2
-            },
-            {
-                name: this.state.ExamType3,
-                uv: this.state.avgFinalWork3
-            }
-        ];
+        const data = this.state.data;
 
         return (
             <div className="chart1 pt-4">
