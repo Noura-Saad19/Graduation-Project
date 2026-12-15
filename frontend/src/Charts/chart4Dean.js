@@ -57,7 +57,7 @@ export default class Chart4Dean extends Component {
         });
         await axios.get(`${API_BASE}/api/Dashboard/getAICount`).then(res =>
         {
-            this.setState({AIDept: Number.parseInt(res.data.AICount[0].AIStudents, 10)});
+            this.setState({AIDept: Number.parseInt(res.data.AICount[0].AIStudents, 10), loading: false});
             console.log(this.state.AIDept);
         });
 

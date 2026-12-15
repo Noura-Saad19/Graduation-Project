@@ -23,7 +23,8 @@ class Reports extends Controller
              studentfacttables.CourseID=courses.CID and
              studentfacttables.examID=exams.examID and
              studentfacttables.TimeID=time.TimeID and
-             studentfacttables.CourseSuccess=0;');
+             studentfacttables.FinalWork+studentfacttables.YearWork < 50
+       order by courses.CourseName, students.FullName;');
 
         return response()->json([
             'status' => 200,

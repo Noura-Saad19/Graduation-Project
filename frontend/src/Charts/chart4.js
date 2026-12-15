@@ -57,7 +57,7 @@ export default class Chart4 extends Component {
         });
         await axios.get(`${API_BASE}/api/Dashboard/getAIPerformance`).then(res =>
         {
-            this.setState({AIDept: Number.parseInt(res.data.AIPerformance[0].AIStudents, 10)});
+            this.setState({AIDept: Number.parseInt(res.data.AIPerformance[0].AIStudents, 10), loading: false});
             console.log(this.state.AIDept);
         });
 
