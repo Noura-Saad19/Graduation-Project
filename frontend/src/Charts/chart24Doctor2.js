@@ -46,6 +46,12 @@ export default class Chart24Doctor2 extends Component {
     //     // });
     //
     // }
+    pct(value) {
+        // A percentage shown to one decimal, not cut to a whole number: 66.7
+        // stays 66.7. The pie's angle still takes the value itself.
+        return value === '' || value === null || isNaN(value) ? value : Number(value).toFixed(1);
+    }
+
     constructor(props) {
         super(props);
         this.state = {
@@ -176,15 +182,15 @@ export default class Chart24Doctor2 extends Component {
                                     <div className="container1">
                                         <div className="column-1">
                                             <h5>Students Performance</h5>
-                                            <h5>{Number.parseInt(this.state.Studentper,10)} % </h5>
+                                            <h5>{this.pct(this.state.Studentper)} % </h5>
                                         </div>
                                         <div className="column-2">
                                             <h5>Teacher Assistants Performance</h5>
-                                            <h5>{Number.parseInt(this.state.TAper,10)} % </h5>
+                                            <h5>{this.pct(this.state.TAper)} % </h5>
                                         </div>
                                         <div className="column-3">
                                             <h5>Attendance Percentage</h5>
-                                            <h5>{Number.parseInt(this.state.Attendper,10)} % </h5>
+                                            <h5>{this.pct(this.state.Attendper)} % </h5>
                                         </div>
                                     </div>
                                     <PieChart width={800} height={400}>
