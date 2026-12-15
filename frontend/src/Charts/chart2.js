@@ -85,16 +85,16 @@ export default class chart2 extends Component {
 
             <div className="column-1">
               <h5>Students Performance</h5>
-                <h5>{this.state.StudentPerformance}</h5>
+                <h5>{this.state.StudentPerformance} %</h5>
             </div>
             <div className="column-2">
               <h5>Teacher Assistants Performance</h5>
-                <h5>{this.state.TAPerformance}</h5>
+                <h5>{this.state.TAPerformance} %</h5>
 
             </div>
             <div className="column-3">
               <h5>Doctors Performance</h5>
-                <h5>{this.state.DoctorPerformance}</h5>
+                <h5>{this.state.DoctorPerformance} %</h5>
             </div>
         </div>
 
