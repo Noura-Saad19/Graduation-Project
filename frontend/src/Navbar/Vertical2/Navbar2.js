@@ -53,11 +53,14 @@ function Navbar2() {
     <>
       {/* <IconContext.Provider value={{ color: '#fff' }}> */}
         <div className='navbar'>
-          {/* <Link to='#' className='menu-bars'>
-            <FaIcons.FaBars onClick={showSidebar} />
-          </Link> */}
+          {/* The menu is always open on a desktop; under 900px it slides in from
+              the left and this button is how it is opened and closed. */}
+          <button type='button' className='menu-toggle' onClick={showSidebar}
+                  aria-expanded={sidebar} aria-label={sidebar ? 'Close menu' : 'Open menu'}>
+            {sidebar ? <AiIcons.AiOutlineClose /> : <FaIcons.FaBars />}
+          </button>
         </div>
-        <nav className={SidebarData? 'nav-menu active' : 'nav-menu'}>
+        <nav className={sidebar ? 'nav-menu active' : 'nav-menu'}>
           <ul className='nav-menu-items' onClick={showSidebar}>
             <li className='navbar-toggle'>
               {/* <Link to='#' className='menu-bars'>

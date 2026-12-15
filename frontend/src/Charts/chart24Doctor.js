@@ -1,6 +1,8 @@
 import API_BASE from '../api';
 import React, {Component} from "react";
-import {PieChart, Pie, Cell} from "recharts";
+import {PieChart, Pie, Cell,
+  ResponsiveContainer
+} from "recharts";
 import axios from "axios";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
@@ -203,7 +205,7 @@ export default class Chart24Doctor extends Component {
                                             <h5>{this.pct(this.state.Attendper)} % </h5>
                                         </div>
                                     </div>
-                                    <PieChart width={800} height={400}>
+                                    <ResponsiveContainer width="100%" height={400}><PieChart height={400}>
                                         <Pie
                                             data={data1}
                                             cx={90}
@@ -254,6 +256,7 @@ export default class Chart24Doctor extends Component {
                                         </Pie>
 
                                     </PieChart>
+      </ResponsiveContainer>
                                 </div>
                             </div>
                         </div>

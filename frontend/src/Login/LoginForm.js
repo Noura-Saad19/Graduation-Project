@@ -82,6 +82,8 @@ const LoginForm = () => {
     //
     // });
 // ,DrName, MasterDegree, GraduationYear, Description, Department,Gender
+    const [showPassword, setShowPassword] = useState(false);
+    const [error, setError] = useState('');
     const {email, password} = user;
     const onInputChange = e => {
         setUser({...user, [e.target.name]: e.target.value});
@@ -89,15 +91,22 @@ const LoginForm = () => {
     const navigate = useNavigate();
 
     const signIn = () => {
+        setError('');
+
         if (user.email === '') {
-            alert('Email Field is empty')
-        } else if (user.password === '') {
-            alert('Password Field is empty')
+            setError('Enter your email address.');
+            return;
         }
+
+        if (user.password === '') {
+            setError('Enter your password.');
+            return;
+        }
+
         axios.post(`${API_BASE}/api/login`, user).then(response => {
             console.log(response);
             if (response.data==="Username or Password is not matched"){
-                alert("Credentials Are Wrong, Contact Adminstration");
+                setError('That email and password do not match an account.');
             }
             else{
                 // setMsg(response.data);
@@ -152,6 +161,8 @@ const LoginForm = () => {
                 // }}
             }
 
+        }).catch(() => {
+            setError('The server did not answer. Check that the API is running.');
         });
 
 
@@ -166,33 +177,43 @@ const LoginForm = () => {
     return (
 
         <div className="form-content-right">
-            <div className="form">
+            <form className="form" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
                 <h1>Sign in</h1>
-                <div className="form-inputs">
-                    <label className="form-label"/>
-                    <input type="email" name="email" value={email} onChange={e => onInputChange(e)}
-                           className='form-input'
-                           placeholder='eg:i.ahmed@fci-cu.edu.eg'
-                    />
 
-                </div>
                 <div className="form-inputs">
-                    <label className="form-label"/>
-                    <input type="password" name="password" value={password} onChange={e => onInputChange(e)}
+                    <label className="form-label" htmlFor="signin-email">Email</label>
+                    <input id="signin-email" type="email" name="email" value={email}
+                           onChange={e => onInputChange(e)}
                            className='form-input'
-                           placeholder='********'
+                           placeholder='i.ahmed@fci-cu.edu.eg'
+                           autoComplete="username"
                     />
-                    {/*<p className="Forgot-pass">*/}
-
-                    {/*    <a href={"#login"} name={'forget'}>Forgot password?</a>*/}
-                    {/*</p>*/}
                 </div>
-                <button onClick={() => {
-                    signIn()
-                }} className='form-input-btn'>
+
+                <div className="form-inputs">
+                    <label className="form-label" htmlFor="signin-password">Password</label>
+                    <div className="form-password">
+                        <input id="signin-password" type={showPassword ? 'text' : 'password'}
+                               name="password" value={password}
+                               onChange={e => onInputChange(e)}
+                               className='form-input'
+                               placeholder='Your password'
+                               autoComplete="current-password"
+                        />
+                        <button type="button" className="form-password-toggle"
+                                onClick={() => setShowPassword(!showPassword)}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                            {showPassword ? 'Hide' : 'Show'}
+                        </button>
+                    </div>
+                </div>
+
+                {error !== '' && <p className="form-error" role="alert">{error}</p>}
+
+                <button type="submit" className='form-input-btn'>
                     Sign in
                 </button>
-            </div>
+            </form>
         </div>
     )
 }
