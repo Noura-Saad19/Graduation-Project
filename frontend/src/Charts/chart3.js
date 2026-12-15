@@ -21,37 +21,27 @@ export default class Chart3 extends Component {
     }
 
     async componentDidMount() {
-        const res = await axios.get(`${API_BASE}/api/Dashboard/getStudentsCount`);
-        const result = await axios.get(`${API_BASE}/api/Dashboard/getDoctorsCount`);
-        const result1 = await axios.get(`${API_BASE}/api/Dashboard/getTAsCount`);
-        const result2 = await axios.get(`${API_BASE}/api/Dashboard/getDepartmentsCount`);
-        if (res.status === 200) {
-            this.setState({
-                Students: res.data.Students,
-                loading: false
-            }).catch(() => this.setState({ error: true, loading: false }))
+        // The four counts together, so a failure in one of them does not leave the
+        // other three blank: the catch used to hang off the first setState, which
+        // returns nothing, so the error was thrown there and the three requests
+        // below it never ran.
+        try {
+            const [students, doctors, tas, departments] = await Promise.all([
+                axios.get(`${API_BASE}/api/Dashboard/getStudentsCount`),
+                axios.get(`${API_BASE}/api/Dashboard/getDoctorsCount`),
+                axios.get(`${API_BASE}/api/Dashboard/getTAsCount`),
+                axios.get(`${API_BASE}/api/Dashboard/getDepartmentsCount`),
+            ]);
 
-        }
-        if (result.status === 200) {
             this.setState({
-                Doctors: result.data.Doctors,
-                loading: false
-            });
-
-        }
-        if (result1.status === 200) {
-            this.setState({
-                TAs: result1.data.TAs,
+                Students: students.data.Students,
+                Doctors: doctors.data.Doctors,
+                TAs: tas.data.TAs,
+                Departments: departments.data.Departments,
                 loading: false
             });
-
-        }
-        if (result2.status === 200) {
-            this.setState({
-                Departments: result2.data.Departments,
-                loading: false
-            });
-
+        } catch (e) {
+            this.setState({ error: true, loading: false });
         }
     }
 
