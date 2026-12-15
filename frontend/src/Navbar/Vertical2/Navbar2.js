@@ -8,7 +8,7 @@ import './Navbar2.css';
 import * as FaIcons from "react-icons/fa";
 import * as AiIcons from "react-icons/ai";
 import SubMenu from "./SubMenu";
-import { IconContext } from "react-icons/lib";
+import { IconContext } from "react-icons";
 
 const Nav = styled.div`
   background: #12121E;

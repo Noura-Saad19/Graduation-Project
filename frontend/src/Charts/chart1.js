@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 import {
   AreaChart,
@@ -25,7 +26,7 @@ export default class chart1 extends Component {
         loading: true
     }
     async componentDidMount(){
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/averageGPA').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/averageGPA`).then(res =>
         {
             console.log(res);
             this.setState(
