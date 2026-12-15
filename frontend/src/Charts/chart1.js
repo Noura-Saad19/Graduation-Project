@@ -11,77 +11,33 @@ import {
 import axios from "axios";
 
 export default class chart1 extends Component {
-    state ={
-        average2017: [],
-        years2017:[],
-        average2018: [],
-        years2018:[],
-        average2019: [],
-        years2019:[],
-        average2020: [],
-        years2020:[],
-        average2021: [],
-        years2021:[],
-
+    state = {
+        data: [],
         loading: true
     }
+
     async componentDidMount(){
+        // One point per row the API returns, in year order. The API decides how
+        // many years there are; nothing here assumes a fixed set, and the
+        // average is plotted as it comes back rather than cut to a whole number.
         await axios.get(`${API_BASE}/api/Dashboard/averageGPA`).then(res =>
         {
-            console.log(res);
-            this.setState(
-                {
+            const rows = (res.data && res.data.chart1) || [];
 
-                    average2017: Number.parseInt(res.data.chart1[1].StudentGPAs,10),
-                    years2017: res.data.chart1[1].StudentYears,
-
-                    average2018: Number.parseInt(res.data.chart1[2].StudentGPAs,10),
-                    years2018: res.data.chart1[2].StudentYears,
-
-                    average2019: Number.parseInt(res.data.chart1[4].StudentGPAs,10),
-                    years2019: res.data.chart1[4].StudentYears,
-
-                    average2020: Number.parseInt(res.data.chart1[3].StudentGPAs,10),
-                    years2020: res.data.chart1[3].StudentYears,
-
-                    average2021: Number.parseInt(res.data.chart1[0].StudentGPAs,10),
-                    years2021: res.data.chart1[0].StudentYears,
-
-
-                }
-            );
-
-            // console.log(this.state.average);
-            // console.log(this.state.years);
+            this.setState({
+                data: rows
+                    .map(row => ({
+                        name: String(row.StudentYears),
+                        uv: Number(row.StudentGPAs)
+                    }))
+                    .sort((a, b) => a.name.localeCompare(b.name)),
+                loading: false
+            });
         });
-
-
-
-
     }
+
     render(){
-    const data = [
-        {
-          name: this.state.years2017,
-          uv: this.state.average2017
-        },
-        {
-          name: this.state.years2018,
-          uv: this.state.average2018
-        },
-        {
-          name: this.state.years2019,
-          uv: this.state.average2019
-        },
-        {
-            name: this.state.years2020,
-            uv: this.state.average2020
-        },
-        {
-            name: this.state.years2021,
-            uv: this.state.average2021
-        },
-      ];
+    const data = this.state.data;
 
 
         return (
