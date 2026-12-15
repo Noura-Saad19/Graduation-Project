@@ -234,18 +234,44 @@ def build_warehouse(rng):
             counts[sid] += 1
             remaining -= 1
 
+    # A course is taught by one doctor, sometimes a few, and by a dozen teaching
+    # assistants - not by a fresh doctor on every row. In the committed data 118
+    # of the 175 courses have rows at all, a course has one doctor (at most five),
+    # a dozen TAs and one department. Those three are what the reports group by,
+    # so they are decided here, per course, and the rows only pick from them.
+    taught = rng.sample(range(1, COURSES + 1), 118)
+
+    course_doctors = {}
+    course_tas = {}
+    course_dept = {}
+
+    for cid in taught:
+        roll = rng.random()
+        if roll < 0.80:
+            size = 1
+        elif roll < 0.95:
+            size = rng.randint(2, 3)
+        else:
+            size = rng.randint(4, 5)
+
+        course_doctors[cid] = rng.sample(range(1, DOCTORS + 1), size)
+        course_tas[cid] = rng.sample(range(1, ASSISTANTS + 1), rng.randint(1, 26))
+        course_dept[cid] = rng.choice([None, 1, 2, 3, 4, 5])
+
     fact = []
     for student in students:
         for _ in range(counts[student["StudentID"]]):
+            course = rng.choice(taught)
+
             fact.append({
                 "StudentID": student["StudentID"],
-                "CourseID": rng.randint(1, COURSES),
-                "DeptCode": rng.choice([None, 1, 2, 3, 4, 5]),
-                "DoctorID": rng.randint(1, DOCTORS),
+                "CourseID": course,
+                "DeptCode": course_dept[course],
+                "DoctorID": rng.choice(course_doctors[course]),
                 "examID": rng.randint(1, EXAMS),
                 "TimeID": rng.randint(1, 21),
                 "GID": rng.randint(1, LAB_GROUPS),
-                "TAID": rng.randint(1, ASSISTANTS),
+                "TAID": rng.choice(course_tas[course]),
                 "LocationID": rng.randint(1, LOCATIONS),
                 "TaScore": round(rng.uniform(0, 1), 4),
                 "DrScore": round(rng.uniform(0, 1), 4),
