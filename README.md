@@ -30,3 +30,120 @@ o	Used it to test our system.
 Website's Video
 https://drive.google.com/file/d/1kbpcg1eVcSf-6y0KgBCfgsjF2yMSsLeQ/view?usp=sharing
 
+## Running it
+
+The system is two halves: a Laravel API in `backend/GraduationProjectLaravel` and a
+React front end in `frontend`. The API answers 55 report and dashboard queries
+against a data warehouse; the front end draws them.
+
+### What you need
+
+- PHP 8.0 or newer with `pdo_mysql`, `mbstring`, `openssl` and `gd`
+- Composer
+- MariaDB 10.4+ (what this was developed and tested against)
+- Node 16+ for the front end
+
+### The API
+
+```sh
+cd backend/GraduationProjectLaravel
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+Point the database at an empty MariaDB schema in `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=fpaus
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Then create the tables and load the data:
+
+```sh
+php artisan migrate          # the app's own tables, plus the warehouse's ten
+php artisan warehouse:import # the rows, from database/warehouse/warehouse.ndjson.gz
+php artisan serve            # http://127.0.0.1:8000
+```
+
+`warehouse:import --fresh` empties the warehouse tables first. The import takes a
+minute or two: 91,099 fact rows, 88,096 exam rows and 3,001 students.
+
+### The front end
+
+```sh
+cd frontend
+npm install
+REACT_APP_API_BASE=http://127.0.0.1:8000 npm start   # http://localhost:3000
+```
+
+`REACT_APP_API_BASE` is the API's address. Leave it out and the front end talks to
+`http://127.0.0.1:8000`, which is what it always did.
+
+### What was run here, and what was not
+
+On this machine: MariaDB 10.11 and PHP 8.2.32.
+
+- `php artisan migrate:fresh` created the app's own tables and the ten warehouse
+  tables.
+- `php artisan warehouse:import` loaded every row in about four seconds.
+- 42 GET endpoints under `/api` were called over HTTP. 36 answered 200 with
+  numbers taken from those tables (for example `/api/Dashboard/averageGPA`:
+  2.997 for 2018, 2.86 for 2019). Six do not work, and none of them because of
+  the move to MariaDB:
+  - `/api/Dashboard/getCSCount`, `getISCount`, `getITCount`, `getDSCount` and
+    `getAICount` are routed to controller methods that do not exist, so they
+    throw `BadMethodCallException`. The routes and the missing methods are the
+    original code's.
+  - `/api/user` expects a signed-in user, and this app has no sign-in on the API
+    side.
+- The front end installs and builds: `npm install` (1,586 packages) and
+  `npm run build` finish, with three unused-variable warnings from the original
+  code. `REACT_APP_API_BASE` was checked by building with it set to a test
+  address and finding that address in the bundle.
+- Not run: the POST endpoints (they take form values the dashboards send), the
+  login screen against real users, and any SQL Server connection - the app no
+  longer opens one.
+
+### Dependencies
+
+The lock file dated from 2022 and would not install on PHP 8.1 or newer:
+`nette/schema` and Carbon both refused PHP 8.2, and `fzaninotto/faker` stopped at
+PHP 7. `composer.json` now accepts PHP 8, `fzaninotto/faker` became
+`fakerphp/faker`, phpunit moved to `^9.6`, and `composer update` refreshed the
+lock. `composer install` completes on PHP 8.2 again.
+
+Laravel 8 is out of support: `composer audit` reports 39 advisories across 3
+packages. That is the framework generation the project was written on, not
+something these changes introduced. Upgrading it is a separate piece of work.
+
+### On a host like alwaysdata
+
+Nothing here needs SQL Server any more, so the API can run on ordinary PHP
+hosting with MySQL: create the database, set the six `DB_*` values, run the two
+commands above, and point the front end's `REACT_APP_API_BASE` at the site's
+address. The front end is a static build, so `npm run build` and upload
+`frontend/build`. What still would not work there: the login screen (the API has
+no authentication), the five `...Count` dashboard routes above, and anything
+depending on files in `storage/` staying writable between deploys.
+
+### What the data is
+
+The rows are hers. They were decoded from `Dataset/FinalDataWarehouses.bacpac` -
+a SQL Server export, which stores its rows in SQL Server's binary format - and
+written to `database/warehouse/warehouse.ndjson.gz` once, outside the
+application. Nothing was generated, sampled or invented: 175 courses, 250
+doctors, 251 teaching assistants, 3,001 students, 91,099 fact rows.
+
+Two things were changed on the way out, and only these: one doctor's name
+(`HaceroÄŸlu`, which was UTF-8 that had been read as Latin-1) was put back
+together, and SQL Server's datetime pairs became ordinary timestamps.
+
+The other file in `Dataset/`, `FacultyPerformanceAnalaysis.bacpac`, is the
+operational database the warehouse was built from. It is not used by the
+application and is not imported.

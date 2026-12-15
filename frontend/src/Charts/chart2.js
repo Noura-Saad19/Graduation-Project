@@ -1,3 +1,4 @@
+import API_BASE from '../api';
 import React, {Component} from "react";
 import { PieChart, Pie, Cell } from "recharts";
 import axios from "axios";
@@ -11,20 +12,20 @@ export default class chart2 extends Component {
 
     }
     async componentDidMount(){
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/studentPerformance').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/studentPerformance`).then(res =>
         {
             // console.log(res);
             this.setState({StudentPerformance: Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10)});
             // console.log(this.state.StudentPerformance);
         });
 
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/TAPerformance').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/TAPerformance`).then(res =>
         {
             this.setState({TAPerformance: Number.parseInt(res.data.TAPerformance[0].TAPerformance, 10)});
             // console.log(this.state.TAPerformance);
         });
 
-        await axios.get('http://127.0.0.1:8000/api/Dashboard/doctorPerformance').then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/doctorPerformance`).then(res =>
         {
             this.setState({DoctorPerformance: Number.parseInt(res.data.DoctorPerformance[0].DoctorPerformance, 10)});
             // console.log(this.state.DoctorPerformance);

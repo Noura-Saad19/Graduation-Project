@@ -11,22 +11,39 @@ through axios, and every call names its address in full:
 axios.get('http://127.0.0.1:8000/api/Reports/DeanReport')
 ```
 
-## What is missing
+## Installing it
 
-The zip did not carry a `package.json`, so the project cannot be installed or
-built as it stands. The packages its imports use are:
+`package.json` is here now. It was rebuilt from the imports the code makes,
+because the zip did not carry one, so the versions are a reconstruction rather
+than the original record: React 18, react-router-dom 6 (the code uses `Routes`
+and `useNavigate`), axios 1, react-bootstrap 2, react-icons 4, recharts 2,
+styled-components 5, `@emailjs/browser` 3, and react-scripts 5.
 
-`react`, `react-dom`, `react-router-dom`, `axios`, `react-bootstrap`,
-`react-icons`, `recharts`, `styled-components`, plus `@testing-library/*` and
-`@emailjs/browser` for the two files that use them.
+```sh
+npm install
+npm start          # http://localhost:3000
+```
 
-The versions are not recoverable from the code: the zip was packed in 2022, so
-the majors of the day (React 17/18, react-router-dom 6, recharts 2) are the
-starting point, not a record. Recreating the file means choosing them and
-running the app to see what breaks.
+`src/index.js` now mounts with `createRoot` from `react-dom/client`, which is
+what React 18 asks for; the original called `ReactDOM.render`. The two files
+that imported `IconContext` from `react-icons/lib` import it from `react-icons`,
+where version 4 keeps it.
 
 ## The addresses
 
-`http://127.0.0.1:8000` is written out in about thirty files. On any host other
-than a local machine those calls have to become the API's real address, or a
-relative `/api/...` with a proxy, before the front end can talk to anything.
+The API address now lives in `src/api.js`:
+
+```js
+const API_BASE = (process.env.REACT_APP_API_BASE || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+```
+
+Every call reads it. 61 call sites in 34 files were changed from the literal
+`http://127.0.0.1:8000` to `${API_BASE}`. Set the variable to move the front end
+to another API:
+
+```sh
+REACT_APP_API_BASE=https://api.example.com npm start
+```
+
+Twenty-three more occurrences of the old address are inside commented-out code
+and were left as they were written.
