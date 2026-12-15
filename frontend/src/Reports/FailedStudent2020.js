@@ -2,6 +2,7 @@ import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
+import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -42,35 +43,36 @@ export default class FailedStudent2020 extends Component {
                 <div className="container pt-5">
                     <div className="row">
                         <div className="col-sm-12">
-                            <Table className="w-75 ms-5" striped bordered hover responsive="sm">
+                            <PagedTable rows={this.state.Students}>{rows => (
+<Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr  style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>FUll Name</th>
                                     <th>Failed Course</th>
-                                    <th>Final Grade</th>
-                                    {/*<th>Year</th>*/}
-                                    <th>Hours</th>
+                                    <th className="text-end">Final Grade</th>
+                                    {/*<th className="text-end">Year</th>*/}
+                                    <th className="text-end">Hours</th>
                                 </tr>
                                 </thead>
                                 <tbody>
 
                                 {
-                                    this.state.Students.map((item) =>
+                                    rows.map((item) =>
                                         <>
                                             <tr>
                                                 <td>{item.FullName}</td>
                                                 <td>{item.CourseName}</td>
-                                                <td>{item.FinalGrade}</td>
-                                                {/*<td>{item.Year}</td>*/}
-                                                <td>{item.CreditHours}</td>
+                                                <td className="text-end">{item.FinalGrade}</td>
+                                                {/*<td className="text-end">{item.Year}</td>*/}
+                                                <td className="text-end">{item.CreditHours}</td>
                                             </tr>
                                         </>
                                     )
 
                                 }
                                 </tbody>
-                            </Table>
+                            </Table>)}</PagedTable>
                         </div>
                     </div>
                 </div>

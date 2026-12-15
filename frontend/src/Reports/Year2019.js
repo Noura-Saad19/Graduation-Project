@@ -2,6 +2,8 @@ import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
+import PagedTable from "../components/PagedTable";
+import num from "../format";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -71,34 +73,35 @@ export default class Year2019 extends Component {
                 <div className="container">
                     <div className="row">
                         <div className="col-sm-12">
-                            <Table className="w-75 ms-5" striped bordered hover responsive="sm">
+                            <PagedTable rows={this.state.Year2019}>{rows => (
+<Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>Course Name</th>
-                                    <th>Student Performance</th>
-                                    <th>Teacher Assistant Performance</th>
-                                    <th>Doctor Performance</th>
+                                    <th className="text-end">Student Performance</th>
+                                    <th className="text-end">Teacher Assistant Performance</th>
+                                    <th className="text-end">Doctor Performance</th>
 
                                 </tr>
                                 </thead>
                                 <tbody>
 
                                 {
-                                    this.state.Year2019.map((item) =>
+                                    rows.map((item) =>
                                         <>
                                             <tr>
                                                 <td>{item.CourseName}</td>
-                                                <td>{item.StudentPerformanceIn2019}</td>
-                                                <td>{item.TAPerformanceIn2019}</td>
-                                                <td>{item.DRPerformanceIn2019}</td>
+                                                <td className="text-end">{num(item.StudentPerformanceIn2019)}</td>
+                                                <td className="text-end">{num(item.TAPerformanceIn2019)}</td>
+                                                <td className="text-end">{num(item.DRPerformanceIn2019)}</td>
                                             </tr>
                                         </>
                                     )
 
                                 }
                                 </tbody>
-                            </Table>
+                            </Table>)}</PagedTable>
                         </div>
                     </div>
 

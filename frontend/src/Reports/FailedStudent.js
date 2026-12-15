@@ -2,6 +2,7 @@ import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
+import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -46,12 +47,13 @@ export default class FailedStudent extends Component {
                 <div className="container">
                     <div className="row">
                         <div className="col-sm-12">
-                            <Table className="w-75 ms-5" striped bordered hover responsive="sm">
+                            <PagedTable rows={this.state.StudentFailed}>{rows => (
+<Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>Course Name</th>
-                                    <th>NoStudentsFailed</th>
+                                    <th className="text-end">NoStudentsFailed</th>
 
 
                                 </tr>
@@ -59,11 +61,11 @@ export default class FailedStudent extends Component {
                                 <tbody>
 
                                 {
-                                    this.state.StudentFailed.map((item) =>
+                                    rows.map((item) =>
                                         <>
                                             <tr>
                                                 <td> {item.CourseName}</td>
-                                                <td>{item.NoStudentsFailed}</td>
+                                                <td className="text-end">{item.NoStudentsFailed}</td>
 
                                             </tr>
                                         </>
@@ -71,7 +73,7 @@ export default class FailedStudent extends Component {
 
                                 }
                                 </tbody>
-                            </Table>
+                            </Table>)}</PagedTable>
                         </div>
                     </div>
 

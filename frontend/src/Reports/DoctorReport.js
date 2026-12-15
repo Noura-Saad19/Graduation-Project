@@ -2,6 +2,7 @@ import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
+import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -104,13 +105,14 @@ export default class DoctorReport extends Component {
 
                         </div>
                         <div className="col-sm-9 ">
-                            <Table className="w-75 " striped bordered hover responsive="sm">
+                            <PagedTable rows={this.state.Courses}>{rows => (
+<Table className="w-75 " striped bordered hover responsive="sm">
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>TA Name</th>
                                     <th>TA FeedBack</th>
-                                    <th>Student Performance</th>
+                                    <th className="text-end">Student Performance</th>
 
 
                                 </tr>
@@ -118,12 +120,12 @@ export default class DoctorReport extends Component {
                                 <tbody>
 
                                 {
-                                    this.state.Courses.map((item) =>
+                                    rows.map((item) =>
                                         <>
                                             <tr>
                                                 <td> {item.TAName}</td>
                                                 <td>{item.TaFeedback}</td>
-                                                <td>{item.StudentsPerformance}</td>
+                                                <td className="text-end">{item.StudentsPerformance}</td>
 
                                             </tr>
                                         </>
@@ -131,7 +133,7 @@ export default class DoctorReport extends Component {
 
                                 }
                                 </tbody>
-                            </Table>
+                            </Table>)}</PagedTable>
                         </div>
                     </div>
                 </div>
