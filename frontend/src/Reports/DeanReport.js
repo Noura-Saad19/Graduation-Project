@@ -65,7 +65,7 @@ export default class Deanreport extends Component {
                                             <td> {item.CourseName}</td>
                                             <td>{item.DrName}</td>
                                             <td>{item.Year}</td>
-                                            <td>{item.AverageOfGrades}</td>
+                                            <td>{isNaN(item.AverageOfGrades) ? item.AverageOfGrades : Number(item.AverageOfGrades).toFixed(2)}</td>
                                         </tr>
                                     </>
                                 )
