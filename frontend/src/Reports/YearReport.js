@@ -6,27 +6,28 @@ import Table from 'react-bootstrap/Table'
 import ServerPager from "../components/ServerPager";
 import num from "../format";
 import Navbar from "../Navbar/Horizontal/Navbar";
-import {Route, Routes} from "react-router-dom";
+import {Route, Routes, useParams} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
+import {REPORT_YEARS} from "../reports";
 
 /**
  * One year of the performance report.
  *
- * The six year pages were six copies of this file that differed in the class
- * name, the two endpoints and the year in every column name. The year is the
- * only thing that changes, so it is the prop: the endpoints and the fields the
- * API answers with are both built from it here.
+ * The year is the only thing that changes, so it is the prop: both addresses the
+ * API is asked for are built from it. The answer names its fields after what
+ * they hold, so nothing else here depends on which year was asked for.
  *
  *     <YearReport year={2017}/>
+ *     /Reports/Year/2017   (YearReportPage, below)
  */
 export default class YearReport extends Component {
     static propTypes = {
-        year: PropTypes.oneOf([2017, 2018, 2019, 2020, 2021, 2022]).isRequired,
+        year: PropTypes.oneOf(REPORT_YEARS).isRequired,
     };
 
     state = {
@@ -44,21 +45,15 @@ export default class YearReport extends Component {
         await this.load();
     }
 
-    // The API answers under a key that carries the year - Year2017,
-    // AverageYear2017 - and every column of a row carries it too.
-    key(name) {
-        return `${name}${this.props.year}`;
-    }
-
     async load(page) {
         try {
-            const res = await axios.get(`${API_BASE}/api/Reports/${this.key('Year')}`, {
+            const res = await axios.get(`${API_BASE}/api/Reports/year/${this.props.year}`, {
                 params: {page: page || this.state.page, per_page: this.state.perPage},
             });
-            const res1 = await axios.get(`${API_BASE}/api/Reports/${this.key('AverageYear')}`);
+            const res1 = await axios.get(`${API_BASE}/api/Reports/average-year/${this.props.year}`);
             if (res.status === 200) {
                 this.setState({
-                    rows: res.data[this.key('Year')] || [],
+                    rows: res.data.rows || [],
                     total: res.data.total || 0,
                     page: res.data.page || 1,
                     lastPage: res.data.last_page || 1,
@@ -67,7 +62,7 @@ export default class YearReport extends Component {
             }
             if (res1.status === 200) {
                 this.setState({
-                    average: res1.data[this.key('AverageYear')] || [],
+                    average: res1.data.totals || [],
                     loading: false,
                 });
             }
@@ -111,8 +106,8 @@ export default class YearReport extends Component {
                                 {
                                     this.state.average.map((item, index) =>
                                         <React.Fragment key={index}>
-                                        <h5>Dr Score = {Number(item.DRScore).toFixed(2)} %</h5>
-                                         <h5>TA Score = {Number(item.TAScore).toFixed(2)} %</h5>
+                                        <h5>Dr Score = {Number(item.dr_score).toFixed(2)} %</h5>
+                                         <h5>TA Score = {Number(item.ta_score).toFixed(2)} %</h5>
                                         </React.Fragment>
                                     )
 
@@ -143,9 +138,9 @@ export default class YearReport extends Component {
                                         <React.Fragment key={item.course_name}>
                                             <tr>
                                                 <td>{item.course_name}</td>
-                                                <td className="text-end">{num(item[this.key('StudentPerformanceIn')])}</td>
-                                                <td className="text-end">{num(item[this.key('TAPerformanceIn')])}</td>
-                                                <td className="text-end">{num(item[this.key('DRPerformanceIn')])}</td>
+                                                <td className="text-end">{num(item.student_performance)}</td>
+                                                <td className="text-end">{num(item.ta_performance)}</td>
+                                                <td className="text-end">{num(item.dr_performance)}</td>
                                             </tr>
                                         </React.Fragment>
                                     )
@@ -171,4 +166,13 @@ export default class YearReport extends Component {
             </React.Fragment>
         );
     }
+}
+
+/**
+ * The page at /Reports/Year/:year: the year comes from the address.
+ */
+export function YearReportPage() {
+    const {year} = useParams();
+
+    return <YearReport year={Number(year)}/>;
 }
