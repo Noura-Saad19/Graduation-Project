@@ -1,0 +1,76 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Two jobs, both seconds long: the Laravel suite, and the frontend's tests.
+# Nothing here deploys or touches the live site.
+jobs:
+  backend:
+    name: phpunit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend/GraduationProjectLaravel
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, bcmath
+          coverage: none
+
+      - name: Cache composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-gp-${{ hashFiles('backend/GraduationProjectLaravel/composer.lock') }}
+          restore-keys: composer-gp-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare the application
+        run: |
+          cp .env.example .env
+          # The suite's environment is phpunit.xml. .env.example carries a
+          # developer frontend URL, and FRONTEND_URL decides what CORS answers,
+          # so it must not leak into the run.
+          sed -i '/^FRONTEND_URL=/d' .env
+          php artisan key:generate
+
+      - name: Run the suite
+        run: vendor/bin/phpunit --no-coverage
+
+
+  frontend:
+    name: frontend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the tests
+        run: npm test -- --watchAll=false
+        env:
+          CI: true
