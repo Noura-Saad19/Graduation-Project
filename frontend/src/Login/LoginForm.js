@@ -190,7 +190,7 @@ const LoginForm = () => {
                                name="password" value={password}
                                onChange={e => onInputChange(e)}
                                className='form-input'
-                               placeholder='Your password'
+                               placeholder={t('auth.passwordPlaceholder', 'Your password')}
                                autoComplete="current-password"
                         />
                         <button type="button" className="form-password-toggle"
