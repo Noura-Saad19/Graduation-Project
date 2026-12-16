@@ -184,8 +184,14 @@ h5
    a fixed 250px sidebar, which pushed content off the screen on anything
    narrower than a laptop. */
 @media screen and (min-width: 901px) {
+  /* Bootstrap gives .container a fixed max-width per breakpoint (1140px at xl).
+     Added to the 250px sidebar offset that is 1390px, which overflowed every
+     report page on a 1280px screen by 110px. Let it fill the space that is left
+     instead of using bootstrap's fixed width. */
   .container {
     margin-left: 250px !important;
+    width: calc(100% - 250px);
+    max-width: 100% !important;
   }
 
   /* The dashboards lay themselves out in .container1, which never got the
@@ -241,6 +247,8 @@ h5
   .container {
     margin-left: 0 !important;
     padding-left: 0 !important;
+    width: 100%;
+    max-width: 100% !important;
   }
 
   .col-one,
