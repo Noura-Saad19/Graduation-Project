@@ -31,6 +31,7 @@ import AppWrapper from "./Login/AppWrapper";
 import DoctorDashboard2 from "./Dashboards/DoctorDashboard2";
 import CourseByManyDoctors from "./Reports/CourseByManyDoctors";
 import RelationExam from "./Reports/RelationExam";
+import TeachingBoard from "./pages2/TeachingBoard";
 import DoctorReport from "./Reports/DoctorReport";
 import Doctor2 from "./Reports/Doctor2";
 import DoctorReport2 from "./Reports/DoctorReport2";
@@ -85,6 +86,7 @@ class App extends Component {
             <Route path="/Dashboards/DoctorDashboard2" element={ <DoctorDashboard2/> } />
             <Route path="/Dashboards/ExecutiveDashboard" element={ <EDashboard/> } />
             <Route path="/SendEmail/contact" element={ <Contact/> } />
+            <Route path="/TeachingBoard" element={ <TeachingBoard/> } />
             <Route path="/Dean" element={ <Dean/> } />
             <Route path="/Doctor" element={ <Doctor/> } />
             <Route path="/Doctor2" element={ <Doctor2/> } />
