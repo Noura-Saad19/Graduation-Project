@@ -53,12 +53,16 @@ class DashboardController extends Controller
             ]);
         }
 
+        // Every result counts, and the mark is the student's final mark: the
+        // coursework (year_work) plus the exam (final_work). The old query kept
+        // only rows whose exam part was above 18 and averaged that part alone,
+        // so a course with 521 results reported 384 of them and an average that
+        // was not the final mark at all.
         $data=StudentFactTable::
         selectRaw('exams.exam_type ,
-        count(student_facts.final_work) as avgFinalWork,
-        round(avg(student_facts.final_work), 1) as avgFinalMark')
+        count(*) as avgFinalWork,
+        round(avg(student_facts.year_work + student_facts.final_work), 1) as avgFinalMark')
             ->where("student_facts.course_id", $course->id)
-            ->where('student_facts.final_work', '>', 18)
             ->join("exams", "student_facts.exam_id", "=", "exams.id")
             ->whereNotNull('exams.exam_type')
             ->groupBy('exams.exam_type')
