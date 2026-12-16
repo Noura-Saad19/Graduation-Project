@@ -42,6 +42,11 @@ export default function ExamDifficulty() {
             <Navbar/>
 
             <main className="page-shell difficulty-page">
+                {/* The text on this page is English only for now, so it keeps its own
+                    direction inside an Arabic page: an English sentence read right to
+                    left with its full stop at the start is a broken sentence, not a
+                    translation. */}
+                <div className="english-block" dir="ltr">
                 <PageIntro
                     title="Exam type and level: which exams end in lower marks"
                     summary="Every course in the warehouse ends with one kind of exam: a type (essay, MCQ, or a mix) and a level (easy, medium or hard). This compares the marks students actually earned under each kind."
@@ -123,6 +128,7 @@ export default function ExamDifficulty() {
                 )}
 
                 {loading && !data && <p className="difficulty-note">Reading the marks...</p>}
+                </div>
             </main>
 
             <Navbar2/>

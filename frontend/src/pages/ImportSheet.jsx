@@ -83,6 +83,11 @@ export default function ImportSheet() {
             <Navbar/>
 
             <main className="import-page">
+                {/* The text on this page is English only for now, so it keeps its own
+                    direction inside an Arabic page: an English sentence read right to
+                    left with its full stop at the start is a broken sentence, not a
+                    translation. */}
+                <div className="english-block" dir="ltr">
                 <PageIntro
                     title="Import a sheet"
                     summary="Bring a term's course results in from Excel. The sheet is checked first and nothing is written until you say so: every line that cannot be written comes back with its line number and the reason, and the rows that can be written are counted."
@@ -195,6 +200,7 @@ export default function ImportSheet() {
                         </p>
                     </section>
                 )}
+                </div>
             </main>
 
             <Navbar2/>

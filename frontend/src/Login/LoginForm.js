@@ -1,5 +1,6 @@
 import API_BASE, {ensureCsrfCookie} from '../api';
 import {homeForRole} from '../roles';
+import {useI18n} from '../i18n';
 import './LoginForm.css'
 import React, {useState} from 'react'
 import axios from 'axios';
@@ -88,6 +89,7 @@ const LoginForm = () => {
     //
     // });
 // ,DrName, MasterDegree, GraduationYear, Description, Department,Gender
+    const {t} = useI18n();
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const {email, password} = user;
@@ -102,12 +104,12 @@ const LoginForm = () => {
         setError('');
 
         if (!demo && user.email === '') {
-            setError('Enter your email address.');
+            setError(t('auth.errEmail', 'Enter your email address.'));
             return;
         }
 
         if (!demo && user.password === '') {
-            setError('Enter your password.');
+            setError(t('auth.errPassword', 'Enter your password.'));
             return;
         }
 
@@ -150,15 +152,15 @@ const LoginForm = () => {
             const status = error.response && error.response.status;
 
             if (demo && status === 404) {
-                setError('The local demo is disabled or its data has not been imported.');
+                setError(t('auth.errDemoOff', 'The local demo is disabled or its data has not been imported.'));
             } else if (status === 401) {
-                setError('That email and password do not match an account.');
+                setError(t('auth.errBadCredentials', 'That email and password do not match an account.'));
             } else if (status === 419) {
-                setError('The sign-in page went stale. Reload the page and try again.');
+                setError(t('auth.errStale', 'The sign-in page went stale. Reload the page and try again.'));
             } else if (status === 400) {
-                setError('The API did not accept this page as its own. Check REACT_APP_API_BASE and SANCTUM_STATEFUL_DOMAINS.');
+                setError(t('auth.errOrigin', 'The API did not accept this page as its own. Check REACT_APP_API_BASE and SANCTUM_STATEFUL_DOMAINS.'));
             } else {
-                setError('The server did not answer. Check that the API is running.');
+                setError(t('auth.errServer', 'The server did not answer. Check that the API is running.'));
             }
         } finally {
             setBusy(false);
@@ -169,10 +171,10 @@ const LoginForm = () => {
 
         <div className="form-content-right">
             <form className="form" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
-                <h1>Sign in</h1>
+                <h1>{t('auth.signIn', 'Sign in')}</h1>
 
                 <div className="form-inputs">
-                    <label className="form-label" htmlFor="signin-email">Email</label>
+                    <label className="form-label" htmlFor="signin-email">{t('auth.email', 'Email')}</label>
                     <input id="signin-email" type="email" name="email" value={email}
                            onChange={e => onInputChange(e)}
                            className='form-input'
@@ -182,7 +184,7 @@ const LoginForm = () => {
                 </div>
 
                 <div className="form-inputs">
-                    <label className="form-label" htmlFor="signin-password">Password</label>
+                    <label className="form-label" htmlFor="signin-password">{t('auth.password', 'Password')}</label>
                     <div className="form-password">
                         <input id="signin-password" type={showPassword ? 'text' : 'password'}
                                name="password" value={password}
@@ -193,8 +195,8 @@ const LoginForm = () => {
                         />
                         <button type="button" className="form-password-toggle"
                                 onClick={() => setShowPassword(!showPassword)}
-                                aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                            {showPassword ? 'Hide' : 'Show'}
+                                aria-label={showPassword ? t('auth.hidePassword', 'Hide password') : t('auth.showPassword', 'Show password')}>
+                            {showPassword ? t('auth.hide', 'Hide') : t('auth.show', 'Show')}
                         </button>
                     </div>
                 </div>
@@ -202,17 +204,17 @@ const LoginForm = () => {
                 {error !== '' && <p className="form-error" role="alert">{error}</p>}
 
                 <button type="submit" className='form-input-btn' disabled={busy}>
-                    {busy ? 'Signing in...' : 'Sign in'}
+                    {busy ? t('auth.signingIn', 'Signing in...') : t('auth.signIn', 'Sign in')}
                 </button>
-                <Link to="/forgot-password" className="btn btn-link">Forgot password?</Link>
+                <Link to="/forgot-password" className="btn btn-link">{t('auth.forgot', 'Forgot password?')}</Link>
                 {DEMO_LOGIN && (
                     <div className="d-flex flex-wrap gap-2 mt-2">
                         <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy}
-                                onClick={() => signIn('qa')}>Try QA demo</button>
+                                onClick={() => signIn('qa')}>{t('auth.demoQa', 'Try QA demo')}</button>
                         <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy}
-                                onClick={() => signIn('dean')}>Try dean demo</button>
+                                onClick={() => signIn('dean')}>{t('auth.demoDean', 'Try dean demo')}</button>
                         <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy}
-                                onClick={() => signIn('doctor')}>Try doctor demo</button>
+                                onClick={() => signIn('doctor')}>{t('auth.demoDoctor', 'Try doctor demo')}</button>
                     </div>
                 )}
             </form>

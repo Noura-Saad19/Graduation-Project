@@ -1,0 +1,244 @@
+/* Right-to-left.
+ *
+ * Turning `dir` on flips the text but not the layout, so everything the app
+ * positions itself - the sidebar, the content margins, the pinned table column,
+ * the filled part of a bar - is mirrored here. The charts keep their own
+ * direction: a year axis and a value axis are read the same way in both
+ * languages, so only their captions follow the page.
+ */
+
+[dir="rtl"] .sidebar {
+    left: auto;
+    right: 0;
+}
+
+[dir="rtl"] .sidebar-toggle {
+    left: auto;
+    right: 12px;
+}
+
+[dir="rtl"] .sidebar__link {
+    border-left: 0;
+    border-right: 3px solid transparent;
+}
+
+[dir="rtl"] .sidebar__link--active {
+    border-right-color: #5c66d0;
+}
+
+[dir="rtl"] .sidebar__signout svg,
+[dir="rtl"] .sidebar-toggle svg {
+    transform: scaleX(-1);
+}
+
+/* The content column mirrors: the room for the sidebar moves to the right. */
+[dir="rtl"] .container {
+    margin-left: 0 !important;
+    margin-right: 20% !important;
+}
+
+[dir="rtl"] .page-intro {
+    border-left: 1px solid #e2e4ef;
+    border-right: 4px solid #5c66d0;
+}
+
+[dir="rtl"] .dashboard-page {
+    padding: 1.5rem 2rem 2.5rem max(280px, 20%);
+}
+
+[dir="rtl"] .page-intro,
+[dir="rtl"] .report-cards,
+[dir="rtl"] .about-page,
+[dir="rtl"] .doctor-home__card,
+[dir="rtl"] .doctor-home__notice {
+    margin-left: 2rem;
+    margin-right: 20%;
+}
+
+[dir="rtl"] .doctor-home__notice {
+    border-left: 0;
+    border-right: 4px solid #b4632f;
+}
+
+/* The header leaves room for the sidebar on the right instead of the left. */
+[dir="rtl"] nav:not(.sidebar__nav) {
+    padding-left: 1rem !important;
+    padding-right: max(1rem, calc(250px + (100vw - 1250px) / 2)) !important;
+}
+
+/* The pinned first column of a wide table is the right-hand column in Arabic. */
+[dir="rtl"] .table-scroll th:first-child,
+[dir="rtl"] .table-scroll td:first-child,
+[dir="rtl"] .table-responsive th:first-child,
+[dir="rtl"] .table-responsive td:first-child {
+    left: auto;
+    right: 0;
+}
+
+/* Bars fill from the right. */
+[dir="rtl"] .meter__fill,
+[dir="rtl"] .bar-list__fill {
+    margin-left: auto;
+    margin-right: 0;
+}
+
+[dir="rtl"] .bar-list__value {
+    text-align: left;
+}
+
+/* A chart keeps its own direction: years run left to right in both languages,
+   so the plot is not mirrored while its caption is. */
+[dir="rtl"] .chart-frame__body {
+    direction: ltr;
+}
+
+[dir="rtl"] .recharts-wrapper text {
+    direction: ltr;
+}
+
+[dir="rtl"] .chart-frame__caption,
+[dir="rtl"] .chart-frame__footnote {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Phone and tablet: the same mirroring, with the drawer on the right. */
+@media screen and (max-width: 900px) {
+    [dir="rtl"] .container {
+        margin-right: 0 !important;
+    }
+
+    [dir="rtl"] .page-intro,
+    [dir="rtl"] .report-cards,
+    [dir="rtl"] .about-page,
+    [dir="rtl"] .doctor-home__card,
+    [dir="rtl"] .doctor-home__notice {
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
+
+    [dir="rtl"] .dashboard-page {
+        padding: 1rem;
+    }
+
+    [dir="rtl"] nav:not(.sidebar__nav) {
+        padding-left: 0.75rem !important;
+        padding-right: 4rem !important;
+    }
+}
+
+@media screen and (min-width: 901px) and (max-width: 1200px) {
+    [dir="rtl"] .page-intro,
+    [dir="rtl"] .report-cards,
+    [dir="rtl"] .about-page,
+    [dir="rtl"] .doctor-home__card,
+    [dir="rtl"] .doctor-home__notice {
+        margin-left: 1.25rem;
+        margin-right: 270px;
+    }
+
+    [dir="rtl"] .dashboard-page {
+        padding: 1.25rem 270px 2rem 1.25rem;
+    }
+}
+
+/* The content shell owns the sidebar offset since the responsive pass, so the
+   room for the sidebar moves to the right here and the blocks inside it keep
+   their own margins at zero. */
+[dir="rtl"] .page-shell {
+    padding: 1.5rem 270px 2.5rem 1.25rem;
+}
+
+[dir="rtl"] .page-shell .page-intro {
+    margin: 0 0 1.25rem;
+}
+
+[dir="rtl"] .page-shell .report-cards {
+    margin: 0;
+}
+
+/* The pinned column of a report table is the right-hand one in Arabic. The
+   wide-table rule is scoped to tables with three or more columns. */
+[dir="rtl"] .table-responsive-sm table:has(thead th:nth-child(3)) th:first-child,
+[dir="rtl"] .table-responsive-sm table:has(thead th:nth-child(3)) td:first-child,
+[dir="rtl"] .table-responsive table:has(thead th:nth-child(3)) th:first-child,
+[dir="rtl"] .table-responsive table:has(thead th:nth-child(3)) td:first-child,
+[dir="rtl"] .table-scroll table:has(thead th:nth-child(3)) th:first-child,
+[dir="rtl"] .table-scroll table:has(thead th:nth-child(3)) td:first-child {
+    left: auto;
+    right: 0;
+}
+
+/* The pages added after the first RTL pass: the cross-tab, the early warning
+   and the exam difficulty tables pin their first column the same way. */
+[dir="rtl"] .pivot-table thead th:first-child,
+[dir="rtl"] .pivot-table tbody th[scope="row"],
+[dir="rtl"] .pivot-table tfoot th,
+[dir="rtl"] .early-table tbody th[scope="row"],
+[dir="rtl"] .difficulty-table tbody th[scope="row"] {
+    left: auto;
+    right: 0;
+}
+
+[dir="rtl"] .pivot-table td.pivot-table__total,
+[dir="rtl"] .pivot-table tfoot td.pivot-table__total,
+[dir="rtl"] .pivot-table thead th.pivot-table__total {
+    border-left: 0;
+    border-right: 1px solid #e2e4ee;
+}
+
+/* A note that is marked by a bar on its leading edge. */
+[dir="rtl"] .early-rule,
+[dir="rtl"] .pivot-cut,
+[dir="rtl"] .difficulty-close,
+[dir="rtl"] .early-error,
+[dir="rtl"] .difficulty-error,
+[dir="rtl"] .pivot-error,
+[dir="rtl"] .import-error {
+    border-left: 0;
+    border-right: 3px solid #b4632f;
+}
+
+[dir="rtl"] .early-error,
+[dir="rtl"] .difficulty-error,
+[dir="rtl"] .pivot-error,
+[dir="rtl"] .import-error {
+    border-right-color: #c0453f;
+}
+
+/* Labels line up on the right where the reader starts; a figure keeps its own
+   order inside the cell. */
+[dir="rtl"] .pivot-table th,
+[dir="rtl"] .pivot-table td,
+[dir="rtl"] .early-table th,
+[dir="rtl"] .early-table td,
+[dir="rtl"] .difficulty-table th,
+[dir="rtl"] .difficulty-table td {
+    text-align: right;
+}
+
+[dir="rtl"] .pivot-cell__value,
+[dir="rtl"] .pivot-cell__count,
+[dir="rtl"] .early-id,
+[dir="rtl"] .difficulty-value {
+    direction: ltr;
+    text-align: right;
+}
+
+@media screen and (max-width: 900px) {
+    [dir="rtl"] .page-shell {
+        padding: 1rem;
+    }
+}
+
+/* On a phone the sidebar is a drawer that starts off-screen. In Arabic it comes
+   in from the right, so the closed position is the mirror of the open one. */
+@media screen and (max-width: 900px) {
+    [dir="rtl"] .sidebar {
+        transform: translateX(100%);
+    }
+
+    [dir="rtl"] .sidebar--open {
+        transform: translateX(0);
+    }
+}

@@ -6,15 +6,19 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
 // Responsive rules last: they have to win over the page stylesheets.
 import './responsive.css';
+import './rtl.css';
 import App from './App';
 import {APP_BASE_PATH} from './appPaths';
 import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from "react-router-dom";
+import {LanguageProvider} from './i18n';
 
 const root = createRoot(document.getElementById('root'));
 root.render(
     <BrowserRouter basename={APP_BASE_PATH || undefined}>
-        <App />
+        <LanguageProvider>
+            <App />
+        </LanguageProvider>
     </BrowserRouter>
 );
 

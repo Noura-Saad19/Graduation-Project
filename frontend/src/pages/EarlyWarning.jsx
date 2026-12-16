@@ -77,6 +77,11 @@ export default function EarlyWarning() {
             <Navbar/>
 
             <main className="page-shell early-page">
+                {/* The text on this page is English only for now, so it keeps its own
+                    direction inside an Arabic page: an English sentence read right to
+                    left with its full stop at the start is a broken sentence, not a
+                    translation. */}
+                <div className="english-block" dir="ltr">
                 <PageIntro
                     title="Early warning"
                     summary="Students whose term is going wrong in more than one place at once: two or more courses below the pass mark, or one below it with attendance under half."
@@ -167,6 +172,7 @@ export default function EarlyWarning() {
                 )}
 
                 {loading && !answer && <p className="early-note">Reading the term...</p>}
+                </div>
             </main>
 
             <Navbar2/>

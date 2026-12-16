@@ -69,6 +69,7 @@ export default class Chart1Doctor extends Component {
         return (
             <div className="chart1 pt-4">
                 <ChartFrame
+                    k="charts.examByType"
                     title="Average final mark by exam type"
                     description="For the course chosen above: the average final mark of the students who sat each exam type."
                     unit="Vertical axis: average final mark out of 100. Horizontal axis: exam type."

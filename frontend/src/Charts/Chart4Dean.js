@@ -77,6 +77,7 @@ export default class Chart4Dean extends Component {
         return (
             <div className="chart4 pb-4">
                 <ChartFrame
+                    k="charts.deptStudents"
                     title="Students per department"
                     description="How many students each department has in the warehouse."
                     unit="Bars are drawn against the largest department."
