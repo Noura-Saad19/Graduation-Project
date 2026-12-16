@@ -380,8 +380,22 @@ group by courses.CourseName');
         ]);
 
     }
+
     public function getScoreBySpecificCourse(Request $request)
     {
+        $course = course::select('CID')->where('CourseName', $request->course)->first();
+
+        if (! $request->user()->mayReadCourse($request->course)) {
+            return $this->refuseForeignCourse();
+        }
+
+        if ($course === null) {
+            return response()->json([
+                'status' => 200,
+                'data' => [],
+            ]);
+        }
+
 //        $data=studentfacttable::where("courses.CourseName", $request->course)
 ////        sum(\DB::raw('studentfacttables.YearWork + studentfacttables.FinalWork As StudentScore'))->
 ////        avg('dbo.TaScore As TAScore','dbo.DrScore AS DRScore')
@@ -452,6 +466,10 @@ group by courses.CourseName');
 
         $course = course::select('CID')->where('CourseName', $request->course)->first();
 
+        if (! $request->user()->mayReadCourse($request->course)) {
+            return $this->refuseForeignCourse();
+        }
+
         if ($course === null) {
             return response()->json([
                 'status' => 200,
@@ -476,6 +494,10 @@ group by courses.CourseName');
     public function DoctorReport2(Request  $request){
 
         $course = course::select('CID')->where('CourseName', $request->course)->first();
+
+        if (! $request->user()->mayReadCourse($request->course)) {
+            return $this->refuseForeignCourse();
+        }
 
         if ($course === null) {
             return response()->json([
@@ -502,6 +524,10 @@ group by courses.CourseName');
     public function DoctorReport3(Request  $request){
 
         $course = course::select('CID')->where('CourseName', $request->course)->first();
+
+        if (! $request->user()->mayReadCourse($request->course)) {
+            return $this->refuseForeignCourse();
+        }
 
         if ($course === null) {
             return response()->json([

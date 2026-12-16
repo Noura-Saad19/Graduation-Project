@@ -49,6 +49,10 @@ class DashboardController extends Controller
         // with an empty chart rather than failing.
         $course=course::select('CID')->where('CourseName',$request->course1)->first();
 
+        if (! $request->user()->mayReadCourse($request->course1)) {
+            return $this->refuseForeignCourse();
+        }
+
         if ($course === null) {
             return response()->json([
                 'status' => 200,
@@ -234,6 +238,10 @@ class DashboardController extends Controller
         // with null rather than dividing by nothing.
         $course=course::select('CID')->where('CourseName',$request->course1)->first();
 
+        if (! $request->user()->mayReadCourse($request->course1)) {
+            return $this->refuseForeignCourse();
+        }
+
         if ($course === null) {
             return response()->json([
                 'status'=> 200,
@@ -255,6 +263,10 @@ class DashboardController extends Controller
     {
         $course=course::select('CID')->where('CourseName',$request->course1)->first();
 
+        if (! $request->user()->mayReadCourse($request->course1)) {
+            return $this->refuseForeignCourse();
+        }
+
         if ($course === null) {
             return response()->json([
                 'status'=> 200,
@@ -272,6 +284,10 @@ class DashboardController extends Controller
     }
     public function attendancePercentageForCourse(Request $request){
         $course=course::select('CID')->where('CourseName',$request->course1)->first();
+
+        if (! $request->user()->mayReadCourse($request->course1)) {
+            return $this->refuseForeignCourse();
+        }
 
         if ($course === null) {
             return response()->json([
