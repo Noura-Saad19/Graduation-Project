@@ -15,18 +15,33 @@ import DoctorDashboard from "../Dashboards/DoctorDashboard";
 export default class Deanreport extends Component {
     state = {
         Doctors: [],
-        loading: true
+        loading: true,
+        error: ''
     }
 
     async componentDidMount() {
-        const res = await axios.get(`${API_BASE}/api/Reports/DeanReport`);
-        // console.log(res);
-        if (res.status === 200) {
-            this.setState({
-                Doctors: res.data.Doctors,
-                loading: false
-            });
+        await this.load();
+    }
 
+    /**
+     * Load the report, and say so when it cannot be loaded.
+     *
+     * This used to be an await with no catch around it: if the request failed -
+     * the API down, or a 401 after the token expired - the promise rejected, the
+     * loading flag never cleared, and the page sat on "Loading Doctors Data..." for ever with
+     * nothing to click. Now a failure ends the loading state and offers a retry.
+     */
+    async load() {
+        this.setState({ loading: true, error: '' });
+
+        try {
+            const res = await axios.get(`${API_BASE}/api/Reports/DeanReport`);
+            this.setState({ Doctors: res.data.Doctors || [], loading: false });
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: 'The dean report could not be loaded. If your session has expired, sign in again and come back to this page.',
+            });
         }
     }
 
@@ -34,6 +49,18 @@ export default class Deanreport extends Component {
 
         if (this.state.loading) {
             return <h4>Loading Doctors Data...</h4>
+        }
+
+        if (this.state.error) {
+            return (
+                <div className="container pt-5">
+                    <h4>The dean report did not load</h4>
+                    <p className="text-muted">{this.state.error}</p>
+                    <button type="button" className="btn btn-primary" onClick={() => this.load()}>
+                        Try again
+                    </button>
+                </div>
+            );
         }
         return (
             <React.Fragment>

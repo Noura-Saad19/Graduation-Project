@@ -15,22 +15,50 @@ import DoctorDashboard from "../Dashboards/DoctorDashboard";
 export default class QAreport extends Component {
     state = {
         Students: [],
-        loading: true
+        loading: true,
+        error: ''
 
     }
     async componentDidMount() {
-        const res = await axios.get(`${API_BASE}/api/Reports/QaReport`);
-        console.log(res);
-        if (res.status === 200) {
+        await this.load();
+    }
+
+    /**
+     * Load the report, and say so when it cannot be loaded.
+     *
+     * This used to be an await with no catch around it: if the request failed -
+     * the API down, or a 401 after the token expired - the promise rejected, the
+     * loading flag never cleared, and the page sat on "Loading QA Report Data..." for ever with
+     * nothing to click. Now a failure ends the loading state and offers a retry.
+     */
+    async load() {
+        this.setState({ loading: true, error: '' });
+
+        try {
+            const res = await axios.get(`${API_BASE}/api/Reports/QaReport`);
+            this.setState({ Students: res.data.Students || [], loading: false });
+        } catch (error) {
             this.setState({
-                Students: res.data.Students,
-                loading: false
+                loading: false,
+                error: 'The QA report could not be loaded. If your session has expired, sign in again and come back to this page.',
             });
         }
     }
     render() {
         if (this.state.loading) {
             return <h4>Loading QA Report Data...</h4>
+        }
+
+        if (this.state.error) {
+            return (
+                <div className="container pt-5">
+                    <h4>The QA report did not load</h4>
+                    <p className="text-muted">{this.state.error}</p>
+                    <button type="button" className="btn btn-primary" onClick={() => this.load()}>
+                        Try again
+                    </button>
+                </div>
+            );
         }
         return (
             <React.Fragment>
