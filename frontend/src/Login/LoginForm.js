@@ -22,7 +22,6 @@ const {users} = useParams();
       const [password, setPassword] = React.useState('');
 
       async function login() {
-        console.warn(email, password);
         let item = { email, password };
         let result = await fetch(`${API_BASE}/api/login`, {
           method: 'POST',
@@ -104,7 +103,6 @@ const LoginForm = () => {
         }
 
         axios.post(`${API_BASE}/api/login`, user).then(response => {
-            console.log(response);
             if (response.data==="Username or Password is not matched"){
                 setError('That email and password do not match an account.');
             }
