@@ -328,6 +328,20 @@ def build_warehouse(rng):
         course_doctors[cid] = rng.sample(doctors_by_dept[course_dept[cid]], size)
         course_tas[cid] = rng.sample(assistants_by_dept[course_dept[cid]], rng.randint(1, 26))
 
+    # Every doctor teaches something. A doctor with no course is a state the front
+    # end should never be handed: the dashboard has nothing to show and the
+    # reports have nothing to report, so each one who drew no course above is put
+    # on one of their own department's courses.
+    teaching = set()
+    for roster in course_doctors.values():
+        teaching.update(roster)
+    for dr in doctors:
+        if dr["DrID"] in teaching:
+            continue
+        course = rng.choice(taught_by_dept[dr["DepartmentID"]])
+        course_doctors[course].append(dr["DrID"])
+        teaching.add(dr["DrID"])
+
     # A demo account lands on its own dashboard whatever its courses are, but a
     # doctor with no courses is a state the front end should never be handed, so
     # the two demo doctors are given one.
