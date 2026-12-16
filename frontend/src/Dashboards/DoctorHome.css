@@ -1,0 +1,56 @@
+/* The doctor's dashboard: one course, three figures, one chart. */
+
+.doctor-home {
+    padding: 0 0 3rem;
+}
+
+.doctor-home__card {
+    background: #fff;
+    border: 1px solid #e2e4ef;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem 1.5rem;
+    margin: 1.25rem 2rem 0 max(280px, 20%);
+    max-width: 70rem;
+}
+
+.doctor-home__label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5c66d0;
+    margin-bottom: 0.35rem;
+}
+
+.doctor-home__select {
+    max-width: 22rem;
+    margin-bottom: 1.25rem;
+}
+
+.doctor-home__figures {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 46ch;
+}
+
+.doctor-home__notice {
+    margin: 0.6rem 2rem 0 max(280px, 20%);
+    padding: 0.8rem 1rem;
+    background: #f5f6fb;
+    border-left: 4px solid #b4632f;
+    border-radius: 8px;
+    color: #4a4f66;
+    max-width: 70rem;
+}
+
+.doctor-home__card .doctor-home__notice {
+    margin: 0.4rem 0 0;
+}
+
+@media screen and (max-width: 900px) {
+    .doctor-home__card,
+    .doctor-home__notice {
+        margin: 1rem;
+    }
+}
