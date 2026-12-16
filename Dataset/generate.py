@@ -171,6 +171,9 @@ def build_warehouse(rng):
         courses.append({
             "CID": i,
             "CourseName": name,
+            # The department the course belongs to, shared out evenly over the
+            # five. A student takes their own department's courses.
+            "DeptCode": (i - 1) % DEPARTMENTS + 1,
             # Three credit hours, except every fifth course, the lab-style one,
             # which carries two.
             "CreditHours": 2 if i % 5 == 0 else 3,
@@ -190,6 +193,9 @@ def build_warehouse(rng):
                         for _ in range(rng.randint(6, 20)))
         doctors.append({
             "DrID": i,
+            # One department each, shared out evenly over the five, and a doctor
+            # teaches the courses of that department and no other.
+            "DepartmentID": (i - 1) % DEPARTMENTS + 1,
             "DrName": "%s %s" % (first, last),
             "Gender": rng.choices(["Male", "Female", None], weights=[87, 12, 1])[0],
             "email": DEMO_ACCOUNTS[i - 1] if i <= len(DEMO_ACCOUNTS) else "%s@fci-cu.edu.eg" % local,
@@ -208,6 +214,9 @@ def build_warehouse(rng):
     for i in range(1, ASSISTANTS + 1):
         assistants.append({
             "TAID": i,
+            # Same as the doctors: one department each, and their courses come
+            # from it.
+            "DepartmentID": (i - 1) % DEPARTMENTS + 1,
             "TAName": "%s %s" % (rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES)),
             "Gender": rng.choices(["Male", "Female"], weights=[55, 45])[0],
             "Email": "%s@gmail.com" % "".join(rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(rng.randint(2, 6))),
@@ -297,6 +306,13 @@ def build_warehouse(rng):
     # assistants - not by a fresh doctor on every row. Those two are what the
     # reports group by, so they are decided here, per course, and the rows only
     # pick from them.
+    doctors_by_dept = {}
+    for dr in doctors:
+        doctors_by_dept.setdefault(dr["DepartmentID"], []).append(dr["DrID"])
+    assistants_by_dept = {}
+    for ta in assistants:
+        assistants_by_dept.setdefault(ta["DepartmentID"], []).append(ta["TAID"])
+
     course_doctors = {}
     course_tas = {}
     for cid in taught:
@@ -308,15 +324,17 @@ def build_warehouse(rng):
         else:
             size = rng.randint(4, 5)
 
-        course_doctors[cid] = rng.sample(range(1, DOCTORS + 1), size)
-        course_tas[cid] = rng.sample(range(1, ASSISTANTS + 1), rng.randint(1, 26))
+        # Only the staff of the course's own department teach it.
+        course_doctors[cid] = rng.sample(doctors_by_dept[course_dept[cid]], size)
+        course_tas[cid] = rng.sample(assistants_by_dept[course_dept[cid]], rng.randint(1, 26))
 
     # A demo account lands on its own dashboard whatever its courses are, but a
     # doctor with no courses is a state the front end should never be handed, so
     # the two demo doctors are given one.
     for demo_id in range(1, len(DEMO_ACCOUNTS) + 1):
         if not any(demo_id in roster for roster in course_doctors.values()):
-            course_doctors[rng.choice(taught)].append(demo_id)
+            dept = (demo_id - 1) % DEPARTMENTS + 1
+            course_doctors[rng.choice(taught_by_dept[dept])].append(demo_id)
 
     # Results are recorded in September, the month the faculty registers by.
     september = {row["Year"]: row["TimeID"] for row in tables["time"] if row["mounth"] == 9}

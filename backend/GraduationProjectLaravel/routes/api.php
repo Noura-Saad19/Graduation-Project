@@ -28,6 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout',[App\Http\Controllers\Users\UserController::class,'logout']);
 
     Route::get('/Reports/QaReport',[\App\Http\Controllers\Report\Reports::class,'QaReport']);
+    Route::get('/TeachingBoard/members',[\App\Http\Controllers\TeachingBoard\TeachingBoardController::class,'members']);
     Route::get('/Reports/DeanReport',[\App\Http\Controllers\Report\Reports::class,'DeanReport']);
     Route::get('/Reports/Year2017',[\App\Http\Controllers\Report\Reports::class,'Year2017']);
     Route::get('/Reports/Year2018',[\App\Http\Controllers\Report\Reports::class,'Year2018']);

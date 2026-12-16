@@ -99,10 +99,21 @@ class UserController extends Controller
             // it and sends it as "Authorization: Bearer <token>".
             $token = $user->createToken('dashboard')->plainTextToken;
 
+            // The department the doctor belongs to, by name. It travels with the
+            // sign-in response because the profile page reads the doctor from
+            // what the sign-in stored.
+            $department = null;
+            if ($user->DepartmentID) {
+                $department = DB::table('departments')
+                    ->where('Dep_code', $user->DepartmentID)
+                    ->value('DepartementName');
+            }
+
             return response()->json([
                 'status'=> 200,
                 'token'=>$token,
                 'user'=>$user,
+                'Department'=>$department,
                 'courses'=>$data,
 //                'getType'=>gettype($userID2),
 //                'datta'=>$data[0]->CourseID,
