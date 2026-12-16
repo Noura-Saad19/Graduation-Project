@@ -1,4 +1,5 @@
 import API_BASE, {ensureCsrfCookie} from '../api';
+import {homeForRole} from '../roles';
 import './LoginForm.css'
 import React, {useState} from 'react'
 import axios from 'axios';
@@ -140,7 +141,11 @@ const LoginForm = () => {
                 localStorage.setItem("c", JSON.stringify(c));
             }
 
-            navigate("/showProfile");
+            // The role the API just answered with decides where the account
+            // lands: the three demo accounts used to arrive on the same page.
+            localStorage.setItem("role", response.data.user.role || "doctor");
+
+            navigate(homeForRole(response.data.user.role));
         } catch (error) {
             const status = error.response && error.response.status;
 
