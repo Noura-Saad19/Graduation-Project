@@ -119,6 +119,11 @@ export default function PivotAnalysis() {
             <Navbar/>
 
             <main className="page-shell pivot-page">
+                {/* The text on this page is English only for now, so it keeps its own
+                    direction inside an Arabic page: an English sentence read right to
+                    left with its full stop at the start is a broken sentence, not a
+                    translation. */}
+                <div className="english-block" dir="ltr">
                 <PageIntro
                     title="Cross-tab analysis"
                     summary="Any two dimensions of the warehouse against one measure: the same rows the reports read, arranged the way you want to read them."
@@ -246,6 +251,7 @@ export default function PivotAnalysis() {
                 )}
 
                 {loading && !pivot && <p className="pivot-note">Building the table...</p>}
+                </div>
             </main>
 
             <Navbar2/>

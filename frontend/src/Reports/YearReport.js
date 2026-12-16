@@ -97,6 +97,7 @@ export default class YearReport extends Component {
             <React.Fragment>
                 <Navbar/>
                 <PageIntro
+                    k="reports.year"
                     title="One year, course by course"
                     summary="For the year in the address: each course, the average mark the students earned in it, and the average scores students gave the teaching assistant and the doctor who taught it."
                     columns={[['Course Name', "The course."], ['Student Performance', "Average final mark of the students in the course, out of 100."], ['Teacher Assistant Performance', "Average score students gave the teaching assistant, as a percentage."], ['Doctor Performance', "Average score students gave the doctor, as a percentage."]]}

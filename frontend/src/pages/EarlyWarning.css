@@ -135,3 +135,9 @@
         font-size: 0.85rem;
     }
 }
+
+/* A page whose text is English only keeps its own direction inside an Arabic
+   page, so its sentences and punctuation read the way they were written. */
+.english-block {
+    text-align: left;
+}

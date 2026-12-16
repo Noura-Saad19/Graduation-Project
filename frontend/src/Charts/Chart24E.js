@@ -44,6 +44,7 @@ export default class Chart24E extends Component {
         return (
             <div className="chart2">
                 <ChartFrame
+                    k="charts.deanRating"
                     title="Students and doctors, rated"
                     description="The average final mark of the students and the average score students gave their doctors, across the whole college."
                     unit="Each bar is a percentage out of 100."

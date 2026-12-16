@@ -54,6 +54,7 @@ export default class Chart1 extends Component {
         return (
             <div className="chart1 pt-4">
                 <ChartFrame
+                    k="charts.gpa"
                     title="Average GPA by year"
                     description="The average grade point average of the students in each academic year, across the whole faculty."
                     unit="Vertical axis: average GPA on the 0 to 4 scale. Horizontal axis: academic year."

@@ -63,6 +63,7 @@ export default class FailedStudent extends Component {
             <React.Fragment>
                 <Navbar/>
                 <PageIntro
+                    k="reports.failedCount"
                     title="How many students failed each course"
                     summary="A count per course of the students who failed it, across the whole warehouse. It is the shortest way to see which courses carry the failures."
                     columns={[['Course Name', "The course."], ['NoStudentsFailed', "How many students failed that course in total."]]}

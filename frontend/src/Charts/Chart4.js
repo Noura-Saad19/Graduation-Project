@@ -76,6 +76,7 @@ export default class Chart4 extends Component {
         return (
             <div className="chart4 pb-4">
                 <ChartFrame
+                    k="charts.deptGpa"
                     title="Average GPA by department"
                     description="The average grade point average of the students in each department."
                     unit="Each bar runs from 0 to 4, the GPA scale."

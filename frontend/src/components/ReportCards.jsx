@@ -2,6 +2,7 @@ import React from 'react';
 import {Link} from 'react-router-dom';
 import * as FaIcons from 'react-icons/fa';
 import './reportCards.css';
+import {useI18n} from '../i18n';
 
 /**
  * The three reports a doctor can open, as cards.
@@ -14,6 +15,7 @@ import './reportCards.css';
  */
 const CARDS = [
     {
+        key: 'ta',
         title: 'Teaching assistant performance',
         icon: <FaIcons.FaChalkboardTeacher/>,
         accent: '#5c66d0',
@@ -22,6 +24,7 @@ const CARDS = [
         question: 'How was this course taught?',
     },
     {
+        key: 'attendance',
         title: 'Attendance against marks',
         icon: <FaIcons.FaCalendarCheck/>,
         accent: '#2f9e77',
@@ -30,6 +33,7 @@ const CARDS = [
         question: 'Does attendance show up in the marks?',
     },
     {
+        key: 'department',
         title: 'Performance by department',
         icon: <FaIcons.FaBuilding/>,
         accent: '#b4632f',
@@ -40,6 +44,8 @@ const CARDS = [
 ];
 
 export default function ReportCards() {
+    const {t} = useI18n();
+
     return (
         <div className="report-cards">
             {CARDS.map((card) => (
@@ -47,11 +53,11 @@ export default function ReportCards() {
                     <span className="report-card__icon" style={{background: card.accent}} aria-hidden="true">
                         {card.icon}
                     </span>
-                    <h3 className="report-card__title">{card.title}</h3>
-                    <p className="report-card__question">{card.question}</p>
-                    <p className="report-card__summary">{card.summary}</p>
+                    <h3 className="report-card__title">{t(`cards.${card.key}.title`, card.title)}</h3>
+                    <p className="report-card__question">{t(`cards.${card.key}.question`, card.question)}</p>
+                    <p className="report-card__summary">{t(`cards.${card.key}.summary`, card.summary)}</p>
                     <Link className="report-card__link" to={card.path} style={{color: card.accent}}>
-                        Open the report
+                        {t('cards.open', 'Open the report')}
                     </Link>
                 </article>
             ))}

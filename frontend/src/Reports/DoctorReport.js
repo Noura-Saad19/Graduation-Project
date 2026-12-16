@@ -80,6 +80,7 @@ export default class DoctorReport extends Component {
             <React.Fragment>
                 <Navbar/>
                 <PageIntro
+                    k="reports.doctorTa"
                     title="How the teaching assistants did in one course"
                     summary="Pick a course on the left. For each teaching assistant who taught it, the average score students gave them and the average final mark of the students they taught."
                     columns={[['TA Name', "The teaching assistant who took the course."], ['TA FeedBack', "Average score students gave the assistant, as a percentage."], ['Student Performance', "Average final mark of the students in that assistant’s course, out of 100."]]}

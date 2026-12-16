@@ -87,6 +87,7 @@ export default class QAReport extends Component {
             <React.Fragment>
                 <Navbar/>
                 <PageIntro
+                    k="reports.qa"
                     title="Students who failed a course"
                     summary="Every student who failed a course, one row per failure, across every department and every year the warehouse covers. This is the report the quality office starts from: it shows where failures are, not how many there are in total."
                     columns={[['Full Name', "The student who failed the course."], ['Failed Course', "The course they failed, as the warehouse names it."], ['Grade', "The final mark they finished with: year work plus the final exam, out of 100."], ['Year', "The academic year the course ran in."], ['Hours', "The course's credit hours, so a failure in a heavy course can be told from a failure in a light one."]]}

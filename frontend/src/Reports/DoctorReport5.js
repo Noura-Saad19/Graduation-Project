@@ -80,6 +80,7 @@ export default class DoctorReport5 extends Component {
             <React.Fragment>
                 <Navbar/>
                 <PageIntro
+                    k="reports.doctorDept"
                     title="Student performance by department, in one course"
                     summary="Pick a course on the left. The students who took it are grouped by the department they belong to, with the average mark each group earned."
                     columns={[['Department', "The department the students belong to, by name."], ['Student Performance', "Average final mark of that department’s students in this course, out of 100."]]}
