@@ -16,7 +16,11 @@ use Illuminate\Support\Facades\Schema;
  * application is pointed at, so the same file loads into MariaDB on a server and
  * into SQLite on a laptop.
  *
- * Nothing here rewrites a value.
+ * Nothing here rewrites a value. A row's keys have to be the columns the table
+ * actually has, and this says which one is not rather than letting the database
+ * answer with a bare "unknown column": a file written before the warehouse was
+ * renamed still carries the exporter's spelling, and it has to be generated
+ * again.
  *
  *     php artisan warehouse:import --path Dataset/generated/warehouse.ndjson.gz
  */
@@ -28,6 +32,28 @@ class ImportWarehouse extends Command
                             {--chunk=500 : How many rows to insert per statement}';
 
     protected $description = 'Load the warehouse rows from database/warehouse/warehouse.ndjson.gz, or from --path';
+
+    /**
+     * The tables, in the order they are emptied and reported.
+     *
+     * @var string[]
+     */
+    private const TABLES = [
+        'departments', 'courses', 'students', 'doctors', 'teacher_assistants',
+        'exams', 'lab_groups', 'locations', 'times', 'student_facts',
+    ];
+
+    /**
+     * The table names the generator writes, where they differ from the table.
+     *
+     * The .bacpac calls the fact table "studentfacttable", which is the name the
+     * file still carries; the table itself is student_facts.
+     *
+     * @var array<string, string>
+     */
+    private const FILE_TABLES = [
+        'studentfacttable' => 'student_facts',
+    ];
 
     public function handle()
     {
@@ -47,13 +73,8 @@ class ImportWarehouse extends Command
             return 1;
         }
 
-        $tables = [
-            'departments', 'courses', 'students', 'doctors', 'teacherassistants',
-            'exams', 'labgroups', 'locations', 'time', 'studentfacttables',
-        ];
-
         if ($this->option('fresh')) {
-            foreach ($tables as $table) {
+            foreach (self::TABLES as $table) {
                 if (Schema::hasTable($table)) {
                     DB::table($table)->delete();
                 }
@@ -63,6 +84,7 @@ class ImportWarehouse extends Command
         $chunkSize = max(1, (int) $this->option('chunk'));
         $buffers = [];
         $counts = [];
+        $columns = [];
 
         $flush = function (string $table) use (&$buffers, &$counts) {
             if (empty($buffers[$table])) {
@@ -90,10 +112,26 @@ class ImportWarehouse extends Command
                 return 1;
             }
 
-            // The file keeps the source's own spelling; the application asks for
-            // the plural (see the migration), so the one table that differs is
-            // mapped here rather than rewritten in the file.
-            $table = $row['t'] === 'studentfacttable' ? 'studentfacttables' : $row['t'];
+            $table = self::FILE_TABLES[$row['t']] ?? $row['t'];
+
+            if (! isset($columns[$table])) {
+                $columns[$table] = Schema::getColumnListing($table);
+            }
+
+            $unknown = array_diff(array_keys($row['r']), $columns[$table]);
+
+            if ($unknown !== []) {
+                fclose($handle);
+                $this->error(sprintf(
+                    'The row for %s has %s, which %s does not have. This file was written before the warehouse was renamed: generate it again with Dataset/generate.py.',
+                    $table,
+                    implode(', ', $unknown),
+                    $table
+                ));
+
+                return 1;
+            }
+
             $buffers[$table][] = $row['r'];
 
             if (count($buffers[$table]) >= $chunkSize) {
@@ -112,7 +150,7 @@ class ImportWarehouse extends Command
         // the data, so they are put back after the rows are replaced.
         Roles::restoreKnownAccounts();
 
-        foreach ($tables as $table) {
+        foreach (self::TABLES as $table) {
             $this->line(sprintf('%-20s %7d rows', $table, $counts[$table] ?? 0));
         }
 

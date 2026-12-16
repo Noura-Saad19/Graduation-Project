@@ -64,21 +64,21 @@ class UserController extends Controller
         // The courses this doctor teaches, however many there are. Read after
         // the sign-in is accepted, so a refused attempt costs one password
         // check and no query over the fact table.
-        $data = StudentFactTable::select('courses.CourseName')
+        $data = StudentFactTable::select('courses.name AS course_name')
             ->distinct()
-            ->join("courses", "studentfacttables.CourseID", "=", "courses.CID")
-            ->join("doctors", "studentfacttables.DoctorID", "=", "doctors.DrID")
-            ->where("doctors.DrID", $user->DrID)
+            ->join("courses", "student_facts.course_id", "=", "courses.id")
+            ->join("doctors", "student_facts.doctor_id", "=", "doctors.id")
+            ->where("doctors.id", $user->id)
             ->get();
 
         // The department the doctor belongs to, by name. It travels with the
         // sign-in response because the profile page reads the doctor from what
         // the sign-in stored.
         $department = null;
-        if ($user->DepartmentID) {
+        if ($user->department_id) {
             $department = DB::table('departments')
-                ->where('Dep_code', $user->DepartmentID)
-                ->value('DepartementName');
+                ->where('code', $user->department_id)
+                ->value('department_name');
         }
 
         return response()->json([

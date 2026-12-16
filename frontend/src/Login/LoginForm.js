@@ -118,13 +118,13 @@ const LoginForm = () => {
             // this page cannot read it and a script injected into the page has
             // nothing to take. What is stored is the profile the pages draw.
             localStorage.setItem("email", response.data.user.email);
-            localStorage.setItem("drName", response.data.user.DrName);
-            localStorage.setItem("drId", response.data.user.DrID);
+            localStorage.setItem("drName", response.data.user.name);
+            localStorage.setItem("drId", response.data.user.id);
             localStorage.setItem("Department", response.data.Department || "");
-            localStorage.setItem("Description", response.data.user.Description);
-            localStorage.setItem("MasterDegree", response.data.user.MasterDegree);
-            localStorage.setItem("GraduationYear", response.data.user.GraduationYear);
-            localStorage.setItem("Gender", response.data.user.Gender);
+            localStorage.setItem("Description", response.data.user.description);
+            localStorage.setItem("MasterDegree", response.data.user.master_degree);
+            localStorage.setItem("GraduationYear", response.data.user.graduation_year);
+            localStorage.setItem("Gender", response.data.user.gender);
 
             // The courses this doctor teaches, which the doctor pages read.
             var c = [response.data.courses];

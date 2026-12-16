@@ -35,29 +35,29 @@ class CourseAccessTest extends TestCase
     private function seedCourses(): void
     {
         DB::table('courses')->insert([
-            ['CID' => 1, 'CourseName' => self::OWN_COURSE],
-            ['CID' => 2, 'CourseName' => self::OTHER_COURSE],
+            ['id' => 1, 'name' => self::OWN_COURSE],
+            ['id' => 2, 'name' => self::OTHER_COURSE],
         ]);
 
-        DB::table('studentfacttables')->insert([
-            'StudentID' => 20210001,
-            'CourseID' => 1,
-            'DoctorID' => 120,
-            'TAID' => 1,
-            'DeptCode' => 1,
-            'YearWork' => 20,
-            'FinalWork' => 40,
-            'TaScore' => 0.8,
-            'DrScore' => 0.9,
-            'AttendancePercentage' => 0.75,
+        DB::table('student_facts')->insert([
+            'student_id' => 20210001,
+            'course_id' => 1,
+            'doctor_id' => 120,
+            'ta_id' => 1,
+            'department_code' => 1,
+            'year_work' => 20,
+            'final_work' => 40,
+            'ta_score' => 0.8,
+            'doctor_score' => 0.9,
+            'attendance_percentage' => 0.75,
         ]);
     }
 
     private function signIn(string $email, ?string $role = null): \App\Models\Doctor
     {
         $row = [
-            'DrID' => 120,
-            'DrName' => 'Doctor Test',
+            'id' => 120,
+            'name' => 'Doctor Test',
             'email' => $email,
             'password' => Hash::make(self::PASSWORD),
         ];

@@ -104,7 +104,7 @@ export default class CourseByManyDoctors extends Component {
                             <PagedTable rows={this.state.Courses2.filter(item => {
                                 const term = (this.state.search || '').trim().toLowerCase();
 
-                                return term === '' || String(item.CourseName).toLowerCase().includes(term);
+                                return term === '' || String(item.course_name).toLowerCase().includes(term);
                             })}>{rows => (
 <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
@@ -121,7 +121,7 @@ export default class CourseByManyDoctors extends Component {
                                     rows.map((item) =>
                                         <>
                                             <tr>
-                                                <td><a onClick={this.handleClick.bind(this,item.CourseName)}>{item.CourseName}</a>
+                                                <td><a onClick={this.handleClick.bind(this,item.course_name)}>{item.course_name}</a>
                                                     </td>
 
                                             </tr>
@@ -150,7 +150,7 @@ export default class CourseByManyDoctors extends Component {
                                     rows.map((item) =>
                                         <>
                                             <tr>
-                                                <td>{item.DrName}</td>
+                                                <td>{item.doctor_name}</td>
                                                 <td className="text-end">{item.StudentScore} % </td>
                                                 <td className="text-end">{item.DRScore} % </td>
                                                 <td className="text-end">{item.TAScore} % </td>

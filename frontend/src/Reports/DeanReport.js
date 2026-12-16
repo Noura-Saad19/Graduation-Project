@@ -91,9 +91,9 @@ export default class DeanReport extends Component {
                                 rows.map((item) =>
                                     <>
                                         <tr>
-                                            <td> {item.CourseName}</td>
-                                            <td>{item.DrName}</td>
-                                            <td className="text-end">{item.Year}</td>
+                                            <td> {item.course_name}</td>
+                                            <td>{item.doctor_name}</td>
+                                            <td className="text-end">{item.year}</td>
                                             <td className="text-end">{isNaN(item.AverageOfGrades) ? item.AverageOfGrades : Number(item.AverageOfGrades).toFixed(2)}</td>
                                         </tr>
                                     </>

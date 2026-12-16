@@ -22,7 +22,7 @@ use RuntimeException;
 class AssignCourseDepartments
 {
     /**
-     * Fill courses.DeptCode from the fact rows.
+     * Fill courses.department_code from the fact rows.
      *
      * @return array{assigned: int, empty: array<int, mixed>}
      *
@@ -33,11 +33,11 @@ class AssignCourseDepartments
         $byCourse = [];
         $empty = [];
 
-        foreach (DB::table('courses')->orderBy('CID')->pluck('CID') as $courseId) {
-            $codes = DB::table('studentfacttables')
-                ->where('CourseID', $courseId)
-                ->whereNotNull('DeptCode')
-                ->pluck('DeptCode')
+        foreach (DB::table('courses')->orderBy('id')->pluck('id') as $courseId) {
+            $codes = DB::table('student_facts')
+                ->where('course_id', $courseId)
+                ->whereNotNull('department_code')
+                ->pluck('department_code')
                 ->map(function ($code) {
                     // doubles compare badly, so the key is the value rounded to
                     // the precision the data actually carries
@@ -74,14 +74,14 @@ class AssignCourseDepartments
         }
 
         foreach ($byCourse as $courseId => $codes) {
-            DB::table('courses')->where('CID', $courseId)->update(['DeptCode' => $codes->first()]);
+            DB::table('courses')->where('id', $courseId)->update(['department_code' => $codes->first()]);
         }
 
-        $mismatch = DB::table('studentfacttables as facts')
-            ->join('courses', 'courses.CID', '=', 'facts.CourseID')
-            ->whereNotNull('courses.DeptCode')
-            ->whereNotNull('facts.DeptCode')
-            ->whereRaw('ABS(facts.DeptCode - courses.DeptCode) > 0.0001')
+        $mismatch = DB::table('student_facts as facts')
+            ->join('courses', 'courses.id', '=', 'facts.course_id')
+            ->whereNotNull('courses.department_code')
+            ->whereNotNull('facts.department_code')
+            ->whereRaw('ABS(facts.department_code - courses.department_code) > 0.0001')
             ->count();
 
         if ($mismatch > 0) {

@@ -94,11 +94,11 @@ export default class FailedStudent2022 extends Component {
                                     this.state.Students.map((item) =>
                                         <>
                                             <tr>
-                                                <td>{item.FullName}</td>
-                                                <td>{item.CourseName}</td>
+                                                <td>{item.full_name}</td>
+                                                <td>{item.course_name}</td>
                                                 <td className="text-end">{item.FinalGrade}</td>
                                                 {/*<td className="text-end">{item.Year}</td>*/}
-                                                <td className="text-end">{item.CreditHours}</td>
+                                                <td className="text-end">{item.credit_hours}</td>
                                             </tr>
                                         </>
                                     )
