@@ -4,6 +4,7 @@ import API_BASE from '../api';
 import Navbar from '../Navbar/Horizontal/Navbar';
 import Navbar2 from '../Navbar/Vertical2/Navbar2';
 import PageIntro from '../components/PageIntro';
+import {useI18n} from '../i18n';
 import './ExamDifficulty.css';
 import {translate as tr} from '../i18n';
 
@@ -21,6 +22,7 @@ import {translate as tr} from '../i18n';
  * dozen students speak for the college.
  */
 export default function ExamDifficulty() {
+    const {t} = useI18n();
     const [data, setData] = useState(null);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
@@ -30,11 +32,15 @@ export default function ExamDifficulty() {
 
         axios.get(`${API_BASE}/api/Analysis/exam-difficulty`)
             .then((response) => { if (live) setData(response.data); })
-            .catch(() => { if (live) setError('The analysis could not be read. Check that the API is running, then reload.'); })
+            .catch(() => { if (live) setError(t('exam.error', 'The analysis could not be read. Check that the API is running, then reload.')); })
             .finally(() => { if (live) setLoading(false); });
 
         return () => { live = false; };
     }, []);
+
+    // Exam types and levels are a closed vocabulary, so they read in the page's
+    // language; the numbers are numbers.
+    const valueLabel = (label) => t('value.' + label, label);
 
     const bar = (value) => Math.max(2, Math.min(100, value));
 
@@ -43,21 +49,16 @@ export default function ExamDifficulty() {
             <Navbar/>
 
             <main className="page-shell difficulty-page">
-                {/* The text on this page is English only for now, so it keeps its own
-                    direction inside an Arabic page: an English sentence read right to
-                    left with its full stop at the start is a broken sentence, not a
-                    translation. */}
-                <div className="english-block" dir="ltr">
                 <PageIntro
-                    title="Exam type and level: which exams end in lower marks"
-                    summary="Every course in the warehouse ends with one kind of exam: a type (essay, MCQ, or a mix) and a level (easy, medium or hard). This compares the marks students actually earned under each kind."
+                    title={t('exam.title', 'Exam type and level: which exams end in lower marks')}
+                    summary={t('exam.summary', 'Every course in the warehouse ends with one kind of exam: a type (essay, MCQ, or a mix) and a level (easy, medium or hard). This compares the marks students actually earned under each kind.')}
                     columns={[
-                        ['Students', 'How many student results the row is computed over.'],
-                        ['Average mark', 'Year work plus final work, averaged over those results, out of 100.'],
-                        ['Pass rate', 'The share of those results at or above the pass mark.'],
-                        ['Against the average', 'How far this kind sits from the college average, in marks.'],
+                        [t('exam.col.students', 'Students'), t('exam.col.students.desc', 'How many student results the row is computed over.')],
+                        [t('exam.col.average', 'Average mark'), t('exam.col.average.desc', 'Year work plus final work, averaged over those results, out of 100.')],
+                        [t('exam.col.pass', 'Pass rate'), t('exam.col.pass.desc', 'The share of those results at or above the pass mark.')],
+                        [t('exam.col.against', 'Against the average'), t('exam.col.against.desc', 'How far this kind sits from the college average, in marks.')],
                     ]}
-                    takeaway="The warehouse holds marks per student per course, not per question, so this says which kinds of exam end in lower marks and cannot say which question caused it. A row with few students is marked, because a small group is not the college."
+                    takeaway={t('exam.takeaway', 'The warehouse holds marks per student per course, not per question, so this says which kinds of exam end in lower marks and cannot say which question caused it. A row with few students is marked, because a small group is not the college.')}
                 />
 
                 {error && <p className="difficulty-error" role="alert">{error}</p>}
@@ -65,17 +66,21 @@ export default function ExamDifficulty() {
                 {data && (
                     <React.Fragment>
                         <p className="difficulty-summary">
-                            Across <strong>{data.college.students.toLocaleString()}</strong> student results the
-                            college average is <strong>{data.college.average_mark.toFixed(1)}</strong>, with{' '}
-                            <strong>{data.college.pass_rate.toFixed(1)}%</strong> at or above the pass mark.
-                            {data.scoped ? ' Your own courses only.' : ''}
+                            {t('exam.summary.across', 'Across')}{' '}
+                            <strong>{data.college.students.toLocaleString()}</strong>{' '}
+                            {t('exam.summary.results', 'student results the college average is')}{' '}
+                            <strong>{data.college.average_mark.toFixed(1)}</strong>
+                            {t('exam.summary.with', ', with')}{' '}
+                            <strong>{data.college.pass_rate.toFixed(1)}%</strong>{' '}
+                            {t('exam.summary.above', 'at or above the pass mark.')}
+                            {data.scoped ? ' ' + t('exam.summary.scoped', 'Your own courses only.') : ''}
                         </p>
 
                         {data.spread < 2 && (
                             <p className="difficulty-close">
-                                The kinds sit within <strong>{data.spread.toFixed(1)}</strong> mark of each other from
-                                the lowest average to the highest. That is too close to call a difference on this data:
-                                the order of these rows is a ranking of rounding, not a finding about the exams.
+                                {t('exam.close.before', 'The kinds sit within')}{' '}
+                                <strong>{data.spread.toFixed(1)}</strong>{' '}
+                                {t('exam.close.after', 'mark of each other from the lowest average to the highest. That is too close to call a difference on this data: the order of these rows is a ranking of rounding, not a finding about the exams.')}
                             </p>
                         )}
 
@@ -83,19 +88,19 @@ export default function ExamDifficulty() {
                             <table className="difficulty-table">
                                 <thead>
                                 <tr>
-                                    <th>Exam type</th>
-                                    <th>Level</th>
+                                    <th>{t('exam.th.type', 'Exam type')}</th>
+                                    <th>{t('exam.th.level', 'Level')}</th>
                                     <th className="text-end">{tr('hdr.students', 'Students')}</th>
-                                    <th>Average mark</th>
-                                    <th className="text-end">Pass rate</th>
-                                    <th className="text-end">Against the average</th>
+                                    <th>{t('exam.col.average', 'Average mark')}</th>
+                                    <th className="text-end">{t('exam.col.pass', 'Pass rate')}</th>
+                                    <th className="text-end">{t('exam.col.against', 'Against the average')}</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 {data.kinds.map((kind) => (
                                     <tr key={kind.exam_type + kind.exam_level}>
-                                        <th scope="row">{kind.exam_type}</th>
-                                        <td>{kind.exam_level}</td>
+                                        <th scope="row">{valueLabel(kind.exam_type)}</th>
+                                        <td>{valueLabel(kind.exam_level)}</td>
                                         <td className="text-end">
                                             {kind.students.toLocaleString()}
                                             {kind.thin_evidence && (
@@ -122,14 +127,12 @@ export default function ExamDifficulty() {
                         </div>
 
                         <p className="difficulty-note">
-                            Sorted from the lowest average mark down, so the hardest kinds of exam are at the top.
-                            The bar is the average mark against 100, not against the other rows.
+                            {t('exam.note', 'Sorted from the lowest average mark down, so the hardest kinds of exam are at the top. The bar is the average mark against 100, not against the other rows.')}
                         </p>
                     </React.Fragment>
                 )}
 
-                {loading && !data && <p className="difficulty-note">Reading the marks...</p>}
-                </div>
+                {loading && !data && <p className="difficulty-note">{t('exam.loading', 'Reading the marks...')}</p>}
             </main>
 
             <Navbar2/>
