@@ -4,7 +4,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 1.25rem;
-    margin: 2rem 2rem 2.5rem max(280px, 20%);
+    margin: 0;
 }
 
 .report-card {

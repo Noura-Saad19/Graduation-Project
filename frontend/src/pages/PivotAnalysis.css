@@ -1,0 +1,172 @@
+/* The cross-tab: three pickers above a table that is wider than a phone. */
+
+.pivot-page {
+    padding-bottom: 3rem;
+}
+
+.pivot-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1.5rem 0 1rem;
+}
+
+.pivot-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 12rem;
+}
+
+.pivot-control span {
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #5b6070;
+}
+
+.pivot-control select {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #ccd0dd;
+    border-radius: 0.4rem;
+    background: #fff;
+    color: #22252f;
+    font-size: 0.95rem;
+}
+
+.pivot-control select:focus {
+    outline: 2px solid #5c66d0;
+    outline-offset: 1px;
+}
+
+.pivot-caption {
+    margin: 0 0 0.75rem;
+    color: #3c4050;
+    font-size: 0.95rem;
+}
+
+.pivot-frame {
+    border: 1px solid #e2e4ee;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    background: #fff;
+}
+
+.pivot-frame--loading {
+    opacity: 0.55;
+}
+
+.pivot-table {
+    width: 100%;
+    /* Separate borders, because a sticky cell is positioned by the grid and a
+       collapsed one scrolls with it. The spacing is zero, so it looks the same. */
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.92rem;
+}
+
+/* The row label stays put while the rest of a wide table travels sideways. */
+.pivot-table thead th:first-child,
+.pivot-table tbody th[scope="row"],
+.pivot-table tfoot th {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #f7f8fc;
+}
+
+.pivot-table thead th:first-child {
+    background: #5c66d0;
+    z-index: 3;
+}
+
+.pivot-table th,
+.pivot-table td {
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid #eceef5;
+    white-space: nowrap;
+}
+
+.pivot-table thead th {
+    background: #5c66d0;
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    position: sticky;
+    top: 0;
+}
+
+.pivot-table thead th.text-end {
+    text-align: right;
+}
+
+.pivot-table tbody th {
+    text-align: left;
+    font-weight: 600;
+    color: #22252f;
+    background: #f7f8fc;
+}
+
+.pivot-table tbody tr:hover td,
+.pivot-table tbody tr:hover th {
+    background: #f2f3fb;
+}
+
+.pivot-table tfoot th,
+.pivot-table tfoot td {
+    background: #eef0fa;
+    font-weight: 600;
+    border-top: 2px solid #d9dcef;
+}
+
+.pivot-table .pivot-table__total {
+    border-left: 1px solid #e2e4ee;
+    background: #fbfbfe;
+}
+
+.pivot-cell__value {
+    display: block;
+    color: #22252f;
+    font-variant-numeric: tabular-nums;
+}
+
+.pivot-cell__count {
+    display: block;
+    font-size: 0.72rem;
+    color: #8b90a3;
+    font-variant-numeric: tabular-nums;
+}
+
+.pivot-cell__empty {
+    color: #b9bdcb;
+}
+
+.pivot-note,
+.pivot-legend {
+    margin: 0.75rem 0 0;
+    color: #5b6070;
+    font-size: 0.85rem;
+}
+
+.pivot-error {
+    margin: 1rem 0;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid #c0453f;
+    background: #fdf2f1;
+    color: #7c2b27;
+}
+
+@media (max-width: 640px) {
+    .pivot-control {
+        min-width: 100%;
+    }
+
+    .pivot-table {
+        font-size: 0.85rem;
+    }
+
+    .pivot-table th,
+    .pivot-table td {
+        padding: 0.45rem 0.5rem;
+    }
+}
