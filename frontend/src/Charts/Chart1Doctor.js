@@ -1,5 +1,6 @@
 import API_BASE from '../api';
 import React, {Component} from "react";
+import PropTypes from "prop-types";
 import {
     AreaChart,
     Area,
@@ -14,6 +15,11 @@ import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 export default class Chart1Doctor extends Component {
 // /Dashboard/averageGPA
+    static propTypes = {
+        // The course to count. No course means an empty chart, not a request.
+        course: PropTypes.string,
+    };
+
     state = {
         error: false,
         data: [],
