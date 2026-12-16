@@ -16,6 +16,17 @@ use App\Http\Resources\YearPerformanceRowResource;
 
 class Reports extends Controller
 {
+    /**
+     * The years the warehouse holds a report for.
+     *
+     * The year is a segment of the three per-year addresses, so it is checked
+     * here once instead of in six methods per report. The front end keeps the
+     * same list in frontend/src/reports.js: a year the data starts or stops
+     * covering is changed in both places.
+     */
+    public const FIRST_YEAR = 2017;
+
+    public const LAST_YEAR = 2022;
 
     /**
      * The failing student records, a page at a time.
@@ -41,7 +52,7 @@ class Reports extends Controller
         $total = (int) DB::selectOne('select count(*) as total '.$from)->total;
 
         $data = DB::select('select students.full_name,
-                                   student_facts.final_work + student_facts.year_work AS FinalGrade,
+                                   student_facts.final_work + student_facts.year_work AS final_grade,
                                    courses.name AS course_name, times.year, courses.credit_hours
                             '.$from.'
                             order by courses.name, students.full_name
@@ -77,6 +88,33 @@ class Reports extends Controller
         ];
     }
 
+    /**
+     * The year from the address, or null when the warehouse has no such year.
+     *
+     * A year outside the range is a report that does not exist, so it is
+     * answered with 404 rather than with an empty page that looks like a year
+     * the faculty had no students in.
+     */
+    private function reportYear($year)
+    {
+        $year = (int) $year;
+
+        if ($year < self::FIRST_YEAR || $year > self::LAST_YEAR) {
+            return null;
+        }
+
+        return $year;
+    }
+
+    private function noSuchYear($year)
+    {
+        return response()->json([
+            'status' => 404,
+            'message' => 'There is no report for the year ' . (int) $year . '. The reports cover '
+                . self::FIRST_YEAR . ' to ' . self::LAST_YEAR . '.',
+        ], 404);
+    }
+
     // One year's performance rows, a page at a time.
     private function yearPerformance($year, Request $request)
     {
@@ -90,9 +128,9 @@ class Reports extends Controller
         $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
 
         $data = \DB::select('select courses.name AS course_name, times.year,
-                                     year_work + final_work AS StudentPerformanceIn' . $year . ',
-                                     ta_score * 100 AS TAPerformanceIn' . $year . ',
-                                     doctor_score * 100 AS DRPerformanceIn' . $year . $from . '
+                                     year_work + final_work AS student_performance,
+                                     ta_score * 100 AS ta_performance,
+                                     doctor_score * 100 AS dr_performance' . $from . '
                               order by courses.name
                               limit ? offset ?', [$year, $perPage, $offset]);
 
@@ -118,162 +156,59 @@ class Reports extends Controller
         ]);
     }
 
-    public function Year2017(Request $request)
+    /**
+     * One year of the performance report.
+     *
+     * This was six methods, Year2017 to Year2022, that differed in one number:
+     * the year was in the method name, in the address, in the key the rows were
+     * answered under and in the name of every column. The year is a segment of
+     * the address now, and the columns are named for what they hold.
+     */
+    public function year(Request $request, $year)
     {
-        $result = $this->yearPerformance(2017, $request);
+        $reportYear = $this->reportYear($year);
+
+        if ($reportYear === null) {
+            return $this->noSuchYear($year);
+        }
+
+        $result = $this->yearPerformance($reportYear, $request);
 
         return response()->json(array_merge([
             'status' => 200,
-            'Year2017' => $result['data'],
+            'year' => $reportYear,
+            'rows' => $result['data'],
         ], $result['meta']));
     }
 
-    public function Year2018(Request $request)
+    /**
+     * One year's average doctor and TA score: the two numbers the year page
+     * prints above its table.
+     *
+     * Six methods again, one per year. The 2017 one used to carry a comment
+     * about the doctors table that sat in the FROM list with nothing joining it
+     * to the rows, so the database multiplied every fact row by the 250 doctors
+     * before averaging: the same answer, 250 times the work. The query never
+     * reads that table, so it stays gone.
+     */
+    public function averageYear($year)
     {
-        $result = $this->yearPerformance(2018, $request);
+        $reportYear = $this->reportYear($year);
 
-        return response()->json(array_merge([
-            'status' => 200,
-            'Year2018' => $result['data'],
-        ], $result['meta']));
-    }
+        if ($reportYear === null) {
+            return $this->noSuchYear($year);
+        }
 
-    public function Year2019(Request $request)
-    {
-        $result = $this->yearPerformance(2019, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Year2019' => $result['data'],
-        ], $result['meta']));
-    }
-
-    public function Year2020(Request $request)
-    {
-        $result = $this->yearPerformance(2020, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Year2020' => $result['data'],
-        ], $result['meta']));
-    }
-
-    public function Year2021(Request $request)
-    {
-        $result = $this->yearPerformance(2021, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Year2021' => $result['data'],
-        ], $result['meta']));
-    }
-
-    public function Year2022(Request $request)
-    {
-        $result = $this->yearPerformance(2022, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Year2022' => $result['data'],
-        ], $result['meta']));
-    }
-
-    public function AverageYear2017()
-    {
-
-        // The doctors table used to sit in this FROM list with nothing joining it
-        // to the rows, so the database multiplied every fact row by the 250
-        // doctors before averaging: the same answer, 250 times the work. The
-        // query never reads it, so it is gone.
-        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
+        $data = \DB::select('select AVG(doctor_score)*100 AS dr_score ,AVG(ta_score)*100 AS ta_score ,times.year
 from student_facts, times
 where  student_facts.time_id=times.id and
-times.year=2017
-group by times.year');
+times.year=?
+group by times.year', [$reportYear]);
 
         return response()->json([
             'status' => 200,
-            'AverageYear2017' => AverageYearRowResource::collection($data),
-        ]);
-    }
-
-    public function AverageYear2018()
-    {
-
-        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
-from student_facts, times
-where  student_facts.time_id=times.id and
-times.year=2018
-group by times.year');
-
-
-        return response()->json([
-            'status' => 200,
-            'AverageYear2018' => AverageYearRowResource::collection($data),
-        ]);
-    }
-
-    public function AverageYear2019()
-    {
-
-        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
-from student_facts, times
-where  student_facts.time_id=times.id and
-times.year=2019
-group by times.year');
-
-
-        return response()->json([
-            'status' => 200,
-            'AverageYear2019' => AverageYearRowResource::collection($data),
-        ]);
-    }
-
-    public function AverageYear2020()
-    {
-
-        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
-from student_facts, times
-where  student_facts.time_id=times.id and
-times.year=2020
-group by times.year');
-
-
-        return response()->json([
-            'status' => 200,
-            'AverageYear2020' => AverageYearRowResource::collection($data),
-        ]);
-    }
-
-    public function AverageYear2021()
-    {
-
-        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
-from student_facts, times
-where  student_facts.time_id=times.id and
-times.year=2021
-group by times.year');
-
-
-        return response()->json([
-            'status' => 200,
-            'AverageYear2021' => AverageYearRowResource::collection($data),
-        ]);
-    }
-
-    public function AverageYear2022()
-    {
-
-        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
-from student_facts, times
-where  student_facts.time_id=times.id and
-times.year=2022
-group by times.year');
-
-
-        return response()->json([
-            'status' => 200,
-            'AverageYear2022' => AverageYearRowResource::collection($data),
+            'year' => $reportYear,
+            'totals' => AverageYearRowResource::collection($data),
         ]);
     }
 
@@ -312,7 +247,7 @@ group by courses.name');
         $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
 
         $data = \DB::select('select students.full_name,
-                                     student_facts.final_work + student_facts.year_work AS FinalGrade,
+                                     student_facts.final_work + student_facts.year_work AS final_grade,
                                      courses.name AS course_name, times.year, courses.credit_hours' . $from . '
                               order by courses.name, students.full_name
                               limit ? offset ?', [$year, $perPage, $offset]);
@@ -320,65 +255,28 @@ group by courses.name');
         return ['data' => FailedStudentRowResource::collection($data), 'meta' => $this->pageMeta($total, $page, $perPage)];
     }
 
-    public function FailedStudent2017(Request $request)
+    /**
+     * One year's failing students, a page at a time.
+     *
+     * Six methods again; the year is a segment of the address now.
+     */
+    public function failedStudents(Request $request, $year)
     {
-        $result = $this->failedStudentsOfYear(2017, $request);
+        $reportYear = $this->reportYear($year);
+
+        if ($reportYear === null) {
+            return $this->noSuchYear($year);
+        }
+
+        $result = $this->failedStudentsOfYear($reportYear, $request);
 
         return response()->json(array_merge([
             'status' => 200,
-            'Students' => $result['data'],
+            'year' => $reportYear,
+            'students' => $result['data'],
         ], $result['meta']));
     }
 
-    public function FailedStudent2018(Request $request)
-    {
-        $result = $this->failedStudentsOfYear(2018, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Students' => $result['data'],
-        ], $result['meta']));
-    }
-
-    public function FailedStudent2019(Request $request)
-    {
-        $result = $this->failedStudentsOfYear(2019, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Students' => $result['data'],
-        ], $result['meta']));
-    }
-
-    public function FailedStudent2020(Request $request)
-    {
-        $result = $this->failedStudentsOfYear(2020, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Students' => $result['data'],
-        ], $result['meta']));
-    }
-
-    public function FailedStudent2021(Request $request)
-    {
-        $result = $this->failedStudentsOfYear(2021, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Students' => $result['data'],
-        ], $result['meta']));
-    }
-
-    public function FailedStudent2022(Request $request)
-    {
-        $result = $this->failedStudentsOfYear(2022, $request);
-
-        return response()->json(array_merge([
-            'status' => 200,
-            'Students' => $result['data'],
-        ], $result['meta']));
-    }
 
     public function getAllCourses(){
         $data=\DB::select('   select courses.name AS course_name from courses;');

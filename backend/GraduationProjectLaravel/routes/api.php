@@ -70,25 +70,20 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:qa,dean')->group(function () {
         Route::get('/Reports/QaReport',[\App\Http\Controllers\Report\Reports::class,'QaReport']);
         Route::get('/Reports/DeanReport',[\App\Http\Controllers\Report\Reports::class,'DeanReport']);
-        Route::get('/Reports/Year2017',[\App\Http\Controllers\Report\Reports::class,'Year2017']);
-        Route::get('/Reports/Year2018',[\App\Http\Controllers\Report\Reports::class,'Year2018']);
-        Route::get('/Reports/Year2019',[\App\Http\Controllers\Report\Reports::class,'Year2019']);
-        Route::get('/Reports/Year2020',[\App\Http\Controllers\Report\Reports::class,'Year2020']);
-        Route::get('/Reports/Year2021',[\App\Http\Controllers\Report\Reports::class,'Year2021']);
-        Route::get('/Reports/Year2022',[\App\Http\Controllers\Report\Reports::class,'Year2022']);
-        Route::get('/Reports/AverageYear2017',[\App\Http\Controllers\Report\Reports::class,'AverageYear2017']);
-        Route::get('/Reports/AverageYear2018',[\App\Http\Controllers\Report\Reports::class,'AverageYear2018']);
-        Route::get('/Reports/AverageYear2019',[\App\Http\Controllers\Report\Reports::class,'AverageYear2019']);
-        Route::get('/Reports/AverageYear2020',[\App\Http\Controllers\Report\Reports::class,'AverageYear2020']);
-        Route::get('/Reports/AverageYear2021',[\App\Http\Controllers\Report\Reports::class,'AverageYear2021']);
-        Route::get('/Reports/AverageYear2022',[\App\Http\Controllers\Report\Reports::class,'AverageYear2022']);
         Route::get('/Reports/StudentFailed',[\App\Http\Controllers\Report\Reports::class,'StudentFailed']);
-        Route::get('/Reports/FailedStudent2017',[\App\Http\Controllers\Report\Reports::class,'FailedStudent2017']);
-        Route::get('/Reports/FailedStudent2018',[\App\Http\Controllers\Report\Reports::class,'FailedStudent2018']);
-        Route::get('/Reports/FailedStudent2019',[\App\Http\Controllers\Report\Reports::class,'FailedStudent2019']);
-        Route::get('/Reports/FailedStudent2020',[\App\Http\Controllers\Report\Reports::class,'FailedStudent2020']);
-        Route::get('/Reports/FailedStudent2021',[\App\Http\Controllers\Report\Reports::class,'FailedStudent2021']);
-        Route::get('/Reports/FailedStudent2022',[\App\Http\Controllers\Report\Reports::class,'FailedStudent2022']);
+
+        // The three per-year reports, one address each with the year in it.
+        // They used to be eighteen: six per report, one per year, so a new year
+        // meant three routes, three methods and a page. The four-digit check
+        // keeps a word out of the controller; a year the warehouse does not
+        // cover (Reports::FIRST_YEAR, Reports::LAST_YEAR) is answered with 404
+        // there.
+        Route::get('/Reports/year/{year}',[\App\Http\Controllers\Report\Reports::class,'year'])
+            ->where('year', '[0-9]{4}');
+        Route::get('/Reports/average-year/{year}',[\App\Http\Controllers\Report\Reports::class,'averageYear'])
+            ->where('year', '[0-9]{4}');
+        Route::get('/Reports/failed-students/{year}',[\App\Http\Controllers\Report\Reports::class,'failedStudents'])
+            ->where('year', '[0-9]{4}');
 
         //Route::post('/Reports/examRelation',[\App\Http\Controllers\Report\Reports::class,'examRelation']);
 
