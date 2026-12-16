@@ -1,4 +1,5 @@
 import API_BASE from '../api';
+import {doctorCourses} from '../courses';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
@@ -45,6 +46,7 @@ export default class DoctorReport5 extends Component {
             return <h4>Loading Data...</h4>
         }
         var k = JSON.parse(localStorage.getItem("c"));
+        const courses = doctorCourses();
         return (
             <React.Fragment>
                 <Navbar/>
@@ -66,26 +68,17 @@ export default class DoctorReport5 extends Component {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <>
-                                    <tr>
-
-                                        <>
-                                            <td>
-                                                <a name="course1"
-                                                   onClick={this.handleClick.bind(this, k[0][0].CourseName)}
-                                                >
-                                                    {
-
-                                                        k[0][0].CourseName
-                                                    }
-                                                </a>
-                                            </td>
-                                        </>
+                                {courses.map((course) => (
+                                    <tr key={course.CourseName}>
+                                        <td>
+                                            <a name="course"
+                                               onClick={this.handleClick.bind(this, course.CourseName)}
+                                            >
+                                                {course.CourseName}
+                                            </a>
+                                        </td>
                                     </tr>
-
-
-                                </>
-
+                                ))}
                                 </tbody>
                             </Table>
 
