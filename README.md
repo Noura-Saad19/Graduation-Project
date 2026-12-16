@@ -91,6 +91,27 @@ php artisan serve            # http://127.0.0.1:8000
 The warehouse tables start empty: the repository carries no data. Generate it and
 load it as described under [The data](#the-data).
 
+### Sign-in tokens
+
+`POST /api/login` answers with a token, and the front end sends it back as
+`Authorization: Bearer <token>`. A token lasts a day: `SANCTUM_EXPIRATION` in
+`.env` is its lifetime in minutes, and `null` goes back to tokens that never
+expire. Once a token is past its lifetime the API answers 401, and the front end
+drops it and sends the reader back to the sign-in screen. Signing out drops the
+token of the machine that signed out, not the others.
+
+The rows of expired tokens are removed by `sanctum:prune-expired --hours=24`,
+which `app/Console/Kernel.php` schedules daily. A schedule only runs where the
+scheduler does; on a host that is this line in cron:
+
+```sh
+* * * * * cd /path/to/backend/GraduationProjectLaravel && php artisan schedule:run >> /dev/null 2>&1
+```
+
+`SANCTUM_STATEFUL_DOMAINS` is left at its default, which covers localhost and the
+application's own address. It only matters for cookie-based first-party sessions,
+and this API authenticates with the bearer token.
+
 ### The front end
 
 ```sh
