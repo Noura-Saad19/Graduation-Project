@@ -38,6 +38,6 @@ class Department extends Model
 
     public function courses()
     {
-        return $this->hasMany(course::class, 'DeptCode', 'Dep_code');
+        return $this->hasMany(Course::class, 'DeptCode', 'Dep_code');
     }
 }

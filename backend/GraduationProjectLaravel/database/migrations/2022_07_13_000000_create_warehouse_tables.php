@@ -102,7 +102,7 @@ class CreateWarehouseTables extends Migration
         //
         // The .bacpac calls this table "studentfacttable". It is created here as
         // "studentfacttables" because that is the name the application asks for:
-        // the model class is App\Models\studentfacttable, Laravel pluralises it,
+        // the model class is App\Models\StudentFactTable, Laravel pluralises it,
         // and 226 lines of the existing queries spell it that way. Naming it the
         // other way round would have meant editing every one of them to satisfy
         // the exporter's spelling.

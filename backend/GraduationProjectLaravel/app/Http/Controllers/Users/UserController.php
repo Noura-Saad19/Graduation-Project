@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Users;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
-use App\Models\course;
+use App\Models\Course;
 use App\Models\Doctor;
-use App\Models\studentfacttable;
+use App\Models\StudentFactTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -64,7 +64,7 @@ class UserController extends Controller
         // The courses this doctor teaches, however many there are. Read after
         // the sign-in is accepted, so a refused attempt costs one password
         // check and no query over the fact table.
-        $data = studentfacttable::select('courses.CourseName')
+        $data = StudentFactTable::select('courses.CourseName')
             ->distinct()
             ->join("courses", "studentfacttables.CourseID", "=", "courses.CID")
             ->join("doctors", "studentfacttables.DoctorID", "=", "doctors.DrID")

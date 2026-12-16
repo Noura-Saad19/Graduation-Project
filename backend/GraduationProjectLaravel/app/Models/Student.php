@@ -27,14 +27,14 @@ class Student extends Model
 
     public function facts()
     {
-        return $this->hasMany(studentfacttable::class, 'StudentID', 'StudentID');
+        return $this->hasMany(StudentFactTable::class, 'StudentID', 'StudentID');
     }
 
     // One row per student per course in the fact table, so a plain count() here
     // counts join rows, not courses: count with ->distinct()->count('courses.CID').
     public function courses()
     {
-        return $this->belongsToMany(course::class, 'studentfacttables', 'StudentID', 'CourseID')
+        return $this->belongsToMany(Course::class, 'studentfacttables', 'StudentID', 'CourseID')
             ->distinct();
     }
 
