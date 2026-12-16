@@ -12,6 +12,7 @@ import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
+import {translate as tr} from '../i18n';
 
 export default class FailedStudent extends Component {
     state = {
@@ -82,7 +83,7 @@ export default class FailedStudent extends Component {
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Course Name</th>
+                                    <th>{tr('hdr.course_name', 'Course Name')}</th>
                                     <th className="text-end">NoStudentsFailed</th>
 
 

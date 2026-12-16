@@ -12,6 +12,7 @@ import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import ExportLinks from '../components/ExportLinks';
+import {translate as tr} from '../i18n';
 
 // final_grade is final_work + year_work, a sum of two numeric columns, so it can
 // come back with a decimal part. Show whole marks as whole numbers.
@@ -106,11 +107,11 @@ export default class QAReport extends Component {
                     <thead>
                     <tr  style={{
                             backgroundColor: '#5C66D0'}}>
-                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>Full Name</th>
-                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>Failed Course</th>
-                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>Grade</th>
-                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>Year</th>
-                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>Hours</th>
+                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.full_name', 'Full Name')}</th>
+                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.failed_course', 'Failed Course')}</th>
+                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.grade', 'Grade')}</th>
+                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.year', 'Year')}</th>
+                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.hours', 'Hours')}</th>
                     </tr>
                     </thead>
                     <tbody>

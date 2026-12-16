@@ -21,6 +21,7 @@ import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import Doctor from "./Doctor";
 import axios from "axios";
 import Button from "react-bootstrap/Button";
+import {translate as tr} from '../i18n';
 export default class CourseByManyDoctors extends Component {
 
     constructor(props) {
@@ -111,7 +112,7 @@ export default class CourseByManyDoctors extends Component {
                                 <thead>
                                 <tr  style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Courses</th>
+                                    <th>{tr('hdr.courses', 'Courses')}</th>
 
 
                                 </tr>
@@ -139,8 +140,8 @@ export default class CourseByManyDoctors extends Component {
                                 <thead>
                                 <tr  style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Doctor Name</th>
-                                    <th className="text-end">Student Performance</th>
+                                    <th>{tr('hdr.doctor_name', 'Doctor Name')}</th>
+                                    <th className="text-end">{tr('hdr.student_performance', 'Student Performance')}</th>
                                     <th className="text-end">Doctor Performance</th>
                                     <th className="text-end">TA Performance</th>
                                 </tr>

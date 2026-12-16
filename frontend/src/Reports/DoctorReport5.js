@@ -13,6 +13,7 @@ import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
+import {translate as tr} from '../i18n';
 
 export default class DoctorReport5 extends Component {
 
@@ -103,7 +104,7 @@ export default class DoctorReport5 extends Component {
                                 <tr style={{
                                     backgroundColor: '#5C66D0', textAlign: "center"
                                 }}>
-                                    <th>Courses</th>
+                                    <th>{tr('hdr.courses', 'Courses')}</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -128,8 +129,8 @@ export default class DoctorReport5 extends Component {
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Department</th>
-                                    <th className="text-end">Student Performance</th>
+                                    <th>{tr('hdr.department', 'Department')}</th>
+                                    <th className="text-end">{tr('hdr.student_performance', 'Student Performance')}</th>
 
 
 

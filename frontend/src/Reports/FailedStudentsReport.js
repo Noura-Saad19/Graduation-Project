@@ -15,6 +15,7 @@ import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {REPORT_YEARS} from "../reports";
 import ExportLinks from '../components/ExportLinks';
+import {translate as tr} from '../i18n';
 
 /**
  * One year of the failing-students report.
@@ -109,10 +110,10 @@ export default class FailedStudentsReport extends Component {
                                 <thead>
                                 <tr  style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Full Name</th>
-                                    <th>Failed Course</th>
+                                    <th>{tr('hdr.full_name', 'Full Name')}</th>
+                                    <th>{tr('hdr.failed_course', 'Failed Course')}</th>
                                     <th className="text-end">Final Grade</th>
-                                    <th className="text-end">Hours</th>
+                                    <th className="text-end">{tr('hdr.hours', 'Hours')}</th>
                                 </tr>
                                 </thead>
                                 <tbody>

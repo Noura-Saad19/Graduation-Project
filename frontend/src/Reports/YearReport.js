@@ -16,6 +16,7 @@ import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {REPORT_YEARS} from "../reports";
 import ExportLinks from '../components/ExportLinks';
+import {translate as tr} from '../i18n';
 
 /**
  * One year of the performance report.
@@ -134,8 +135,8 @@ export default class YearReport extends Component {
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Course Name</th>
-                                    <th className="text-end">Student Performance</th>
+                                    <th>{tr('hdr.course_name', 'Course Name')}</th>
+                                    <th className="text-end">{tr('hdr.student_performance', 'Student Performance')}</th>
                                     <th className="text-end">Teacher Assistant Performance</th>
                                     <th className="text-end">Doctor Performance</th>
 
