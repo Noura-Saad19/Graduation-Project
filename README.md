@@ -234,10 +234,9 @@ npm test -- --watchAll=false
 npm run build
 ```
 
-The front end migrates to TypeScript in stages. Shared API and report modules,
-the application routes, sign-in and password screens, navigation, and the report
-and account pages, dashboards, and charts are typed. Only the test harness
-and existing test files still use JavaScript.
+The React source and Jest tests in `frontend/src` use TypeScript. The project
+keeps React Scripts 5 and TypeScript 4.9; `npm run typecheck` checks the source
+and tests without emitting JavaScript.
 
 The bundled warehouse and feedback files contain synthetic data. To regenerate
 them locally, run `python Dataset/generate.py --out Dataset/generated` from the

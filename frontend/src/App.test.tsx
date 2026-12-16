@@ -7,7 +7,7 @@ import App from './App';
 // renders it. The test that used to live here was the one create-react-app
 // writes, which looks for a "learn react" link this app never had, so `npm test`
 // was red on every run.
-function renderAt(path) {
+function renderAt(path: string) {
     return render(<MemoryRouter initialEntries={[path]}><App/></MemoryRouter>);
 }
 
