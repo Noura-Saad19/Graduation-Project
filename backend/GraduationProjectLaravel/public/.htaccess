@@ -1,3 +1,8 @@
+# The front end is built into this directory as index.html; the API is index.php.
+# Without this Apache answers the directory request with Laravel's welcome page
+# instead of the app.
+DirectoryIndex index.html index.php
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
