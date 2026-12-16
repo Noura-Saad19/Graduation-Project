@@ -412,7 +412,7 @@ group by courses.CourseName');
         $data=studentfacttable::
         selectRaw('studentfacttables.CourseID,teacherassistants.TAName,
             round(avg(studentfacttables.TaScore)*100,2) as TaFeedback,
-            round(avg(studentfacttables.YearWork),2) as StudentsPerformance'
+            round(avg(studentfacttables.YearWork + studentfacttables.FinalWork),2) as StudentsPerformance'
             )
             ->join("teacherassistants", "studentfacttables.TAID", "=", "teacherassistants.TAID")
             ->where("studentfacttables.CourseID", $course->CID)
