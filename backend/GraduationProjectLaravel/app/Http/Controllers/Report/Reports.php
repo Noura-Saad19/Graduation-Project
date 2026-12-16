@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Report;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReportCourseRequest;
 use App\Models\course;
 use App\Models\exam;
 use App\Models\studentfacttable;
@@ -390,7 +391,7 @@ group by courses.CourseName');
 
     }
 
-    public function getScoreBySpecificCourse(Request $request)
+    public function getScoreBySpecificCourse(ReportCourseRequest $request)
     {
         $course = course::select('CID')->where('CourseName', $request->course)->first();
 
@@ -471,7 +472,7 @@ group by courses.CourseName');
     }
 
 
-    public function DoctorReport(Request  $request){
+    public function DoctorReport(ReportCourseRequest $request){
 
         $course = course::select('CID')->where('CourseName', $request->course)->first();
 
@@ -500,7 +501,7 @@ group by courses.CourseName');
         ]);
     }
 
-    public function DoctorReport2(Request  $request){
+    public function DoctorReport2(ReportCourseRequest $request){
 
         $course = course::select('CID')->where('CourseName', $request->course)->first();
 
@@ -530,7 +531,7 @@ group by courses.CourseName');
         ]);
     }
 
-    public function DoctorReport3(Request  $request){
+    public function DoctorReport3(ReportCourseRequest $request){
 
         $course = course::select('CID')->where('CourseName', $request->course)->first();
 
