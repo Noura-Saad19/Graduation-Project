@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Roles;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -105,6 +106,11 @@ class ImportWarehouse extends Command
         foreach (array_keys($buffers) as $table) {
             $flush($table);
         }
+
+        // The doctors rows carry no role: the column defaults to 'doctor', and
+        // the QA and dean accounts are named in App\Support\Roles rather than in
+        // the data, so they are put back after the rows are replaced.
+        Roles::restoreKnownAccounts();
 
         foreach ($tables as $table) {
             $this->line(sprintf('%-20s %7d rows', $table, $counts[$table] ?? 0));
