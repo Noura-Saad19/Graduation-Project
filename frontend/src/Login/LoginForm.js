@@ -113,6 +113,9 @@ const LoginForm = () => {
                 // localStorage.setItem("Courses", response.data.courses);
                 // localStorage.setItem("Courses", response.data.course[0].CourseName); //we will use it to navigate to dashboard and then use it
                 // localStorage.setItem("Course", response.data.course2[1].CourseName);
+                // The API's only credential: every report and dashboard call
+                // needs it, and the wrapper in api.js attaches it.
+                localStorage.setItem("token", response.data.token);
                 localStorage.setItem("email", response.data.user.email);
                 localStorage.setItem("drName", response.data.user.DrName);
                 localStorage.setItem("drId", response.data.user.DrID);
@@ -161,8 +164,12 @@ const LoginForm = () => {
                 // }}
             }
 
-        }).catch(() => {
-            setError('The server did not answer. Check that the API is running.');
+        }).catch((error) => {
+            if (error.response && error.response.status === 401) {
+                setError('That email and password do not match an account.');
+            } else {
+                setError('The server did not answer. Check that the API is running.');
+            }
         });
 
 

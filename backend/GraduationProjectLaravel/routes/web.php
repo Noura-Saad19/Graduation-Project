@@ -24,9 +24,5 @@ Route::post('/login',[App\Http\Controllers\Users\UserController::class,'login'])
 //Route::get('/getCourse',[App\Http\Controllers\Users\UserController::class,'getCourse']); // lOGIN url
 
 //Route::get('/showProfile',[App\Http\Controllers\profiles\profileController::class,'showProfile']);
-Route::get('/Reports/QaReport',[\App\Http\Controllers\Report\Reports::class,'QaReport']);
-Route::get('/Reports/DeanReport',[\App\Http\Controllers\Report\Reports::class,'DeanReport']);
-Route::get('/Dashboard/QADashboard',[\App\Http\Controllers\Dashboards\DashboardController::class,'studentPerformance']);
 //Route::get('/showProfile',[\App\Http\Controllers\Users\UserController::class,'showProfile']);
-Route::get('/Dashboard/doctorPerformance',[\App\Http\Controllers\Dashboards\DashboardController::class,'doctorPerformance']);
 
