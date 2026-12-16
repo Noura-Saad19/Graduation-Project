@@ -51,10 +51,16 @@ class RequestValidationTest extends TestCase
             'role' => $role,
         ]);
 
-        return $this->postJson('/api/login', [
+        // The sign-in itself now hands back a session cookie, so the answer is
+        // checked for what it is and the bearer token these tests carry is
+        // minted directly, the way a script would ask for one.
+        $this->postJson('/api/login', [
             'email' => $email,
             'password' => self::PASSWORD,
-        ])->assertOk()->json('token');
+        ])->assertOk();
+
+        return \App\Models\Doctor::where('email', $email)->firstOrFail()
+            ->createToken('request-validation-test')->plainTextToken;
     }
 
     private function as(string $token)
@@ -137,6 +143,6 @@ class RequestValidationTest extends TestCase
             'password' => self::PASSWORD,
         ])
             ->assertOk()
-            ->assertJsonStructure(['status', 'token', 'user', 'Department', 'courses']);
+            ->assertJsonStructure(['status', 'user', 'Department', 'courses']);
     }
 }

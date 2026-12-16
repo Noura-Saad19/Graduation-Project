@@ -126,6 +126,10 @@ class ApiAuthTest extends TestCase
 
         $this->assertGuest('doctor');
 
+        // A new request would build its own guards; the test process keeps the
+        // instances it already made, so they are dropped here.
+        $this->app['auth']->forgetGuards();
+
         // and the guarded routes are shut again
         $this->getJson('/api/Reports/getAllCourses')->assertStatus(401);
     }
