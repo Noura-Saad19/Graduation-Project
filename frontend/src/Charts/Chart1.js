@@ -13,7 +13,7 @@ import {
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 
-export default class chart1 extends Component {
+export default class Chart1 extends Component {
     state = {
         error: false,
         data: [],

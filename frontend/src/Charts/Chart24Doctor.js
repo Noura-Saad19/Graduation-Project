@@ -6,17 +6,17 @@ import {PieChart, Pie, Cell,
 } from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
-import Home from "../pages";
+import Home from "../pages/Home";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
-import About from "../pages/about";
+import About from "../pages/About";
 import Table from "react-bootstrap/Table";
 import Chart1Doctor from "./Chart1Doctor";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Reports} from "../pages2/Reports";
-import TechnicalTeam from "../pages2/TechnicalTeam";
-import Chart24Doctor2 from "./chart24Doctor2";
+import {Reports} from "../pages/Reports";
+import TechnicalTeam from "../pages/TechnicalTeam";
+import Chart24Doctor2 from "./Chart24Doctor2";
 import DoctorReport from "../Reports/DoctorReport";
 
 export default class Chart24Doctor extends Component {

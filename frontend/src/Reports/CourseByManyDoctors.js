@@ -9,13 +9,13 @@ import React, {Component} from "react";
 
 import Table from 'react-bootstrap/Table'
 import PagedTable from "../components/PagedTable";
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
-import Home from "../pages";
-import About from "../pages/about";
+import Home from "../pages/Home";
+import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Report1, Report2} from "../pages2/Reports";
-import TechnicalTeam from "../pages2/TechnicalTeam";
+import {Report1, Report2} from "../pages/Reports";
+import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import Doctor from "./Doctor";
 import axios from "axios";
@@ -44,7 +44,8 @@ export default class CourseByManyDoctors extends Component {
                     loading: false
                 });
             }
-            console.log(this.state.Courses2);        } catch (e) {
+            console.log(this.state.Courses2);
+        } catch (e) {
             // The API is down or answered with an error: say so, instead of
             // leaving the page on its loading message for ever.
             this.setState({error: true, loading: false});
@@ -186,13 +187,13 @@ export default class CourseByManyDoctors extends Component {
 
 // import React, {Component, useState} from "react";
 // import Table from 'react-bootstrap/Table'
-// import Navbar from "../Navbar/Horizontal";
+// import Navbar from "../Navbar/Horizontal/Navbar";
 // import {Route, Routes} from "react-router-dom";
-// import Home from "../pages";
-// import About from "../pages/about";
+// import Home from "../pages/Home";
+// import About from "../pages/About";
 // import Navbar2 from "../Navbar/Vertical2/Navbar2";
-// import {Report1, Report2, Reports} from "../pages2/Reports";
-// import TechnicalTeam from "../pages2/TechnicalTeam";
+// import {Report1, Report2, Reports} from "../pages/Reports";
+// import TechnicalTeam from "../pages/TechnicalTeam";
 // import DoctorDashboard from "../Dashboards/DoctorDashboard";
 // import Doctor from "./Doctor";
 // // import 'bootstrap/dist/css/bootstrap.css';

@@ -1,11 +1,11 @@
 import React, {Component} from "react";
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
-import Home from "../pages";
-import About from "../pages/about";
+import Home from "../pages/Home";
+import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Report1, Report2} from "../pages2/Reports";
-import TechnicalTeam from "../pages2/TechnicalTeam";
+import {Report1, Report2} from "../pages/Reports";
+import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {Card} from "react-bootstrap";
 

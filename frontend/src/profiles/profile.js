@@ -1,11 +1,11 @@
 import React from "react";
 import { Route, Routes} from "react-router-dom";
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import Home from "../pages";
-import About from "../pages/about";
-import {Report1, Report2, Reports} from "../pages2/Reports";
-import TechnicalTeam from "../pages2/TechnicalTeam";
+import Home from "../pages/Home";
+import About from "../pages/About";
+import {Report1, Report2, Reports} from "../pages/Reports";
+import TechnicalTeam from "../pages/TechnicalTeam";
 import AppWrapper from "../Login/AppWrapper";
 
 // export default class Profile extends Component {
