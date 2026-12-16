@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\WarmReportCache;
+use App\Support\ReportCache;
 use App\Support\Roles;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -149,6 +151,12 @@ class ImportWarehouse extends Command
         // the QA and dean accounts are named in App\Support\Roles rather than in
         // the data, so they are put back after the rows are replaced.
         Roles::restoreKnownAccounts();
+
+        // The rows are new, so every cached report is an answer about the old
+        // ones. The cache is emptied here rather than left to expire, and the
+        // reports that are read most are warmed again in the background.
+        ReportCache::flush();
+        WarmReportCache::dispatch();
 
         foreach (self::TABLES as $table) {
             $this->line(sprintf('%-20s %7d rows', $table, $counts[$table] ?? 0));
