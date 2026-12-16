@@ -25,6 +25,7 @@ export default class CourseByManyDoctors extends Component {
     constructor(props) {
         super(props);
         this.state = {
+        error: false,
             course: "",
             Courses:[],
             Courses2:[]
@@ -34,15 +35,21 @@ export default class CourseByManyDoctors extends Component {
     }
 
     async componentDidMount() {
-        const res = await axios.get(`${API_BASE}/api/Reports/getAllCourses`);
-        console.log(res);
-        if (res.status === 200) {
-            this.setState({
-                Courses2: res.data.Courses,
-                loading: false
-            });
+        try {
+            const res = await axios.get(`${API_BASE}/api/Reports/getAllCourses`);
+            console.log(res);
+            if (res.status === 200) {
+                this.setState({
+                    Courses2: res.data.Courses,
+                    loading: false
+                });
+            }
+            console.log(this.state.Courses2);        } catch (e) {
+            // The API is down or answered with an error: say so, instead of
+            // leaving the page on its loading message for ever.
+            this.setState({error: true, loading: false});
         }
-        console.log(this.state.Courses2);
+
     }
 
     async handleClick(value) {
@@ -61,6 +68,20 @@ export default class CourseByManyDoctors extends Component {
         console.log(this.state.Courses);
     }
     render() {
+        if (this.state.error) {
+            return (
+                <React.Fragment>
+                    <Navbar/>
+                    <div className="container">
+                        <div className="chart-state chart-state--failed">
+                            This report could not be loaded. Check that the API is running, then reload the page.
+                        </div>
+                    </div>
+                    <Navbar2/>
+                </React.Fragment>
+            );
+        }
+
         return (
             <React.Fragment>
                 <Navbar/>
