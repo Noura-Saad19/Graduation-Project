@@ -61,7 +61,7 @@ class Doctor extends Model implements AuthenticatableContract
     // reports count, so they are the honest link between a doctor and their work.
     public function facts()
     {
-        return $this->hasMany(studentfacttable::class, 'DoctorID', 'DrID');
+        return $this->hasMany(StudentFactTable::class, 'DoctorID', 'DrID');
     }
 
     // The courses the doctor teaches, taken from those rows. The relation asks
@@ -71,7 +71,7 @@ class Doctor extends Model implements AuthenticatableContract
     // counts join rows, not courses: count with ->distinct()->count('courses.CID').
     public function courses()
     {
-        return $this->belongsToMany(course::class, 'studentfacttables', 'DoctorID', 'CourseID')
+        return $this->belongsToMany(Course::class, 'studentfacttables', 'DoctorID', 'CourseID')
             ->distinct();
     }
 
