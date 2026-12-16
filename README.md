@@ -239,3 +239,7 @@ The import takes a minute or two: 91,099 fact rows, 88,096 exam rows and 3,001 s
 The script writes two files. `warehouse.ndjson.gz` holds the ten warehouse tables: 5 departments, 12 locations, 21 time rows, 175 courses, 250 doctors, 251 teaching assistants, 2,458 lab groups, 3,001 students, 88,096 exams and 91,099 fact rows. `feedback.ndjson.gz` holds the two feedback tables, `drfeedback` (20,000 rows) and `TaFeedback` (60,000); the warehouse has no tables for them, so the importer does not read that file, and the mining part of the project was built on that labelled corpus.
 
 The seed is in the script, so the same command writes the same bytes every time.
+
+The two files are committed under `backend/GraduationProjectLaravel/database/warehouse/`, so a fresh clone can import without generating anything first.
+
+Any change to the warehouse schema means regenerating them: `python3 Dataset/generate.py --out backend/GraduationProjectLaravel/database/warehouse` rewrites both files in place. The importer refuses a file whose column names do not match the tables, and says so when it does.
