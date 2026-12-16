@@ -9,7 +9,7 @@ import Deanreport from "./Reports/DeanReport";
 import QADashboard from "./Dashboards/QADashboard";
 import DoctorDashboard from "./Dashboards/DoctorDashboard";
 import EDashboard from "./Dashboards/EDashboard";
-import Contact from "./SendEmail/contact";
+import Contact from "./SendEmail/Contact";
 import Dean from "./Reports/Dean";
 import Doctor from "./Reports/Doctor";
 import QA from "./Reports/QA";
@@ -30,15 +30,15 @@ import Logout from "./Logout";
 import AppWrapper from "./Login/AppWrapper";
 import CourseByManyDoctors from "./Reports/CourseByManyDoctors";
 import RelationExam from "./Reports/RelationExam";
-import TeachingBoard from "./pages2/TeachingBoard";
-import NotFound from "./pages2/NotFound";
+import TeachingBoard from "./pages/TeachingBoard";
+import NotFound from "./pages/NotFound";
 import DoctorReport from "./Reports/DoctorReport";
 import Doctor2 from "./Reports/Doctor2";
 import DoctorReport2 from "./Reports/DoctorReport2";
-import Chart24Doctor from "./Charts/chart24Doctor";
+import Chart24Doctor from "./Charts/Chart24Doctor";
 import DoctorReport3 from "./Reports/DoctorReport3";
 import DoctorReport4 from "./Reports/DoctorReport4";
-import DoctorReport5 from "./Reports/DoctorRepor5";
+import DoctorReport5 from "./Reports/DoctorReport5";
 import DoctorReport6 from "./Reports/DoctorReport6";
 
 class App extends Component {

@@ -3,16 +3,16 @@ import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
 import PagedTable from "../components/PagedTable";
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
-import Home from "../pages";
-import About from "../pages/about";
+import Home from "../pages/Home";
+import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Report1, Report2, Reports} from "../pages2/Reports";
-import TechnicalTeam from "../pages2/TechnicalTeam";
+import {Report1, Report2, Reports} from "../pages/Reports";
+import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
-export default class Deanreport extends Component {
+export default class DeanReport extends Component {
     state = {
         Doctors: [],
         loading: true,
