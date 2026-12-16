@@ -11,23 +11,16 @@ class Doctor extends Model
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    // The doctors table is keyed by DrID, a double, and carries no created_at
-    // or updated_at columns. Eloquent assumed an "id" column and timestamps, so
-    // saving a doctor it had fetched updated "where id = null" - nothing - and
-    // tried to write two columns that are not there. A token hangs off this
-    // model's key, so the key has to be right before anything else works.
-    protected $primaryKey = 'DrID';
-
-    public $incrementing = false;
-
-    protected $keyType = 'float';
-
-    public $timestamps = false;
-
-    // The doctors table is keyed by DrID, which is an auto-incrementing integer
-    // since the migration that changed it from a double the data load had to
-    // assign by hand. It also has no created_at or updated_at columns, so
-    // Eloquent must not write them.
+    // The doctors table is keyed by DrID, an auto-incrementing integer since the
+    // migration that changed it from a double the data load had to assign by
+    // hand, and it has no created_at or updated_at columns. All four of these
+    // matter: without the key, Eloquent assumed an "id" column and saving a
+    // fetched doctor updated "where id = null", which changed nothing; without
+    // the timestamps flag it tried to write two columns that are not there; and
+    // a Sanctum token hangs off this key, so it has to be right.
+    //
+    // This block was declared twice when two branches that each added it were
+    // merged, which is a fatal error rather than a last-one-wins.
     protected $primaryKey = 'DrID';
 
     public $incrementing = true;
