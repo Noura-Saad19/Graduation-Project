@@ -229,13 +229,12 @@ URL prefix, not run on a live alwaysdata account.
 php artisan test
 
 # frontend directory
-npm run typecheck
 npm test -- --watchAll=false
 npm run build
 ```
 
-The front end migrates to TypeScript in stages. Shared API and report modules
-are typed; most pages, routes and charts are still JavaScript.
+The front end is plain JavaScript and React on React Scripts 5. Components that
+take props declare them with prop-types; there is no type checker in the build.
 
 The bundled warehouse and feedback files contain synthetic data. To regenerate
 them locally, run `python Dataset/generate.py --out Dataset/generated` from the

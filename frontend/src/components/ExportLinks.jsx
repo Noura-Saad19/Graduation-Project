@@ -2,15 +2,10 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import API_BASE from '../api';
 
-const REPORTS = ['qa', 'dean', 'year', 'failed-students', 'average-year'] as const;
-
-type ExportLinksProps = {
-    report: typeof REPORTS[number];
-    year?: number | null;
-};
+const REPORTS = ['qa', 'dean', 'year', 'failed-students', 'average-year'];
 
 // Plain links keep downloads in the browser and carry the report on screen.
-export default function ExportLinks({report, year}: ExportLinksProps) {
+export default function ExportLinks({report, year}) {
     const path = year ? `${API_BASE}/api/Reports/${report}/${year}` : `${API_BASE}/api/Reports/${report}`;
 
     return (

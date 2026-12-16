@@ -20,9 +20,6 @@
 // not with 127.0.0.1:8000.
 import axios from 'axios';
 import {appUrl} from './appPaths';
-import type {AxiosError, InternalAxiosRequestConfig} from 'axios';
-
-type RetryConfig = InternalAxiosRequestConfig & {csrfRetried?: boolean};
 
 const API_BASE = (process.env.REACT_APP_API_BASE || 'http://localhost:8000').replace(/\/+$/, '');
 
@@ -32,15 +29,15 @@ const SIGN_IN_PATH = '/api/login';
 
 const nativeFetch = window.fetch.bind(window);
 
-function isApiUrl(url: unknown) {
+function isApiUrl(url) {
     return typeof url === 'string' && url.indexOf(API_BASE) === 0;
 }
 
-function isSignIn(url: unknown) {
+function isSignIn(url) {
     return typeof url === 'string' && url.indexOf(API_BASE + SIGN_IN_PATH) === 0;
 }
 
-function readCookie(name: string) {
+function readCookie(name) {
     const pairs = document.cookie ? document.cookie.split(';') : [];
 
     for (let i = 0; i < pairs.length; i++) {
@@ -124,8 +121,8 @@ axios.defaults.withXSRFToken = true;
 
 axios.interceptors.response.use(
     (response) => response,
-    (error: AxiosError) => {
-        const config: RetryConfig | undefined = error && error.config;
+    (error) => {
+        const config = error && error.config;
         const status = error && error.response && error.response.status;
 
         if (!config || !isApiUrl(config.url)) {

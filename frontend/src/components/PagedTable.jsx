@@ -1,18 +1,12 @@
 import React, {Component} from "react";
 import PropTypes from "prop-types";
 
-type PagedTableProps<Row> = {
-    rows?: readonly Row[];
-    pageSize?: number;
-    children: (visible: Row[]) => React.ReactNode;
-};
-
 export const PAGE_SIZE = 50;
 
 // Wraps a report table: shows one page of rows at a time, keeps the header in
 // view while the body scrolls, and says how many rows there are in total.
 // Pages keep their own table markup; they just read the rows this hands them.
-export default class PagedTable<Row> extends Component<PagedTableProps<Row>, {page: number}> {
+export default class PagedTable extends Component {
     static propTypes = {
         // The rows to page through. Missing rows read as no rows.
         rows: PropTypes.array,
@@ -23,13 +17,13 @@ export default class PagedTable<Row> extends Component<PagedTableProps<Row>, {pa
 
     state = {page: 0}
 
-    componentDidUpdate(prevProps: PagedTableProps<Row>) {
+    componentDidUpdate(prevProps) {
         if (prevProps.rows !== this.props.rows && this.state.page !== 0) {
             this.setState({page: 0});
         }
     }
 
-    go(next: number, pages: number) {
+    go(next, pages) {
         this.setState({page: Math.max(0, Math.min(pages - 1, next))});
     }
 

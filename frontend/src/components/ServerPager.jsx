@@ -1,18 +1,10 @@
 import React from "react";
 import PropTypes from "prop-types";
 
-type ServerPagerProps = {
-    page: number;
-    lastPage: number;
-    total: number;
-    perPage: number;
-    onGo: (page: number) => void;
-};
-
 // The pager for a report the server pages. It shows the same controls the
 // in-browser PagedTable does, but asks the API for the next window instead of
 // holding every row in the page.
-export default function ServerPager({page, lastPage, total, perPage, onGo}: ServerPagerProps) {
+export default function ServerPager({page, lastPage, total, perPage, onGo}) {
     const from = total === 0 ? 0 : (page - 1) * perPage + 1;
     const to = Math.min(page * perPage, total);
 
