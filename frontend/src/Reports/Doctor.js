@@ -15,7 +15,7 @@ export default function Doctor() {
     return (
         <React.Fragment>
             <Navbar/>
-            <main className="container">
+            <main className="page-shell">
                 <PageIntro
                     title="Course reports"
                     summary="Three reports about one course at a time: how it was taught, whether attendance shows up in the marks, and where its students come from. Pick the course on the report's own page. A doctor sees only the courses they teach; the quality office and the dean see every course."

@@ -2,6 +2,28 @@
    opens a page, and the frame a chart sits in. Both are meant to read the same
    on every page, so they live here rather than in each page's own CSS. */
 
+/* The content area beside the fixed sidebar.
+   One owner for that offset: the shell owns the 270px, and the blocks inside it
+   start at the same left edge instead of each adding its own margin on top of
+   the one the container already has. */
+.page-shell {
+    padding: 1.5rem 1.25rem 2.5rem 270px;
+}
+
+.page-shell .page-intro {
+    margin: 0 0 1.25rem;
+}
+
+.page-shell .report-cards {
+    margin: 0;
+}
+
+@media screen and (max-width: 900px) {
+    .page-shell {
+        padding: 1rem;
+    }
+}
+
 .page-intro {
     margin: 1.5rem 20% 0 20%;
     padding: 1.1rem 1.35rem;
