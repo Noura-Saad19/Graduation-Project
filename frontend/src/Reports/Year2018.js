@@ -15,32 +15,53 @@ import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
 export default class Year2018 extends Component {
     state = {
+        error: false,
         Year2018: [],
         AverageYear2018:[],
         loading: true
     }
 
     async componentDidMount() {
-        const res = await axios.get(`${API_BASE}/api/Reports/Year2018`);
-        const res1 = await axios.get(`${API_BASE}/api/Reports/AverageYear2018`);
-        console.log(res1);
-        if (res.status === 200) {
-            this.setState({
-                Year2017: res.data.Year2018,
-                loading: false
-            });
+        try {
+            const res = await axios.get(`${API_BASE}/api/Reports/Year2018`);
+            const res1 = await axios.get(`${API_BASE}/api/Reports/AverageYear2018`);
+            console.log(res1);
+            if (res.status === 200) {
+                this.setState({
+                    Year2017: res.data.Year2018,
+                    loading: false
+                });
 
+            }
+            if (res1.status === 200) {
+                this.setState({
+                    AverageYear2018:res1.data.AverageYear2018,
+                    loading: false,
+                });
+                console.log(res1.data.AverageYear2018);
+                console.log(this.state.AverageYear2018);
+            }        } catch (e) {
+            // The API is down or answered with an error: say so, instead of
+            // leaving the page on its loading message for ever.
+            this.setState({error: true, loading: false});
         }
-        if (res1.status === 200) {
-            this.setState({
-                AverageYear2018:res1.data.AverageYear2018,
-                loading: false,
-            });
-            console.log(res1.data.AverageYear2018);
-            console.log(this.state.AverageYear2018);
-        }
+
     }
     render(){
+
+        if (this.state.error) {
+            return (
+                <React.Fragment>
+                    <Navbar/>
+                    <div className="container">
+                        <div className="chart-state chart-state--failed">
+                            This report could not be loaded. Check that the API is running, then reload the page.
+                        </div>
+                    </div>
+                    <Navbar2/>
+                </React.Fragment>
+            );
+        }
 
         if (this.state.loading) {
             return <h4>Loading Data...</h4>
