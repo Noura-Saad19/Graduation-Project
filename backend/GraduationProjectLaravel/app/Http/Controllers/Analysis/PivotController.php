@@ -31,6 +31,11 @@ use Illuminate\Support\Facades\DB;
  */
 class PivotController extends Controller
 {
+    /** How many values a dimension shows before it is cut to the top ones. */
+    private const ROW_LIMIT = 12;
+
+    private const COLUMN_LIMIT = 10;
+
     /**
      * The nine dimensions the fact table can group by.
      *
@@ -79,6 +84,7 @@ class PivotController extends Controller
             ],
             'exam_level' => [
                 'label' => 'Exam level',
+                'order' => ['easy', 'medium', 'hard'],
                 'join' => ['exams', 'exams.id', '=', 'student_facts.exam_id'],
                 'select' => ['exams.exam_level as d1'],
                 'group' => ['exams.exam_level'],
@@ -86,6 +92,7 @@ class PivotController extends Controller
             ],
             'term' => [
                 'label' => 'Term',
+                'order' => 'label',
                 'join' => ['times', 'times.id', '=', 'student_facts.time_id'],
                 'select' => ['times.year as d1', 'times.month as d2'],
                 'group' => ['times.year', 'times.month'],
@@ -253,14 +260,33 @@ class PivotController extends Controller
         $columnTotals = $this->aggregate(null, $column, $measure, $request->user(), false);
         $grand = $this->aggregate(null, null, $measure, $request->user(), false);
 
+        // A dimension can hold two hundred values - every course in the college -
+        // and a table that long teaches nothing: the numbers run together and the
+        // shape of the answer is lost. The page keeps the values that matter most
+        // for this measure and says how many it left out. The totals are still
+        // over everything, and the page says so rather than letting a reader add
+        // up a column that no longer adds up.
+        $rowLimit = (int) ($request->input('row_limit') ?: self::ROW_LIMIT);
+        $columnLimit = (int) ($request->input('column_limit') ?: self::COLUMN_LIMIT);
+
+        $allRows = $cells['rows'];
+        $allColumns = $cells['columns'];
+
+        $rows = $this->topValues($allRows, $rowTotals['values'], $rowLimit, $row);
+        $columns = $this->topValues($allColumns, $columnTotals['values'], $columnLimit, $column);
+
         return response()->json([
             'status' => 200,
             'pivot' => [
                 'row' => ['key' => $rowKey, 'label' => $row['label']],
                 'column' => ['key' => $columnKey, 'label' => $column['label']],
                 'measure' => ['key' => $measureKey, 'label' => $measure['label'], 'unit' => $measure['unit']],
-                'rows' => $cells['rows'],
-                'columns' => $cells['columns'],
+                'rows' => $rows,
+                'columns' => $columns,
+                'rows_total' => count($allRows),
+                'columns_total' => count($allColumns),
+                'row_limit' => $rowLimit,
+                'column_limit' => $columnLimit,
                 'cells' => (object) array_map(fn ($byColumn) => (object) $byColumn, $cells['values']),
                 'row_totals' => (object) $rowTotals['values'],
                 'column_totals' => (object) $columnTotals['values'],
@@ -353,6 +379,66 @@ class PivotController extends Controller
         sort($columns, SORT_NATURAL | SORT_FLAG_CASE);
 
         return ['rows' => $rows, 'columns' => $columns, 'values' => $values];
+    }
+
+    /**
+     * The values of one dimension worth showing, in the order they matter.
+     *
+     * Ordered by the measure itself, so the top of a table is the top of the
+     * thing being measured rather than the alphabet: for an average mark the
+     * highest come first, for a count the largest. A value the measure could not
+     * be computed for sorts last rather than first.
+     */
+    private function topValues(array $values, array $totals, int $limit, array $dimension = []): array
+    {
+        $order = $dimension['order'] ?? 'measure';
+
+        usort($values, function ($a, $b) use ($totals, $order) {
+            if ($order === 'label') {
+                return strnatcasecmp((string) $a, (string) $b);
+            }
+
+            if (is_array($order)) {
+                $left = array_search($a, $order, true);
+                $right = array_search($b, $order, true);
+
+                return ($left === false ? PHP_INT_MAX : $left) <=> ($right === false ? PHP_INT_MAX : $right);
+            }
+
+            $left = $totals[$a] ?? null;
+            $right = $totals[$b] ?? null;
+
+            $leftValue = $left === null || $left['value'] === null ? -INF : $left['value'];
+            $rightValue = $right === null || $right['value'] === null ? -INF : $right['value'];
+
+            if ($leftValue === $rightValue) {
+                return strnatcasecmp((string) $a, (string) $b);
+            }
+
+            return $rightValue <=> $leftValue;
+        });
+
+        $kept = array_slice($values, 0, max(1, $limit));
+
+        // A dimension with an order of its own - a term, an exam level - is cut
+        // to the values that matter and then shown in that order, so a timeline
+        // does not read as a ranking.
+        if ($order !== 'measure') {
+            $position = array_flip($kept);
+            $kept = array_keys($position);
+            usort($kept, function ($a, $b) use ($order) {
+                if ($order === 'label') {
+                    return strnatcasecmp((string) $a, (string) $b);
+                }
+
+                $left = array_search($a, $order, true);
+                $right = array_search($b, $order, true);
+
+                return ($left === false ? PHP_INT_MAX : $left) <=> ($right === false ? PHP_INT_MAX : $right);
+            });
+        }
+
+        return $kept;
     }
 
     private function applyJoin($query, array $dimension): void
