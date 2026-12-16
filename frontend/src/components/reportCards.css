@@ -1,0 +1,67 @@
+/* The three report cards on the doctor's landing pages. */
+
+.report-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 2rem 2rem 2.5rem max(280px, 20%);
+}
+
+.report-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #e2e4ef;
+    border-top: 4px solid #5c66d0;
+    border-radius: 12px;
+    padding: 1.25rem 1.35rem 1.4rem;
+}
+
+.report-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    color: #fff;
+    font-size: 1.15rem;
+    margin-bottom: 0.9rem;
+}
+
+.report-card__title {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+    color: #12121e;
+}
+
+.report-card__question {
+    margin: 0 0 0.6rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #4a4f66;
+}
+
+.report-card__summary {
+    margin: 0 0 1.1rem;
+    color: #4a4f66;
+    font-size: 0.93rem;
+    line-height: 1.5;
+    flex: 1 1 auto;
+}
+
+.report-card__link {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.report-card__link:hover {
+    text-decoration: underline;
+}
+
+@media screen and (max-width: 900px) {
+    .report-cards {
+        margin: 1rem;
+        grid-template-columns: 1fr;
+    }
+}

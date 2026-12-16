@@ -1,137 +1,185 @@
-.navbar {
-    /*background-color: #12121E;*/
-    height: 100%;
-    display: flex;
-    align-items: center;
-  }
-  
-  .menu-bars {
-    /*margin-left: 2rem;*/
-    font-size: 2rem;
-    background: none;
-    border-radius: 3px;
+/* The sidebar: fixed to the left edge, the full height of the window, at every
+   width. Under 900px it slides in over the page behind a scrim. */
 
-  }
-  
-  .nav-menu {
-    /*margin-left:10%;*/
-    background-color: #12121E;
-    width: 250px;
-    height: 100%;
-    display: flex;
+.sidebar {
+    overflow-x: hidden;
     position: fixed;
     top: 0;
-    left: -100%;
-    /*padding: 5px;*/
-    /*transition: 850ms;*/
-  }
-  
-  .nav-menu.active {
     left: 0;
-    transition: 350ms;
-  }
-  
-  .nav-text {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    /*padding: 20px 0px 8px 16px;*/
-    list-style: none;
-    /*border-bottom: 2px solid #555;*/
-    height: 100%;
-  }
-
-  .nav-user a{
-    display: flex;
-    color: #d0cfcf;
-    justify-content: center;
-    align-items: center;
-    /*padding: 0px 14px 70px 0px;*/
-    list-style: none;
-    height: 80px;
-    font-size: 20px;
-    text-decoration: none;
-    border-bottom: 2px solid #555;
-
-  }
-  
-  .nav-text a {
-    text-decoration: none;
-    color: #d0cfcf;
-    font-size: 14px;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    /*padding: 0 16px;*/
-    border-radius: 4px;
-  }
-  
-  .nav-text a:hover {
-    background-color: #7e8ea1;
-  }
-  
-  .nav-menu-items {
-    justify-content: center;
-    width: 100%;
-  }
-  
-  .navbar-toggle {
-    background-color: #12121E;
-    width: 100%;
-    height: 80px;
-    display: flex;
-    align-items: center;
-  }
-  
-  /*span {*/
-  /*  margin-left: 16px;*/
-  /*}*/
-/* The menu is fixed at 250px on a desktop. Under 900px it is off-canvas until
-   the button opens it, so the page it belongs to gets the whole screen. */
-.menu-toggle {
-  display: none;
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 30;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  color: #fff;
-  background: #12121E;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
+    bottom: 0;
+    width: 250px;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: #12121e;
+    color: #e5e5e5;
+    z-index: 20;
+    transform: translateX(0);
+    transition: transform 220ms ease;
 }
 
-.menu-toggle:focus {
-  outline: 3px solid rgba(122, 131, 223, 0.6);
-  outline-offset: 2px;
+.sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #5c66d0;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+}
+
+.sidebar__name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #fff;
+}
+
+.sidebar .sidebar__nav {
+    display: block;
+    padding: 0.9rem 0.6rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
+    box-sizing: border-box;
+    /* The stylesheet that ships in public/profileStyle/ sets a left padding on
+       every nav for the old horizontal menu; the sidebar has to win that one. */
+    padding-left: 0.6rem !important;
+    padding-right: 0.6rem !important;
+}
+
+.sidebar__link {
+    display: flex;
+    width: auto;
+    box-sizing: border-box;
+    white-space: nowrap;
+    margin-bottom: 0.15rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 8px;
+    color: #c9ccdd;
+    text-decoration: none;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    border-left: 3px solid transparent;
+}
+
+.sidebar__link:hover {
+    background: #1e1f30;
+    color: #fff;
+}
+
+.sidebar__link--active {
+    background: #24263a;
+    color: #fff;
+    border-left-color: #5c66d0;
+}
+
+.sidebar__icon {
+    display: inline-flex;
+    font-size: 1rem;
+    color: #9aa1c9;
+}
+
+.sidebar__link--active .sidebar__icon {
+    color: #8d95e8;
+}
+
+.sidebar__foot {
+    padding: 0.9rem 1rem 1.1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sidebar__role {
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8b90ad;
+}
+
+.sidebar__signout {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #c9ccdd;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.sidebar__signout:hover {
+    color: #fff;
+}
+
+/* The toggle and the scrim only exist while the sidebar is a drawer. */
+.sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 30;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #fff;
+    background: #12121e;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.sidebar-toggle:focus-visible {
+    outline: 3px solid rgba(122, 131, 223, 0.7);
+    outline-offset: 2px;
+}
+
+.sidebar-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    background: rgba(10, 10, 20, 0.45);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
 }
 
 @media screen and (max-width: 900px) {
-  .menu-toggle {
-    display: inline-flex;
-  }
+    .sidebar-toggle {
+        display: inline-flex;
+    }
 
-  .nav-menu {
-    left: -250px;
-    transition: 350ms;
-  }
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
 
-  .nav-menu.active {
-    left: 0;
-    box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
-  }
+    .sidebar--open {
+        transform: translateX(0);
+        box-shadow: 0 0 28px rgba(0, 0, 0, 0.4);
+    }
 }
 
-/* On a desktop the menu is part of the page and never slides: the toggle above
-   only exists under 900px. */
+/* The page leaves room for the sidebar on a desktop and takes the full width
+   under 900px, where the sidebar is a drawer. */
 @media screen and (min-width: 901px) {
-  .nav-menu {
-    left: 0;
-  }
+    .sidebar-scrim {
+        display: none;
+    }
 }

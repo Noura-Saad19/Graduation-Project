@@ -1,90 +1,82 @@
-import React, { useState } from 'react';
-// import * as FaIcons from 'react-icons/fa';
-// import * as AiIcons from 'react-icons/ai';
-import { Link } from 'react-router-dom';
-import { SidebarData } from './SidebarData';
-import styled from "styled-components";
+import React, {useState} from 'react';
+import {Link, useLocation} from 'react-router-dom';
+import * as FaIcons from 'react-icons/fa';
+import {homeForRole, roleLabel} from '../../roles';
+import {appUrl} from '../../appPaths';
 import './Navbar2.css';
-import * as FaIcons from "react-icons/fa";
-import * as AiIcons from "react-icons/ai";
-import SubMenu from "./SubMenu";
-import { IconContext } from "react-icons";
 
-const Nav = styled.div`
-  background: #12121E;
-  height: 80px;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-`;
-  
-const NavIcon = styled(Link)`
-  margin-left: 2rem;
-  font-size: 2rem;
-  height: 80px;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-`;
-  
-const SidebarNav = styled.nav`
-  background: #12121E;
-  width: 250px;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  position: fixed;
-  top: 0;
-  left: ${({ sidebar }) => (sidebar ? "0" : "-100%")};
-  transition: 350ms;
-  z-index: 10;
-`;
-  
-const SidebarWrap = styled.div`
-  width: 100%;
-`;
-  
-function Navbar2() {
-  const [sidebar, setSidebar] = useState(false);
+/**
+ * The sidebar.
+ *
+ * It is fixed to the left edge and the full height of the window at every
+ * width: on a desktop it is part of the page, under 900px it slides in over the
+ * page and closes again when a link is followed. It used to be a fixed panel
+ * whose height came from the page it was rendered inside, so on a short page it
+ * detached and floated at the bottom of the screen.
+ */
+export default function Navbar2() {
+    const [open, setOpen] = useState(false);
+    const location = useLocation();
+    const role = localStorage.getItem('role');
 
-  const showSidebar = () => setSidebar(!sidebar);
+    const items = [
+        {title: 'Home', path: homeForRole(role), icon: <FaIcons.FaHome/>},
+        {title: 'Report 1', path: '/Doctor', icon: <FaIcons.FaFileAlt/>},
+        {title: 'Report 2', path: '/Doctor2', icon: <FaIcons.FaFileAlt/>},
+        {title: 'Teaching Board', path: '/TeachingBoard', icon: <FaIcons.FaUsers/>},
+        {title: 'About Us', path: '/about', icon: <FaIcons.FaInfoCircle/>},
+    ];
 
-  return (
-    <>
-      {/* <IconContext.Provider value={{ color: '#fff' }}> */}
-        <div className='navbar'>
-          {/* The menu is always open on a desktop; under 900px it slides in from
-              the left and this button is how it is opened and closed. */}
-          <button type='button' className='menu-toggle' onClick={showSidebar}
-                  aria-expanded={sidebar} aria-label={sidebar ? 'Close menu' : 'Open menu'}>
-            {sidebar ? <AiIcons.AiOutlineClose /> : <FaIcons.FaBars />}
-          </button>
-        </div>
-        <nav className={sidebar ? 'nav-menu active' : 'nav-menu'}>
-          <ul className='nav-menu-items' onClick={showSidebar}>
-            <li className='navbar-toggle'>
-              {/* <Link to='#' className='menu-bars'>
-                <AiIcons.AiOutlineClose />
-              </Link> */}
-            </li>
-            {/* {SidebarData.map((item, index) => {
-              return (
-                <li key={index} className={item.cName}>
-                  <Link to={item.path}>
-                    {item.icon}
-                    <span>{item.title}</span>
-                  </Link>
-                </li>
-              );
-            })} */}
-            {SidebarData.map((item, index) => {
-               return <SubMenu item={item} key={index} />;
-            })}
-          </ul>
-        </nav>
-      {/* </IconContext.Provider> */}
-    </>
-  );
-};
+    return (
+        <>
+            <button
+                type="button"
+                className="sidebar-toggle"
+                onClick={() => setOpen(!open)}
+                aria-expanded={open}
+                aria-label={open ? 'Close the menu' : 'Open the menu'}
+            >
+                {open ? <FaIcons.FaTimes/> : <FaIcons.FaBars/>}
+            </button>
 
-export default Navbar2;
+            <aside className={open ? 'sidebar sidebar--open' : 'sidebar'} aria-label="Main menu">
+                <div className="sidebar__brand">
+                    <span className="sidebar__mark">FP</span>
+                    <span className="sidebar__name">FPAUS</span>
+                </div>
+
+                <nav className="sidebar__nav">
+                    {items.map((item) => (
+                        <Link
+                            key={item.title}
+                            to={item.path}
+                            className={location.pathname === item.path
+                                ? 'sidebar__link sidebar__link--active'
+                                : 'sidebar__link'}
+                            onClick={() => setOpen(false)}
+                        >
+                            <span className="sidebar__icon">{item.icon}</span>
+                            <span>{item.title}</span>
+                        </Link>
+                    ))}
+                </nav>
+
+                <div className="sidebar__foot">
+                    <span className="sidebar__role">{roleLabel(role)}</span>
+                    <a className="sidebar__signout" href={appUrl('/Logout')}>
+                        <FaIcons.FaSignOutAlt/> Sign out
+                    </a>
+                </div>
+            </aside>
+
+            {open && (
+                <button
+                    type="button"
+                    className="sidebar-scrim"
+                    aria-label="Close the menu"
+                    onClick={() => setOpen(false)}
+                />
+            )}
+        </>
+    );
+}
