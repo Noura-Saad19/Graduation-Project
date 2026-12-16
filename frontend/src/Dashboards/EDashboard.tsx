@@ -7,7 +7,6 @@ import Chart4 from "../Charts/Chart4";
 import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
-import DoctorDashboard from "./DoctorDashboard";
 import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
@@ -24,27 +23,27 @@ export default class EDashboard extends Component {
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
+                    <Route path='/Dashboards/DoctorDashboard' />
                     <Route path='/about' element={< About />} />
                 </Routes>
             <div className="container1 dashboard-page">
 
-                <div class="row ">
+                <div className="row ">
                     <div className="col-sm-12 ">
-                    <div class="col1  bg-white mb-5 ">
+                    <div className="col1  bg-white mb-5 ">
                         <Chart1Dean/>
                     </div>
-                    <div class="col11  bg-white ">
+                    <div className="col11  bg-white ">
                         <Chart2/>
                     </div>
                 </div>
                 </div>
-                <div class="row ">
+                <div className="row ">
                     <div className="col-sm-12 ">
-                    <div class="col2 bg-white mb-5 w-100">
+                    <div className="col2 bg-white mb-5 w-100">
                         <Chart3/>
                     </div>
-                    <div class="col22 bg-white  w-100">
+                    <div className="col22 bg-white  w-100">
                         <Chart4Dean/>
                     </div>
                 </div>
@@ -52,10 +51,10 @@ export default class EDashboard extends Component {
             </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' exact component={< Reports />} />
-                    <Route path='/Reports/Report1' exact component={< Report1 />} />
-                    <Route path='/Reports/Report2' exact component={< Report2 />} />
-                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
+                    <Route path='/Reports' />
+                    <Route path='/Reports/Report1' />
+                    <Route path='/Reports/Report2' />
+                    <Route path='/TechnicalTeam' />
                 </Routes>
             </React.Fragment>
         );

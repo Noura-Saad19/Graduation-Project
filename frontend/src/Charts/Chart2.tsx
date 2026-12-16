@@ -1,3 +1,5 @@
+import type {ChartStatus, MetricsPayload, MetricValue} from "./chartTypes";
+import type {NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import { PieChart, Pie, Cell ,
@@ -5,9 +7,11 @@ import { PieChart, Pie, Cell ,
 } from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
-export default class Chart2 extends Component {
+type Chart2State = ChartStatus & {StudentPerformance: MetricValue; DoctorPerformance: MetricValue; TAPerformance: MetricValue};
 
-    state={
+export default class Chart2 extends Component<NoProps, Chart2State> {
+
+    state: Chart2State = {
         error: false,
         StudentPerformance:[],
         DoctorPerformance:[],
@@ -16,22 +20,22 @@ export default class Chart2 extends Component {
 
     }
     async componentDidMount(){
-        await axios.get(`${API_BASE}/api/Dashboard/studentPerformance`).then(res =>
+        await axios.get<MetricsPayload<"StudentPerformance">>(`${API_BASE}/api/Dashboard/studentPerformance`).then(res =>
         {
             // console.log(res);
-            this.setState({StudentPerformance: Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10)});
+            this.setState({StudentPerformance: Number.parseInt(String(res.data.StudentPerformance[0].StudentPerformance), 10)});
             // console.log(this.state.StudentPerformance);
         }).catch(() => this.setState({ error: true, loading: false }));
 
-        await axios.get(`${API_BASE}/api/Dashboard/TAPerformance`).then(res =>
+        await axios.get<MetricsPayload<"TAPerformance">>(`${API_BASE}/api/Dashboard/TAPerformance`).then(res =>
         {
-            this.setState({TAPerformance: Number.parseInt(res.data.TAPerformance[0].TAPerformance, 10)});
+            this.setState({TAPerformance: Number.parseInt(String(res.data.TAPerformance[0].TAPerformance), 10)});
             // console.log(this.state.TAPerformance);
         });
 
-        await axios.get(`${API_BASE}/api/Dashboard/doctorPerformance`).then(res =>
+        await axios.get<MetricsPayload<"DoctorPerformance">>(`${API_BASE}/api/Dashboard/doctorPerformance`).then(res =>
         {
-            this.setState({DoctorPerformance: Number.parseInt(res.data.DoctorPerformance[0].DoctorPerformance, 10), loading: false});
+            this.setState({DoctorPerformance: Number.parseInt(String(res.data.DoctorPerformance[0].DoctorPerformance), 10), loading: false});
             // console.log(this.state.DoctorPerformance);
         });
 
@@ -41,18 +45,18 @@ export default class Chart2 extends Component {
     //     const res=await axios.get('http://127.0.0.1:8000/api/Dashboard/studentPerformance');
     //
     //     console.log(res.data.StudentPerformance[0].StudentPerformance);
-    //     let result=Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10);
+    //     let result=Number.parseInt(String(res.data.StudentPerformance[0].StudentPerformance), 10);
     //
     //     console.log(result);
     //     if(res.status === 200)
     //     {
     //         // console.log(res.data.StudentPerformance)
     //         // this.setState({
-    //         //     StudentPerformance:Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10),
+    //         //     StudentPerformance:Number.parseInt(String(res.data.StudentPerformance[0].StudentPerformance), 10),
     //         //     // res.data.StudentPerformance,
     //         //     loading:false
     //         // });
-    //         this.setState({StudentPerformance: Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10)});
+    //         this.setState({StudentPerformance: Number.parseInt(String(res.data.StudentPerformance[0].StudentPerformance), 10)});
     //
     //         console.log(this.state.StudentPerformance);
     //     }
@@ -114,7 +118,7 @@ export default class Chart2 extends Component {
         cx={110}
         cy={100}
         startAngle={0}
-        endAngle={this.state.StudentPerformance}
+        endAngle={Number(this.state.StudentPerformance)}
         innerRadius={60}
         outerRadius={80}
         fill="#8884d8"
@@ -135,7 +139,7 @@ export default class Chart2 extends Component {
         cx={330}
         cy={110}
         startAngle={15}
-        endAngle={this.state.TAPerformance}
+        endAngle={Number(this.state.TAPerformance)}
         innerRadius={60}
         outerRadius={80}
         fill="#8884d8"
@@ -155,7 +159,7 @@ export default class Chart2 extends Component {
         cx={580}
         cy={110}
         startAngle={10}
-        endAngle={this.state.DoctorPerformance}
+        endAngle={Number(this.state.DoctorPerformance)}
         innerRadius={60}
         outerRadius={80}
         fill="#8884d8"

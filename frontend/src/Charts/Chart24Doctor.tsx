@@ -1,3 +1,4 @@
+import type {NoProps, ReportNumber} from "../reportTypes";
 import API_BASE from '../api';
 import {doctorCourses} from '../courses';
 import React, {Component} from "react";
@@ -9,7 +10,6 @@ import { ChartLoading, ChartFailed } from './ChartStates';
 import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import About from "../pages/About";
 import Table from "react-bootstrap/Table";
 import Chart1Doctor from "./Chart1Doctor";
@@ -19,7 +19,9 @@ import TechnicalTeam from "../pages/TechnicalTeam";
 import Chart24Doctor2 from "./Chart24Doctor2";
 import DoctorReport from "../Reports/DoctorReport";
 
-export default class Chart24Doctor extends Component {
+type CourseDashboardState = {error: boolean; course1: string; TAper: ReportNumber; Attendper: ReportNumber; Studentper: ReportNumber; loading?: boolean};
+
+export default class Chart24Doctor extends Component<NoProps, CourseDashboardState> {
     //
     // state = {
     //     StudentPerformanceForCourse: [],
@@ -51,19 +53,19 @@ export default class Chart24Doctor extends Component {
     //     // });
     //
     // }
-    pct(value) {
+    pct(value: ReportNumber) {
         // A percentage shown to one decimal, not cut to a whole number: 66.7
         // stays 66.7. The pie's angle still takes the value itself. With no
         // course chosen there is no value, and the page says so rather than
         // showing a percent sign with nothing in front of it.
-        if (value === '' || value === null || isNaN(value)) {
+        if (value === '' || value === null || isNaN(Number(value))) {
             return 'n/a';
         }
 
         return Number(value).toFixed(1) + ' %';
     }
 
-    constructor(props) {
+    constructor(props: NoProps) {
         super(props);
         this.state = {
             error: false,
@@ -88,7 +90,7 @@ export default class Chart24Doctor extends Component {
     }
 
 
-    async handleClick(value) {
+    async handleClick(value: string) {
 
         const Datas = {
             course1: value,
@@ -98,21 +100,21 @@ export default class Chart24Doctor extends Component {
 
         console.log(Datas.course1);
 
-      const response=   await axios.post(`${API_BASE}/api/Dashboard/TAPerformanceForCourse`, Datas);
+      const response=   await axios.post<{TAper: ReportNumber}>(`${API_BASE}/api/Dashboard/TAPerformanceForCourse`, Datas);
         this.setState({
             course1: value,
             TAper: response.data.TAper,
             loading: false
         });
 
-        const response1=  await axios.post(`${API_BASE}/api/Dashboard/attendancePercentageForCourse`, Datas);
+        const response1=  await axios.post<{Attendper: ReportNumber}>(`${API_BASE}/api/Dashboard/attendancePercentageForCourse`, Datas);
             console.log(response1.data);
         this.setState({
             Attendper: response1.data.Attendper,
             loading: false
         });
 
-        const response2=   await axios.post(`${API_BASE}/api/Dashboard/studentPerformanceForCourse`, Datas);
+        const response2=   await axios.post<{Studentper: ReportNumber}>(`${API_BASE}/api/Dashboard/studentPerformanceForCourse`, Datas);
         this.setState({
             Studentper: response2.data.Studentper,
             loading: false
@@ -129,7 +131,7 @@ export default class Chart24Doctor extends Component {
             return <ChartFailed />;
         }
 
-        var k = JSON.parse(localStorage.getItem("c"));
+        var k = JSON.parse(localStorage.getItem("c") ?? "null");
         const courses = doctorCourses();
 
         const data1 = [
@@ -175,7 +177,7 @@ export default class Chart24Doctor extends Component {
                                 {courses.map((course) => (
                                     <tr key={course.course_name}>
                                         <td>
-                                            <a name="course"
+                                            <a
                                                onClick={this.handleClick.bind(this, course.course_name)}
                                             >
                                                 {course.course_name}
@@ -214,7 +216,7 @@ export default class Chart24Doctor extends Component {
                                             cx={90}
                                             cy={100}
                                             startAngle={60}
-                                            endAngle={this.state.Studentper}
+                                            endAngle={Number(this.state.Studentper)}
                                             innerRadius={60}
                                             outerRadius={80}
                                             fill="#8884d8"
@@ -230,7 +232,7 @@ export default class Chart24Doctor extends Component {
                                             cx={300}
                                             cy={100}
                                             startAngle={15}
-                                            endAngle={this.state.TAper}
+                                            endAngle={Number(this.state.TAper)}
                                             innerRadius={60}
                                             outerRadius={80}
                                             fill="#8884d8"
@@ -246,7 +248,7 @@ export default class Chart24Doctor extends Component {
                                             cx={560}
                                             cy={100}
                                             startAngle={10}
-                                            endAngle={this.state.Attendper}
+                                            endAngle={Number(this.state.Attendper)}
                                             innerRadius={60}
                                             outerRadius={80}
                                             fill="#8884d8"
@@ -267,8 +269,8 @@ export default class Chart24Doctor extends Component {
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports/DoctorReport' exact component={< DoctorReport/>}/>
-                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam/>}/>
+                    <Route path='/Reports/DoctorReport'/>
+                    <Route path='/TechnicalTeam'/>
                 </Routes>
             </React.Fragment>
 
