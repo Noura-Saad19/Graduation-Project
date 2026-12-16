@@ -4,6 +4,7 @@
 namespace App\Http\Controllers\Users;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
 use App\Models\course;
 use App\Models\Doctor;
 use App\Models\studentfacttable;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\Session;
 
 class UserController extends Controller
 {
-    public function login(Request $req)
+    public function login(LoginRequest $req)
     {
 
 //        public function index()

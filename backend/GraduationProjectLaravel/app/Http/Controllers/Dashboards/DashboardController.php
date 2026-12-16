@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboards;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DashboardCourseRequest;
 use App\Models\course;
 use App\Models\studentfacttable;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class DashboardController extends Controller
         ]);
     }*/
     //Chart1 Doctor
-    public function relationExamType(Request $request){
+    public function relationExamType(DashboardCourseRequest $request){
         // The course is named, the way the three ...ForCourse endpoints beside
         // this one take it. An unknown name has nothing to count, so it answers
         // with an empty chart rather than failing.
@@ -231,7 +232,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function studentPerformanceForCourse(Request $request)
+    public function studentPerformanceForCourse(DashboardCourseRequest $request)
     {
         // The course is named, the way every ...ForCourse endpoint beside this
         // one takes it. An unknown name has nothing to average, so it answers
@@ -259,7 +260,7 @@ class DashboardController extends Controller
         ]);
 
     }
-    public function TAPerformanceForCourse(Request $request)
+    public function TAPerformanceForCourse(DashboardCourseRequest $request)
     {
         $course=course::select('CID')->where('CourseName',$request->course1)->first();
 
@@ -282,7 +283,7 @@ class DashboardController extends Controller
         ]);
 
     }
-    public function attendancePercentageForCourse(Request $request){
+    public function attendancePercentageForCourse(DashboardCourseRequest $request){
         $course=course::select('CID')->where('CourseName',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
