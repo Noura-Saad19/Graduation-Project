@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class DoctorPasswordTest extends TestCase
@@ -128,7 +129,7 @@ class DoctorPasswordTest extends TestCase
         }
 
         $this->assertSame($doctor->password, $doctor->fresh()->password);
-        $this->assertNull($doctor->fresh()->old);
+        $this->assertFalse(Schema::hasColumn('doctors', 'old'));
         $this->assertNull(Doctor::findOrFail(100)->password);
         Bus::assertDispatched(WarmReportCache::class);
     }

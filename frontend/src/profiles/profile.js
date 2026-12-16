@@ -1,3 +1,4 @@
+import {publicAsset} from "../appPaths";
 import React from "react";
 import { Link, Route, Routes} from "react-router-dom";
 import Navbar from "../Navbar/Horizontal/Navbar";
@@ -162,7 +163,7 @@ export default function Profile() {
                             their own, which put the avatar on top of the About
                             heading as soon as the window changed height. */}
                         <div className="profile-header">
-                        <img className="user_profile " src='/images/doctor.jpg' alt='User Profile'/>
+                        <img className="user_profile " src={publicAsset("images/doctor.jpg")} alt='User Profile'/>
                         {/*{*/}
                         {/*this.state.Doctor.map( (item) =>*/}
                         {/*    <><h4 className="user_name">{item.DrName}</h4>*/}
@@ -177,7 +178,7 @@ export default function Profile() {
                                 {/*{location.state.masterDegree}*/}
                                 {localStorage.getItem('MasterDegree')}
                             </h4></>
-                        <img id="cover_profile" src="images/cover2.jpg" className='img-fluid shadow-4 mt-1'
+                        <img id="cover_profile" src={publicAsset("images/cover2.jpg")} className='img-fluid shadow-4 mt-1'
                              alt='The cover of profile'/>
                         </div>
                     </div>

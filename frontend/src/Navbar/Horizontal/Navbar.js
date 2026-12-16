@@ -1,3 +1,4 @@
+import {appUrl} from "../../appPaths";
 import React from 'react';
 import fpauslogo from "./img-2.png";
 import {
@@ -41,7 +42,7 @@ const Navbar = () => {
           {/*</a>*/}
           {/*</span>*/}
           <span>
-            <a href='/Logout'>
+            <a href={appUrl('/Logout')}>
                 <IoMdLogOut style={{fontSize: '20px',  color:'#555'}}/>
             </a>
           </span>

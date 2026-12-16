@@ -1,6 +1,7 @@
 import {Route, Routes} from 'react-router-dom'
 import React, {Component} from "react";
 import API_BASE from "../api";
+import {appUrl} from "../appPaths";
 import QADashboard from "../Dashboards/QADashboard";
 import DoctorDashboard2 from "../Dashboards/DoctorDashboard2";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
@@ -23,12 +24,12 @@ export default class AppWrapper extends Component {
         // address the browser kept: the page used to compare the address in
         // localStorage against two demo addresses, and anything able to write
         // there could pick its own dashboard. The session cookie travels with
-        // this call by itself (see api.js).
+        // this call by itself (see api.ts).
         fetch(`${API_BASE}/api/me`)
             .then((response) => {
                 if (response.status === 401) {
                     // No session, or one the server has ended.
-                    window.location.assign('/');
+                    window.location.assign(appUrl('/'));
                     return null;
                 }
 
