@@ -187,6 +187,50 @@ h5
   .container {
     margin-left: 250px !important;
   }
+
+  /* The dashboards lay themselves out in .container1, which never got the
+     sidebar offset, so their cards started under the fixed 250px sidebar and
+     the titles were cut off. Offset it the same way .container is offset. */
+  .container1 {
+    margin-left: 250px !important;
+    width: calc(100% - 250px);
+    padding: 0 24px 24px;
+  }
+
+  /* .container1 is a flex row, so the dashboard's two .row blocks sat beside
+     each other and the second one ran off the right edge. Stack them. */
+  .container1 {
+    display: block;
+  }
+
+  .container1 > .row {
+    margin: 0 0 24px;
+  }
+
+  .col1,
+  .col11,
+  .col2,
+  .col22,
+  .courseName,
+  .col-one,
+  .col-two {
+    margin-left: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+
+  .chart3,
+  .chart4 {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  /* The top bar is not inside the content column, so its logo sat behind the
+     sidebar and rendered as "AUS". */
+  nav:not(.nav-menu) {
+    padding-left: calc(250px + 0.5rem) !important;
+  }
 }
 
 @media screen and (max-width: 900px) {
