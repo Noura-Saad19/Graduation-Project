@@ -461,10 +461,14 @@ group by courses.CourseName');
             ]);
         }
         $data=studentfacttable::
+        // The department by name: the page printed the code, so a reader had to
+        // know that 5 meant AI.
         selectRaw('studentfacttables.DeptCode,
+            departments.DepartementName AS DepartmentName,
             round(avg(studentfacttables.YearWork+studentfacttables.FinalWork),2) as StudentsPerformance')
+            ->join("departments", "departments.Dep_code", "=", "studentfacttables.DeptCode")
             ->where("studentfacttables.CourseID", $course->CID)
-            ->groupBy('studentfacttables.DeptCode')
+            ->groupBy('studentfacttables.DeptCode', 'departments.DepartementName')
             ->get();
         return response()->json([
             'status' => 200,
