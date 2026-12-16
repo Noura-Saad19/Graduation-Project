@@ -214,6 +214,13 @@ export default function Profile() {
                                                 </div>
                                             </div>
                                             <div className="mb-3">
+                                                <span className="department bgText">Department</span>
+                                                <p className="pt-3 text-primary">
+                                                    {localStorage.getItem('Department') || 'Not recorded'}
+                                                </p>
+                                                <div className="about-underline border-primary border-bottom"></div>
+                                            </div>
+                                            <div className="mb-3">
                                                 <span className="gender bgText">Gender</span>
                                                 <p className="pt-3 text-primary">
                                                     {/*    {*/}

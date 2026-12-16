@@ -119,6 +119,7 @@ const LoginForm = () => {
                 localStorage.setItem("email", response.data.user.email);
                 localStorage.setItem("drName", response.data.user.DrName);
                 localStorage.setItem("drId", response.data.user.DrID);
+                localStorage.setItem("Department", response.data.Department || "");
                 localStorage.setItem("Description", response.data.user.Description);
                 localStorage.setItem("MasterDegree", response.data.user.MasterDegree);
                 localStorage.setItem("GraduationYear", response.data.user.GraduationYear);
