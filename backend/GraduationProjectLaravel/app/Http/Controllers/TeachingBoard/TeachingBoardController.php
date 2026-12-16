@@ -5,6 +5,8 @@ namespace App\Http\Controllers\TeachingBoard;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
 use App\Models\TeachingAssistant;
+use App\Http\Resources\TeachingBoardAssistantResource;
+use App\Http\Resources\TeachingBoardDoctorResource;
 
 class TeachingBoardController extends Controller
 {
@@ -19,36 +21,18 @@ class TeachingBoardController extends Controller
     {
         $doctors = Doctor::with('department')
             ->orderBy('DrName')
-            ->get()
-            ->map(function (Doctor $doctor) {
-                return [
-                    'DrID' => $doctor->DrID,
-                    'DrName' => $doctor->DrName,
-                    'MasterDegree' => $doctor->MasterDegree,
-                    'email' => $doctor->email,
-                    'Gender' => $doctor->Gender,
-                    'Department' => $doctor->department ? $doctor->department->DepartementName : null,
-                ];
-            });
+            ->get();
 
         $assistants = TeachingAssistant::with('department')
             ->orderBy('TAName')
-            ->get()
-            ->map(function (TeachingAssistant $assistant) {
-                return [
-                    'TAID' => $assistant->TAID,
-                    'TAName' => $assistant->TAName,
-                    'Email' => $assistant->Email,
-                    'OfficeHours' => $assistant->OfficeHours,
-                    'Gender' => $assistant->Gender,
-                    'Department' => $assistant->department ? $assistant->department->DepartementName : null,
-                ];
-            });
+            ->get();
 
+        // Each row's shape is stated in its resource class rather than built by
+        // hand here, so the two lists cannot drift apart from what the page reads.
         return response()->json([
             'status' => 200,
-            'Doctors' => $doctors,
-            'Assistants' => $assistants,
+            'Doctors' => TeachingBoardDoctorResource::collection($doctors),
+            'Assistants' => TeachingBoardAssistantResource::collection($assistants),
         ]);
     }
 }
