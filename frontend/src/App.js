@@ -17,6 +17,7 @@ import {YearReportPage} from "./Reports/YearReport";
 import {FailedStudentsReportPage} from "./Reports/FailedStudentsReport";
 import FailedStudent from "./Reports/FailedStudent";
 import Logout from "./Logout";
+import PasswordForm from "./Login/PasswordForm";
 import AppWrapper from "./Login/AppWrapper";
 import CourseByManyDoctors from "./Reports/CourseByManyDoctors";
 import RelationExam from "./Reports/RelationExam";
@@ -37,6 +38,9 @@ class App extends Component {
 
         <Routes>
             <Route path="/" element={ <Form/> } />
+            <Route path="/forgot-password" element={<PasswordForm key="forgot" mode="forgot"/>} />
+            <Route path="/reset-password" element={<PasswordForm key="reset" mode="reset"/>} />
+            <Route path="/change-password" element={<PasswordForm key="change" mode="change"/>} />
             <Route path="/Logout" element={ <Logout/> } />
             <Route path="/Login/AppWrapper" element={ <AppWrapper/> } />
 

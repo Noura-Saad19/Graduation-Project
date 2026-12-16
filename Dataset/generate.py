@@ -106,15 +106,7 @@ FEEDBACK_OPENERS = {
 
 
 
-# The two accounts the front end sends to the QA and the executive dashboard, and
-# the one password that opens every doctor account in this dataset.
-#
-# The hash is written out rather than computed here on purpose: bcrypt salts are
-# random, so hashing a password while generating would write different bytes on
-# every run and break the promise that the same seed produces the same file.
-# This is the bcrypt hash of "FPAUS-demo-2022", cost 10.
-DEMO_PASSWORD_HASH = "$2y$10$bXd1MiQMwqFNxtZ2aBesXuc5Q.S6EQmNd0ZkcA4jLJ/.9knaJQWbm"
-DEMO_PASSWORD = "FPAUS-demo-2022"
+# The two read-only shortcut accounts used by the local demo.
 DEMO_ACCOUNTS = ["qa.demo@fci-cu.edu.eg", "dean.demo@fci-cu.edu.eg"]
 
 
@@ -191,7 +183,7 @@ def build_warehouse(rng):
         last = rng.choice(LAST_NAMES)
         local = "".join(rng.choice("abcdefghijklmnopqrstuvwxyz")
                         for _ in range(rng.randint(6, 20)))
-        doctors.append({
+        doctor = {
             "id": i,
             # One department each, shared out evenly over the five, and a doctor
             # teaches the courses of that department and no other.
@@ -202,12 +194,13 @@ def build_warehouse(rng):
             "birth_year": rng.randint(1960, 1995),
             "master_degree": rng.choice(DEGREES),
             "graduation_year": rng.randint(1985, 2014),
-            "old": "".join(rng.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%#&$") for _ in range(8)),
-            # Every doctor signs in with the demo password, so the accounts are
-            # usable without a trip to tinker.
-            "password": DEMO_PASSWORD_HASH,
-            "description": "%s %s" % (rng.choice(FEEDBACK_OPENERS["positive"]), rng.choice(FEEDBACK_OPENERS["neutral"])),
-        })
+        }
+        # Discard the old field's random draws so existing seeded identities and
+        # warehouse rows do not change when credentials are removed.
+        for _ in range(8):
+            rng.randrange(66)
+        doctor["description"] = "%s %s" % (rng.choice(FEEDBACK_OPENERS["positive"]), rng.choice(FEEDBACK_OPENERS["neutral"]))
+        doctors.append(doctor)
     tables["doctors"] = doctors
 
     assistants = []
