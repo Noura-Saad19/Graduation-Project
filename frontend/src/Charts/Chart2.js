@@ -70,6 +70,7 @@ export default class Chart2 extends Component {
         return (
             <div className="chart2">
                 <ChartFrame
+                    k="charts.rating"
                     title="How the teaching is rated, and how the students do"
                     description="Three averages from the whole warehouse: the students' final marks, and the scores students gave their teaching assistants and their doctors."
                     unit="Each bar is a percentage out of 100."

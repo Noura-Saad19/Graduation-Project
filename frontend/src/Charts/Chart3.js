@@ -3,6 +3,7 @@ import React, {Component} from "react";
 import axios from "axios";
 
 import { ChartLoading, ChartFailed } from './ChartStates';
+import {withI18n} from '../i18n';
 import {FiUsers} from "react-icons/fi";
 import {FaChalkboardTeacher} from "react-icons/fa";
 import {IoIosPeople} from "react-icons/io";
@@ -10,7 +11,7 @@ import {FcDepartment} from "react-icons/fc";
 
 // function Chart3(){
 
-export default class Chart3 extends Component {
+class Chart3 extends Component {
     state = {
         error: false,
         Students: [],
@@ -47,6 +48,8 @@ export default class Chart3 extends Component {
     }
 
     render() {
+        const {t} = this.props.i18n;
+
         if (this.state.loading) {
             return <ChartLoading />;
         }
@@ -57,11 +60,9 @@ export default class Chart3 extends Component {
         return (
             <div className="chart3">
                 <div className="chart3__head">
-                    <h5>What the warehouse holds</h5>
+                    <h5>{t('charts.counts.title', 'What the warehouse holds')}</h5>
                     <p>
-                        One row per student per course, across the years the data covers. The four
-                        counts below are the size of that data: how many students, doctors and
-                        teaching assistants it describes, and how many departments they sit in.
+                        {t('charts.counts.body', 'One row per student per course, across the years the data covers. The four counts below are the size of that data: how many students, doctors and teaching assistants it describes, and how many departments they sit in.')}
                     </p>
                 </div>
                 <div className="container1 pb-3">
@@ -75,7 +76,7 @@ export default class Chart3 extends Component {
                                             </>
                                         )
                                     }
-                                    <h5 className="ps-3">Students</h5>
+                                    <h5 className="ps-3">{t('common.students', 'Students')}</h5>
 
                                 </p>
                         </div>
@@ -92,7 +93,7 @@ export default class Chart3 extends Component {
                                     </>
                                 )
                             }
-                            <h5 className="ps-3">Doctors</h5>
+                            <h5 className="ps-3">{t('common.doctors', 'Doctors')}</h5>
 
                         </p>
                         </div>
@@ -110,7 +111,7 @@ export default class Chart3 extends Component {
                                     </>
                                 )
                             }
-                            <h5 className="ps-3">TAs</h5>
+                            <h5 className="ps-3">{t('common.assistants', 'TAs')}</h5>
 
                         </p>
                         </div>
@@ -128,7 +129,7 @@ export default class Chart3 extends Component {
                                     </>
                                 )
                             }
-                            <h5 className="ps-3">Departments</h5>
+                            <h5 className="ps-3">{t('common.departments', 'Departments')}</h5>
 
                         </p>
 
@@ -141,3 +142,5 @@ export default class Chart3 extends Component {
 }
 
 // export default Chart3;
+
+export default withI18n(Chart3);

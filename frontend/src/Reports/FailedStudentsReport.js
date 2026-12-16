@@ -89,6 +89,7 @@ export default class FailedStudentsReport extends Component {
             <React.Fragment>
                 <Navbar/>
                 <PageIntro
+                    k="reports.failedStudents"
                     title="Failed students, one year"
                     summary="The students who failed a course in the year in the address, with the course and the mark they finished with."
                     columns={[['Full Name', "The student."], ['Failed Course', "The course they failed that year."], ['Final Grade', "Year work plus final exam, out of 100."], ['Hours', "Credit hours of the course, so a heavy failure weighs more than a light one."]]}

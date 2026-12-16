@@ -80,6 +80,7 @@ export default class DoctorReport4 extends Component {
             <React.Fragment>
                 <Navbar/>
                 <PageIntro
+                    k="reports.doctorAttendance"
                     title="Student performance against attendance, in one course"
                     summary="Pick a course on the left. One row per student: the mark they earned and how much of the course they attended. Nothing is averaged here, so the row-to-row pattern is the point."
                     columns={[['Student Performance', "That student’s final mark, year work plus final exam, out of 100."], ['Attendance Percentage', "The share of sessions that student attended, as a percentage."]]}

@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import * as FaIcons from 'react-icons/fa';
 import {homeForRole, roleLabel, roleOf} from '../../roles';
+import {useI18n} from '../../i18n';
 import {appUrl} from '../../appPaths';
 import './Navbar2.css';
 
@@ -17,20 +18,21 @@ import './Navbar2.css';
 export default function Navbar2() {
     const [open, setOpen] = useState(false);
     const location = useLocation();
+    const {t} = useI18n();
     const role = localStorage.getItem('role');
 
     // `roles` is optional: a link without it is for everyone. The import is for
     // the two offices that keep the sheet, so it is the one entry a doctor does
     // not see.
     const items = [
-        {title: 'Home', path: homeForRole(role), icon: <FaIcons.FaHome/>},
-        {title: 'Course reports', path: '/Doctor', icon: <FaIcons.FaFileAlt/>},
-        {title: 'Cross-tab', path: '/Analysis', icon: <FaIcons.FaTable/>},
-        {title: 'Early warning', path: '/EarlyWarning', icon: <FaIcons.FaExclamationTriangle/>},
-        {title: 'Exam difficulty', path: '/ExamDifficulty', icon: <FaIcons.FaClipboardList/>},
-        {title: 'Teaching Board', path: '/TeachingBoard', icon: <FaIcons.FaUsers/>},
-        {title: 'Import a sheet', path: '/Imports', icon: <FaIcons.FaFileUpload/>, roles: ['qa', 'dean']},
-        {title: 'About Us', path: '/about', icon: <FaIcons.FaInfoCircle/>},
+        {title: t('nav.home', 'Home'), path: homeForRole(role), icon: <FaIcons.FaHome/>},
+        {title: t('nav.courseReports', 'Course reports'), path: '/Doctor', icon: <FaIcons.FaFileAlt/>},
+        {title: t('nav.crossTab', 'Cross-tab'), path: '/Analysis', icon: <FaIcons.FaTable/>},
+        {title: t('nav.earlyWarning', 'Early warning'), path: '/EarlyWarning', icon: <FaIcons.FaExclamationTriangle/>},
+        {title: t('nav.examDifficulty', 'Exam difficulty'), path: '/ExamDifficulty', icon: <FaIcons.FaClipboardList/>},
+        {title: t('nav.teachingBoard', 'Teaching Board'), path: '/TeachingBoard', icon: <FaIcons.FaUsers/>},
+        {title: t('nav.importSheet', 'Import a sheet'), path: '/Imports', icon: <FaIcons.FaFileUpload/>, roles: ['qa', 'dean']},
+        {title: t('nav.about', 'About Us'), path: '/about', icon: <FaIcons.FaInfoCircle/>},
     ].filter((item) => !item.roles || item.roles.indexOf(roleOf(role)) !== -1);
 
     return (
@@ -40,12 +42,12 @@ export default function Navbar2() {
                 className="sidebar-toggle"
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
-                aria-label={open ? 'Close the menu' : 'Open the menu'}
+                aria-label={open ? t('nav.closeMenu', 'Close the menu') : t('nav.openMenu', 'Open the menu')}
             >
                 {open ? <FaIcons.FaTimes/> : <FaIcons.FaBars/>}
             </button>
 
-            <aside className={open ? 'sidebar sidebar--open' : 'sidebar'} aria-label="Main menu">
+            <aside className={open ? 'sidebar sidebar--open' : 'sidebar'} aria-label={t('nav.menu', 'Main menu')}>
                 <div className="sidebar__brand">
                     <span className="sidebar__mark">FP</span>
                     <span className="sidebar__name">FPAUS</span>
@@ -68,9 +70,9 @@ export default function Navbar2() {
                 </nav>
 
                 <div className="sidebar__foot">
-                    <span className="sidebar__role">{roleLabel(role)}</span>
+                    <span className="sidebar__role">{t('role.' + (role || 'doctor'), 'My courses dashboard')}</span>
                     <a className="sidebar__signout" href={appUrl('/Logout')}>
-                        <FaIcons.FaSignOutAlt/> Sign out
+                        <FaIcons.FaSignOutAlt/> {t('nav.signOut', 'Sign out')}
                     </a>
                 </div>
             </aside>
@@ -79,7 +81,7 @@ export default function Navbar2() {
                 <button
                     type="button"
                     className="sidebar-scrim"
-                    aria-label="Close the menu"
+                    aria-label={t('nav.closeMenu', 'Close the menu')}
                     onClick={() => setOpen(false)}
                 />
             )}

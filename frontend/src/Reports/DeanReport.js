@@ -68,6 +68,7 @@ export default class DeanReport extends Component {
             <React.Fragment>
                 <Navbar/>
                 <PageIntro
+                    k="reports.dean"
                     title="Average grade per course, per doctor, per year"
                     summary="Every course in the college with the doctor who taught it and the average final grade it produced, one row per course, doctor and year. It is the college-wide view: nothing here is scoped to a single course or a single teacher."
                     columns={[['Course Name', "The course the average belongs to."], ['Doctor Name', "The doctor who taught it that year."], ['Year', "The academic year the average is for."], ['Average Of Grades', "The mean final mark of the students in that course that year, out of 100."]]}

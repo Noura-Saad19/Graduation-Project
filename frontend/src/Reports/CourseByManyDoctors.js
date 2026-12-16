@@ -254,6 +254,7 @@ export default class CourseByManyDoctors extends Component {
 //         <React.Fragment>
 //             <Navbar/>
 <PageIntro
+                    k="reports.courseDoctors"
     title="One course, every doctor who taught it"
     summary="Pick a course on the left. Each doctor who taught it appears with the average mark of their students and the scores students gave them and their teaching assistants."
     columns={[['Doctor Name', "A doctor who taught the course."], ['Student Performance', "Average final mark of that doctor’s students, out of 100."], ['Doctor Performance', "Average score students gave that doctor, as a percentage."], ['TA Performance', "Average score students gave that doctor’s teaching assistant, as a percentage."]]}

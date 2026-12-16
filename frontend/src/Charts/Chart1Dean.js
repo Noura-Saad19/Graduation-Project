@@ -54,6 +54,7 @@ export default class Chart1Dean extends Component {
         return (
             <div className="chart1 pt-4">
                 <ChartFrame
+                    k="charts.failedByYear"
                     title="Failed course results, by year"
                     description="How many course results came out below the pass mark in each academic year: one result is one student in one course."
                     unit="Vertical axis: number of failing results. Horizontal axis: academic year."
