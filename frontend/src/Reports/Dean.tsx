@@ -1,26 +1,22 @@
 import {appUrl, publicAsset} from "../appPaths";
 import React, {Component} from "react";
-import axios from "axios";
-import Table from 'react-bootstrap/Table'
 import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Report1, Report2, Reports} from "../pages/Reports";
+import {Report1, Report2} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
-import { Card} from "react-bootstrap";
-import Doctor from "./Doctor";
-// import images from "../images/doctor.jpg"
-export default class Doctor2 extends Component {
+import {Card} from "react-bootstrap";
+
+export default class Dean extends Component {
     render(){
         return (
             <React.Fragment>
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
+                    <Route path='/Dashboards/DoctorDashboard' />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
@@ -29,11 +25,11 @@ export default class Doctor2 extends Component {
                             <Card style={{ width: '20rem' }}>
                                 <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
-                                    <Card.Title>Performance of TA And Student In Specific Course</Card.Title>
+                                    <Card.Title>Average Of Grades For Specific Course</Card.Title>
                                     <Card.Text>
-                                        This Report will show you the Performance of TA And Student In Specific Course
+                                        This Report will show you the average of grade for course at specific year
                                     </Card.Text>
-                                    <a href={appUrl("/Reports/DoctorReport2")} className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/DeanReport")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
@@ -41,11 +37,11 @@ export default class Doctor2 extends Component {
                             <Card style={{ width: '20rem' }}>
                                 <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
-                                    <Card.Title>Performance of Student Based On Attendance Percentage In Specific Course</Card.Title>
+                                    <Card.Title >Getting failed students in all years </Card.Title>
                                     <Card.Text>
-                                        This Report will show you the Performance of Student Based On Attendance Percentage In Specific Course
+                                        This Report will show you students who failed in courses
                                     </Card.Text>
-                                    <a href={appUrl("/Reports/DoctorReport3")} className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/QAReport")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
@@ -53,23 +49,24 @@ export default class Doctor2 extends Component {
                             <Card style={{ width: '20rem' }}>
                                 <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
-                                    <Card.Title>Performance of Student In Specific Course And Department</Card.Title>
+                                    <Card.Title >Number Of Failed Students In Specific Course</Card.Title>
                                     <Card.Text>
-                                        This Report will show you the Performance of Student In Specific Course And Department
+                                        This Report will show you the Number of students that are failed
                                     </Card.Text>
-                                    <a href={appUrl("/Reports/DoctorReport5")} className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/FailedStudent")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
                     </div>
 
+
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Doctor' exact component={< Doctor />} />
-                    <Route path='/Reports/Report1' exact component={< Report1 />} />
-                    <Route path='/Reports/Report2' exact component={< Report2 />} />
-                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
+                    <Route path='/Dean' />
+                    <Route path='/Reports/Report1' />
+                    <Route path='/Reports/Report2' />
+                    <Route path='/TechnicalTeam' />
                 </Routes>
             </React.Fragment>
         );

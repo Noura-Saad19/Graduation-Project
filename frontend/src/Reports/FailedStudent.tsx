@@ -1,3 +1,4 @@
+import type {FailureTotalRow, NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
@@ -10,10 +11,11 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
-export default class FailedStudent extends Component {
-    state = {
+type FailedStudentState = {StudentFailed: FailureTotalRow[]; loading: boolean; error: boolean};
+
+export default class FailedStudent extends Component<NoProps, FailedStudentState> {
+    state: FailedStudentState = {
         error: false,
         StudentFailed: [],
         loading: true
@@ -21,7 +23,7 @@ export default class FailedStudent extends Component {
 
     async componentDidMount() {
         try {
-            const res = await axios.get(`${API_BASE}/api/Reports/StudentFailed`);
+            const res = await axios.get<{StudentFailed: FailureTotalRow[]}>(`${API_BASE}/api/Reports/StudentFailed`);
             console.log(res);
             if (res.status === 200) {
                 this.setState({
@@ -63,7 +65,7 @@ export default class FailedStudent extends Component {
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home/>}/>
-                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard/>}/>
+                    <Route path='/Dashboards/DoctorDashboard'/>
                     <Route path='/about' element={< About/>}/>
                 </Routes>
                 <div className="container">
@@ -103,10 +105,10 @@ export default class FailedStudent extends Component {
 
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' exact component={< Reports/>}/>
-                    <Route path='/Reports/Report1' exact component={< Report1/>}/>
-                    <Route path='/Reports/Report2' exact component={< Report2/>}/>
-                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam/>}/>
+                    <Route path='/Reports'/>
+                    <Route path='/Reports/Report1'/>
+                    <Route path='/Reports/Report2'/>
+                    <Route path='/TechnicalTeam'/>
                 </Routes>
             </React.Fragment>
         );
