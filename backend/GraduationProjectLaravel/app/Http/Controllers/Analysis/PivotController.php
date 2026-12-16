@@ -92,7 +92,7 @@ class PivotController extends Controller
             ],
             'term' => [
                 'label' => 'Term',
-                'order' => 'label',
+                'order' => 'recent',
                 'join' => ['times', 'times.id', '=', 'student_facts.time_id'],
                 'select' => ['times.year as d1', 'times.month as d2'],
                 'group' => ['times.year', 'times.month'],
@@ -287,6 +287,8 @@ class PivotController extends Controller
                 'columns_total' => count($allColumns),
                 'row_limit' => $rowLimit,
                 'column_limit' => $columnLimit,
+                'row_cut' => $this->describeCut($rows, $allRows, $row),
+                'column_cut' => $this->describeCut($columns, $allColumns, $column),
                 'cells' => (object) array_map(fn ($byColumn) => (object) $byColumn, $cells['values']),
                 'row_totals' => (object) $rowTotals['values'],
                 'column_totals' => (object) $columnTotals['values'],
@@ -393,6 +395,16 @@ class PivotController extends Controller
     {
         $order = $dimension['order'] ?? 'measure';
 
+        if ($order === 'recent') {
+            // A date axis is always chronological, and when it has to be cut it
+            // keeps the newest values: the current term is the one a tutor can
+            // still act on, and a year that jumps backwards reads as a bug.
+            $sorted = $values;
+            usort($sorted, fn ($a, $b) => strnatcasecmp((string) $a, (string) $b));
+
+            return array_slice($sorted, max(0, count($sorted) - max(1, $limit)));
+        }
+
         usort($values, function ($a, $b) use ($totals, $order) {
             if ($order === 'label') {
                 return strnatcasecmp((string) $a, (string) $b);
@@ -439,6 +451,20 @@ class PivotController extends Controller
         }
 
         return $kept;
+    }
+
+    /** What the page needs to say about a cut axis, or null when nothing was cut. */
+    private function describeCut(array $shown, array $all, array $dimension): ?array
+    {
+        if (count($shown) >= count($all)) {
+            return null;
+        }
+
+        return [
+            'shown' => count($shown),
+            'total' => count($all),
+            'by' => ($dimension['order'] ?? 'measure') === 'recent' ? 'recency' : 'measure',
+        ];
     }
 
     private function applyJoin($query, array $dimension): void
