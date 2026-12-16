@@ -10,6 +10,7 @@ import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
+import ExportLinks from '../components/ExportLinks';
 
 // final_grade is final_work + year_work, a sum of two numeric columns, so it can
 // come back with a decimal part. Show whole marks as whole numbers.
@@ -92,6 +93,7 @@ export default class QAReport extends Component {
             <div className="container">
                 <div className="row">
                     <div className="col-sm-12">
+<ExportLinks report="qa" />
 <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                     <thead>
                     <tr  style={{

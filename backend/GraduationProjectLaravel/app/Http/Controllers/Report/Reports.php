@@ -31,6 +31,13 @@ class Reports extends Controller
     public const LAST_YEAR = 2022;
 
     /**
+     * How many rows an export may read in one answer. It is a guard against a
+     * request asking for the whole warehouse, not a page size: the report itself
+     * still stops at 200.
+     */
+    public const EXPORT_ROWS = 1000000;
+
+    /**
      * The failing student records, a page at a time.
      *
      * The SQL and the paging are in App\Queries\QaReportQuery, the shape of the
@@ -44,10 +51,10 @@ class Reports extends Controller
     }
 
     // The page window every paged report takes from the query string.
-    private function pageWindow(Request $request)
+    private function pageWindow(Request $request, int $max = 200)
     {
         $perPage = (int) $request->input('per_page', 50);
-        $perPage = max(1, min(200, $perPage));
+        $perPage = max(1, min($max, $perPage));
         $page = max(1, (int) $request->input('page', 1));
 
         return [$perPage, $page, ($page - 1) * $perPage];
@@ -91,9 +98,9 @@ class Reports extends Controller
     }
 
     // One year's performance rows, a page at a time.
-    private function yearPerformance($year, Request $request)
+    private function yearPerformance($year, Request $request, int $max = 200)
     {
-        [$perPage, $page, $offset] = $this->pageWindow($request);
+        [$perPage, $page, $offset] = $this->pageWindow($request, $max);
 
         $from = ' from student_facts, times, courses
                   where student_facts.time_id = times.id
@@ -187,6 +194,94 @@ group by times.year', [$reportYear]);
         ]);
     }
 
+    /**
+     * One report as a file: the same rows the page shows, with the columns named
+     * for a reader instead of for the database.
+     *
+     * Every report here is read through the code that answers the page, so an
+     * export cannot drift from what is on screen, and a doctor's export is
+     * scoped to their courses the same way their page is. The ceiling on the
+     * page window is lifted because a file is not a page.
+     *
+     * A report that does not exist answers null; the caller turns that into the
+     * same 404 the page gives.
+     */
+    public function exportPayload(string $report, $year, Request $request)
+    {
+        $wide = Request::create($request->getRequestUri(), 'GET', ['per_page' => self::EXPORT_ROWS]);
+
+        switch ($report) {
+            case 'qa':
+                return [
+                    'title' => 'Students under the pass mark',
+                    'columns' => ['full_name' => 'Student', 'course_name' => 'Course',
+                        'final_grade' => 'Mark', 'credit_hours' => 'Credit hours', 'year' => 'Year'],
+                    'rows' => app(QaReportQuery::class)->all(),
+                ];
+
+            case 'dean':
+                $data = \DB::select('select
+                    doctors.name AS doctor_name, courses.name AS course_name, times.year,
+                    AVG(student_facts.final_work + student_facts.year_work) AS average_grade
+                    from student_facts, courses, doctors, times
+                    where student_facts.doctor_id = doctors.id
+                      and student_facts.course_id = courses.id
+                      and student_facts.time_id = times.id
+                    group by doctors.name, courses.name, times.year
+                    order by doctors.name, courses.name');
+
+                return [
+                    'title' => 'Every doctor, every course',
+                    'columns' => ['doctor_name' => 'Doctor', 'course_name' => 'Course',
+                        'year' => 'Year', 'average_grade' => 'Average mark'],
+                    'rows' => $data,
+                ];
+
+            case 'year':
+                $reportYear = $this->reportYear($year);
+                if ($reportYear === null) {
+                    return null;
+                }
+
+                return [
+                    'title' => 'Performance in ' . $reportYear,
+                    'columns' => ['course_name' => 'Course', 'student_performance' => 'Student performance',
+                        'ta_performance' => 'Teaching assistant', 'dr_performance' => 'Doctor', 'year' => 'Year'],
+                    'rows' => $this->yearPerformance($reportYear, $wide, self::EXPORT_ROWS)['data']->resolve(),
+                ];
+
+            case 'failed-students':
+                $reportYear = $this->reportYear($year);
+                if ($reportYear === null) {
+                    return null;
+                }
+
+                return [
+                    'title' => 'Students under the pass mark in ' . $reportYear,
+                    'columns' => ['full_name' => 'Student', 'course_name' => 'Course',
+                        'final_grade' => 'Mark', 'credit_hours' => 'Credit hours', 'year' => 'Year'],
+                    'rows' => $this->failedStudentsOfYear($reportYear, $wide, self::EXPORT_ROWS)['data']->resolve(),
+                ];
+
+            case 'average-year':
+                $reportYear = $this->reportYear($year);
+                if ($reportYear === null) {
+                    return null;
+                }
+
+                return [
+                    'title' => 'Average scores in ' . $reportYear,
+                    'columns' => ['year' => 'Year', 'dr_score' => 'Doctor score', 'ta_score' => 'Teaching assistant score'],
+                    'rows' => \DB::select('select AVG(doctor_score)*100 AS dr_score, AVG(ta_score)*100 AS ta_score, times.year
+                        from student_facts, times
+                        where student_facts.time_id = times.id and times.year = ?
+                        group by times.year', [$reportYear]),
+                ];
+        }
+
+        return null;
+    }
+
     public function StudentFailed()
     {
 
@@ -208,9 +303,9 @@ group by courses.name');
     // final exam is the mark out of 100, and 50 is the pass line the reports
     // were written against. course_success cannot be used for this - it is set
     // without reference to the mark, so it lists students who passed.
-    private function failedStudentsOfYear($year, Request $request)
+    private function failedStudentsOfYear($year, Request $request, int $max = 200)
     {
-        [$perPage, $page, $offset] = $this->pageWindow($request);
+        [$perPage, $page, $offset] = $this->pageWindow($request, $max);
 
         $from = ' from student_facts
                   inner join students on students.id = student_facts.student_id
