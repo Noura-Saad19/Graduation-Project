@@ -9,9 +9,10 @@ use App\Models\course;
 use App\Models\Doctor;
 use App\Models\studentfacttable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Session;
+use Laravel\Sanctum\PersonalAccessToken;
 //use Illuminate\Database\Eloquent\Collection\length;
 //use Session;
 //use Illuminate\Support\Facades\Session;
@@ -21,125 +22,98 @@ use Illuminate\Support\Facades\Session;
 
 class UserController extends Controller
 {
+    /**
+     * Sign in.
+     *
+     * The credential this hands back is the session cookie, not a token: the
+     * SPA keeps nothing, and the cookie is httpOnly, so a script injected into
+     * the page cannot read it. Every later call from that browser carries it,
+     * and auth:sanctum reads the doctor out of the session.
+     *
+     * A bearer token is still accepted by the API for scripts and for the test
+     * suite, but it is not issued here: a token in the sign-in body would be a
+     * token in JavaScript, which is the thing this change is removing.
+     *
+     * @param  \Illuminate\Http\Request  $req
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function login(LoginRequest $req)
     {
+        $user = Doctor::where('email', $req->email)->first();
 
-//        public function index()
-//    {
-//        $users = User::select(
-//            "users.id",
-//            "users.name",
-//            "users.email",
-//            "countries.name as country_name"
-//        )
-//            ->join("countries", "countries.id", "=", "users.country_id")
-//            ->get();
-//
-//        dd($users);
-//    }
-
-
-
-        //mmkn n3ml model for courses wmen 5lalo n select el courses
-        $user=Doctor::where('email',$req->email)->first();
-//        $data=DB::select('CourseID')->distinct()->where('DoctorID',$user->DrID)->get();
-//        $length=$data->length;
-
-//        "120.0"
-//        "120"."0"
-//        120
-//        "120"
-//        $userID=(INT)$user->DrID;
-//        $userID2=(string)$userID;
-//        $userID2=settype($userID,"string");
-//       $userID2=CONVERT($userID, STRING);
-
-//        settype($userid,”string”)
-
-        $data=studentfacttable::select('courses.CourseName')
-            ->distinct()
-            ->join("courses", "studentfacttables.CourseID", "=", "courses.CID")
-            ->join("doctors","studentfacttables.DoctorID", "=", "doctors.DrID")
-            ->where("doctors.DrID",$user->DrID)
-            ->get();
-
-//        $data=DB::select('courses.CourseName' , 'courses.CID')->distinct()->from('studentfacttables')->JOIN('courses')->
-//        ON('studentfacttables.CourseID = courses.CID')->JOIN('doctors')->ON('studentfacttables.DoctorID  = doctors.DrID')->get();
-//        $data=\DB::select('SELECT DISTINCT ($user->DrID) ,(courses.CID) , courses.CourseName
-//FROM ((studentfacttables
-//INNER JOIN courses ON studentfacttables.CourseID = courses.CID)
-//INNER JOIN doctors ON studentfacttables.DoctorID  = doctors.DrID)');
-//        0:{CourseID:"5"}
-//        1:{CourseID:"91"}
-        //eldonia hna static lazm msln 3ml for loop 3shan lw feeh akter mn course yego 3ltol
-//        $course=course::select('CourseName')->where('CID',$data[0]->CourseID)->get();
-//        $course2=course::select('CourseName')->where('CID',$data[1]->CourseID)->get();
-        if(!$user || !Hash::check($req->password,$user->password))
-        {
-            // A refused sign-in is a 401 and a JSON body, like every other
-            // answer this API gives. It used to be a bare string, which a
-            // client cannot tell apart from a successful response.
+        // Checked before anything is read from $user, and the same answer for
+        // "no such address" and "wrong password": the reply must not say which
+        // addresses the college has.
+        if (! $user || ! Hash::check($req->password, $user->password)) {
             return response()->json([
-                'status'=> 401,
-                'message'=> 'Username or Password is not matched',
+                'status' => 401,
+                'message' => 'Username or Password is not matched',
             ], 401);
         }
-        else{
-//            for($i=0;count($data)<=count($data);$i++){
-//                if($i<count($data)){
-//                    $course=course::select('CourseName')->where('CID',$data[$i]->CourseID)->get();
-//                }
-//                else{
-//                    break;
-//                }
-//            }
-            session(['doctor' => $user]);
 
-            // The API's only credential. Every report and dashboard route asks
-            // for it, so it is issued here and returned once: the client keeps
-            // it and sends it as "Authorization: Bearer <token>".
-            $token = $user->createToken('dashboard')->plainTextToken;
+        // The route starts the session (routes/api.php), so there is always one
+        // to sign in to. A request from the app's own page also had it started
+        // by Sanctum, together with the CSRF check.
+        Auth::guard('doctor')->login($user);
 
-            // The department the doctor belongs to, by name. It travels with the
-            // sign-in response because the profile page reads the doctor from
-            // what the sign-in stored.
-            $department = null;
-            if ($user->DepartmentID) {
-                $department = DB::table('departments')
-                    ->where('Dep_code', $user->DepartmentID)
-                    ->value('DepartementName');
-            }
+        // A new session id and a new CSRF token for the signed-in session: an
+        // id the browser held before signing in cannot be used to ride this
+        // session, and the login answer carries the new token's cookie.
+        $req->session()->regenerate();
 
-            return response()->json([
-                'status'=> 200,
-                'token'=>$token,
-                'user'=>$user,
-                'Department'=>$department,
-                'courses'=>$data,
-//                'getType'=>gettype($userID2),
-//                'datta'=>$data[0]->CourseID,
-//                'datta2'=>$data[1]->CourseID,
-//                'course'=>$course,
-//                'course2'=>$course2
-            ]);
+        // The courses this doctor teaches, however many there are. Read after
+        // the sign-in is accepted, so a refused attempt costs one password
+        // check and no query over the fact table.
+        $data = studentfacttable::select('courses.CourseName')
+            ->distinct()
+            ->join("courses", "studentfacttables.CourseID", "=", "courses.CID")
+            ->join("doctors", "studentfacttables.DoctorID", "=", "doctors.DrID")
+            ->where("doctors.DrID", $user->DrID)
+            ->get();
+
+        // The department the doctor belongs to, by name. It travels with the
+        // sign-in response because the profile page reads the doctor from what
+        // the sign-in stored.
+        $department = null;
+        if ($user->DepartmentID) {
+            $department = DB::table('departments')
+                ->where('Dep_code', $user->DepartmentID)
+                ->value('DepartementName');
         }
+
+        return response()->json([
+            'status' => 200,
+            'user' => $user,
+            'Department' => $department,
+            'courses' => $data,
+        ]);
     }
 
     /**
-     * Sign out: the token the request arrived with stops working.
+     * Sign out: the session and the cookie are gone, and any bearer token the
+     * request arrived with stops working too.
      *
-     * Only that one token is deleted, so signing out on one machine does not
-     * sign the same doctor out everywhere.
+     * Only the token that arrived is deleted, so signing out on one machine
+     * does not sign the same doctor out everywhere.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function logout(Request $request)
     {
-        $token = $request->user()->currentAccessToken();
+        $user = $request->user();
 
-        if ($token) {
-            $token->delete();
+        // A session resolves to a transient token that has no row of its own;
+        // only a token that came in the Authorization header has one to delete.
+        if ($user && $user->currentAccessToken() instanceof PersonalAccessToken) {
+            $user->currentAccessToken()->delete();
+        }
+
+        Auth::guard('doctor')->logout();
+
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
 
         return response()->json(['status' => 200, 'loggedOut' => true]);
