@@ -27,7 +27,7 @@ const NavIcon = styled(Link)`
   align-items: center;
 `;
   
-const SidebarNav = styled.nav`
+const SidebarNav = styled.nav<{sidebar: boolean}>`
   background: #12121E;
   width: 250px;
   height: 100vh;

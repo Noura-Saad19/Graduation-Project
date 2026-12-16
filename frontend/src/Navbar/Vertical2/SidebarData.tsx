@@ -5,7 +5,17 @@ import * as IoIcons from 'react-icons/io';
 import * as RiIcons from "react-icons/ri";
 
 
-export const SidebarData = [
+export type SidebarItem = {
+  title: string;
+  path: string;
+  icon: React.ReactNode;
+  cName: string;
+  iconOpened?: React.ReactNode;
+  iconClosed?: React.ReactNode;
+  subNav?: SidebarItem[];
+};
+
+export const SidebarData: SidebarItem[] = [
 
   // {
   //   title: localStorage.getItem('drName'),

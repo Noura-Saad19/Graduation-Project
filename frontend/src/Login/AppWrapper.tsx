@@ -2,22 +2,20 @@ import {Route, Routes} from 'react-router-dom'
 import React, {Component} from "react";
 import API_BASE from "../api";
 import {appUrl} from "../appPaths";
+import type {DoctorCourse} from "../courses";
 import QADashboard from "../Dashboards/QADashboard";
-import DoctorDashboard2 from "../Dashboards/DoctorDashboard2";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import EDashboard from "../Dashboards/EDashboard";
-import DoctorReport from "../Reports/DoctorReport";
-import DoctorReport2 from "../Reports/DoctorReport2";
 import Chart24Doctor from "../Charts/Chart24Doctor";
 import Chart24Doctor2 from "../Charts/Chart24Doctor2";
 import Doctor from "../Reports/Doctor";
 import Doctor2 from "../Reports/Doctor2";
-// import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
-export default class AppWrapper extends Component {
-    courses = [JSON.parse(localStorage.getItem('c'))];
+type DashboardState = {role: string | null; failed: boolean};
 
-    state = {role: null, failed: false};
+export default class AppWrapper extends Component<Record<string, never>, DashboardState> {
+    courses = [JSON.parse(localStorage.getItem('c') ?? 'null') as DoctorCourse[][] | null];
+
+    state: DashboardState = {role: null, failed: false};
 
     componentDidMount() {
         // The dashboard follows the role the API gives this session, not the
@@ -37,7 +35,7 @@ export default class AppWrapper extends Component {
                     throw new Error(`/api/me answered ${response.status}`);
                 }
 
-                return response.json();
+                return response.json() as Promise<{role: string}>;
             })
             .then((me) => {
                 if (me) {
