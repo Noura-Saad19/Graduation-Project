@@ -18,13 +18,13 @@ const Navbar = () => {
         <img style={{ width:'122px'}}src={fpauslogo} />
         </NavLink>
         <NavMenu>
-        <NavLink to='/Login/AppWrapper'>
+        <NavLink to='/Login/AppWrapper' activeStyle>
             Dashboard
           </NavLink>
-        <NavLink to='/SendEmail/contact'>
+        <NavLink to='/SendEmail/contact' activeStyle>
             Send Email
           </NavLink>
-          <NavLink to='/about'>
+          <NavLink to='/about' activeStyle>
             About Us
           </NavLink>
           {/* Second Nav */}

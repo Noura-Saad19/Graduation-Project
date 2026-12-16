@@ -1,12 +1,13 @@
 import React from 'react'
 import { Component } from 'react';
 import Profile from "./profiles/profile";
-import Form from "./Login/Form";
+import Form from "./Login/Form.js";
 import { Route, Routes} from "react-router-dom";
 import './App.css';
 import QAreport from "./Reports/QAReport";
 import Deanreport from "./Reports/DeanReport";
 import QADashboard from "./Dashboards/QADashboard";
+import DoctorDashboard from "./Dashboards/DoctorDashboard";
 import EDashboard from "./Dashboards/EDashboard";
 import Contact from "./SendEmail/Contact";
 import Dean from "./Reports/Dean";

@@ -1,4 +1,3 @@
-import type {SidebarItem} from "./SidebarData";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
@@ -40,7 +39,7 @@ const DropdownLink = styled(Link)`
   }
 `;
   
-const SubMenu = ({ item }: {item: SidebarItem}) => {
+const SubMenu = ({ item }) => {
   const [subnav, setSubnav] = useState(false);
   
   const showSubnav = () => setSubnav(!subnav);
@@ -62,7 +61,7 @@ const SubMenu = ({ item }: {item: SidebarItem}) => {
         </div>
       </SidebarLink>
       {subnav &&
-        item.subNav?.map((item, index) => {
+        item.subNav.map((item, index) => {
           return (
             <DropdownLink to={item.path} key={index}>
               {item.icon}

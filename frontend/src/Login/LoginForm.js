@@ -2,26 +2,74 @@ import API_BASE, {ensureCsrfCookie} from '../api';
 import './LoginForm.css'
 import React, {useState} from 'react'
 import axios from 'axios';
-import type {DoctorCourse} from '../courses';
 import {Link, useNavigate} from 'react-router-dom';
 
+/* in Profile page :
+const {users} = useParams();
+    let history = useNavigate();
+
+    const usersss = localStorage.getItem('users');
+
+    const logout = () =>
+    {
+        localStorage.removeItem("users")
+        history.push("/");
+    }
+
+/*
+const LoginForm = () => {
+      const [email, setEmail] = React.useState('');
+      const [password, setPassword] = React.useState('');
+
+      async function login() {
+        let item = { email, password };
+        let result = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST',
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(item)
+        });
+        result = await result.json();
+        localStorage.setItem("users", JSON.stringify(result))
+      }
+
+
+/*function LoginForm (){
+  const [loginInput, setLogin] = useState({
+    email:'',
+    password:'',
+  });
+
+
+  const handleInput = (e) =>{
+    e.persist();
+    setLogin({...loginInput, [e.target.name]:e.target.value});
+  }
+
+  const loginSubmit = (e) =>{
+    e.perventDefault();
+
+
+    const data = {
+      email:loginInput.email,
+      password:loginInput.password,
+    }
+
+    axios.post(`${API_BASE}/api/login`,data).then(res => {
+
+    });
+  }
+*/
+//<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+// A hosted demo turns the buttons on with the build; the dev server always has
+// them because the API refuses the call unless the server's flag is on too.
 const DEMO_LOGIN = process.env.REACT_APP_DEMO_LOGIN === 'true'
     || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 
-type DemoRole = 'qa' | 'dean' | 'doctor';
-type LoginProps = {submitForm?: () => void};
-type SignedInProfile = {
-    id: number;
-    email: string;
-    name: string;
-    description: string | null;
-    master_degree: string | null;
-    graduation_year: number | null;
-    gender: string | null;
-};
-type LoginResponse = {user: SignedInProfile; Department: string | null; courses: DoctorCourse[]};
-
-const LoginForm = (_props: LoginProps) => {
+const LoginForm = () => {
 
     const [user, setUser] = useState({
         email: "",
@@ -42,14 +90,14 @@ const LoginForm = (_props: LoginProps) => {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const {email, password} = user;
-    const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const onInputChange = e => {
         setUser({...user, [e.target.name]: e.target.value});
     };
     const navigate = useNavigate();
 
     const [busy, setBusy] = useState(false);
 
-    const signIn = async (demo?: DemoRole) => {
+    const signIn = async (demo) => {
         setError('');
 
         if (!demo && user.email === '') {
@@ -71,20 +119,20 @@ const LoginForm = (_props: LoginProps) => {
             await ensureCsrfCookie();
 
             const response = demo
-                ? await axios.post<LoginResponse>(`${API_BASE}/api/login/demo`, {demo})
-                : await axios.post<LoginResponse>(`${API_BASE}/api/login`, {email, password});
+                ? await axios.post(`${API_BASE}/api/login/demo`, {demo})
+                : await axios.post(`${API_BASE}/api/login`, {email, password});
 
             // Nothing here is a credential. The session cookie is httpOnly, so
             // this page cannot read it and a script injected into the page has
             // nothing to take. What is stored is the profile the pages draw.
             localStorage.setItem("email", response.data.user.email);
             localStorage.setItem("drName", response.data.user.name);
-            localStorage.setItem("drId", String(response.data.user.id));
+            localStorage.setItem("drId", response.data.user.id);
             localStorage.setItem("Department", response.data.Department || "");
-            localStorage.setItem("Description", String(response.data.user.description));
-            localStorage.setItem("MasterDegree", String(response.data.user.master_degree));
-            localStorage.setItem("GraduationYear", String(response.data.user.graduation_year));
-            localStorage.setItem("Gender", String(response.data.user.gender));
+            localStorage.setItem("Description", response.data.user.description);
+            localStorage.setItem("MasterDegree", response.data.user.master_degree);
+            localStorage.setItem("GraduationYear", response.data.user.graduation_year);
+            localStorage.setItem("Gender", response.data.user.gender);
 
             // The courses this doctor teaches, which the doctor pages read.
             var c = [response.data.courses];
@@ -94,7 +142,7 @@ const LoginForm = (_props: LoginProps) => {
 
             navigate("/showProfile");
         } catch (error) {
-            const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+            const status = error.response && error.response.status;
 
             if (demo && status === 404) {
                 setError('The local demo is disabled or its data has not been imported.');

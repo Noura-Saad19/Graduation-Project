@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 //import './LoginForm.css';
 import './LoginForm.css'
-import LoginForm from './LoginForm';
+import LoginForm from './LoginForm.js';
 import fpauslogo from "../images/img-2.png";
 import Profile from "../profiles/profile";
 
