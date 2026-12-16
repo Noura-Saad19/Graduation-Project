@@ -81,6 +81,10 @@ Route::middleware(['auth:sanctum', VerifyDoctorPasswordSession::class])->group(f
         // A doctor is narrowed to their own courses, like every other read.
         Route::get('/Analysis/early-warning/terms',[\App\Http\Controllers\Analysis\EarlyWarningController::class,'terms']);
         Route::get('/Analysis/early-warning',[\App\Http\Controllers\Analysis\EarlyWarningController::class,'index']);
+
+        // How hard each kind of exam turned out to be, across the marks the
+        // warehouse holds. Nothing per question exists, and the page says so.
+        Route::get('/Analysis/exam-difficulty',[\App\Http\Controllers\Analysis\ExamDifficultyController::class,'index']);
     });
 
     // The whole college: every report, and the dashboards that count across all
