@@ -29,6 +29,10 @@ class Doctor extends Model
 
     public $timestamps = false;
 
+    // Never in an API response. The sign-in answer carries the whole doctor row,
+    // and the password hash and the old plain-text field were going out with it.
+    protected $hidden = ['password', 'old'];
+
 //    protected $connection = 'sqlsrv2';
 //    protected $table='doctors';
     protected $fillable = [
