@@ -18,6 +18,7 @@ export default class DoctorReport extends Component {
     constructor(props) {
         super(props);
         this.state = {
+        error: false,
             course:"",
             Courses:[]
         }
@@ -26,21 +27,39 @@ export default class DoctorReport extends Component {
 
 
     async handleClick(value) {
-        const Datas = {
-            course: value,
-        };
-        console.log(Datas);
+        try {
+            const Datas = {
+                course: value,
+            };
+            console.log(Datas);
 
-        const response= await axios.post(`${API_BASE}/api/Reports/DoctorReport`, Datas);
-        console.log(response);
-        this.setState({
-                Courses: response.data.data,
-                loading: false
-            });
-            console.log(response.data.data);
+            const response= await axios.post(`${API_BASE}/api/Reports/DoctorReport`, Datas);
+            console.log(response);
+            this.setState({
+                    Courses: response.data.data,
+                    loading: false
+                });
+                console.log(response.data.data);
+        } catch (e) {
+            this.setState({error: true, loading: false});
+        }
 
     }
     render(){
+
+        if (this.state.error) {
+            return (
+                <React.Fragment>
+                    <Navbar/>
+                    <div className="container">
+                        <div className="chart-state chart-state--failed">
+                            This report could not be loaded. Check that the API is running, then reload the page.
+                        </div>
+                    </div>
+                    <Navbar2/>
+                </React.Fragment>
+            );
+        }
 
         if (this.state.loading) {
             return <h4>Loading Data...</h4>
