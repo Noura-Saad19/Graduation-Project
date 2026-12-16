@@ -17,6 +17,7 @@ export default function Doctor() {
             <Navbar/>
             <main className="page-shell">
                 <PageIntro
+                    k="reports.index"
                     title="Course reports"
                     summary="Three reports about one course at a time: how it was taught, whether attendance shows up in the marks, and where its students come from. Pick the course on the report's own page. A doctor sees only the courses they teach; the quality office and the dean see every course."
                     takeaway="Each card answers a different question about the same course, so open the one that matches what you are asking rather than all three."
