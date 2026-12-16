@@ -7,6 +7,11 @@ export const Nav = styled.nav`
   display: flex;
   justify-content: space-between;
   padding: 0.5rem calc((100vw - 1000px) / 2);
+  /* The sidebar is fixed over the left 250px of the page, and this bar was
+     measuring its own padding from the full viewport, so the logo started
+     underneath the sidebar and came out clipped. Measure the width that is
+     left once the sidebar has taken its share. */
+  padding-left: max(1rem, calc(250px + (100vw - 1250px) / 2));
   z-index: 10;
 `;
 

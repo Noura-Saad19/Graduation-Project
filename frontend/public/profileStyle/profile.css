@@ -19,32 +19,36 @@ body {
   margin-bottom: 0.2rem;
 }
 
+/* The cover, the avatar and the name are one block: the avatar and the name are
+   placed against the cover rather than against the page, so they stay on it at
+   any window size instead of drifting down over the About section. */
+.profile-header{
+  position: relative;
+}
 .user_profile{
-  display:flex;
-  justify-content:left; 
-  height:25%;
-  width:13%;
-  margin-top:15%; 
   position:absolute;
-  margin-left:4%;
-  border-style:solid;
-  border-color:white;
-  border-width:100%;
+  left:4%;
+  bottom:24px;
+  width:13%;
+  height:auto;
+  border:6px solid white;
   border-radius: 10px;
+  background: white;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
 }
 .user_name{
-  display:flex;
-  justify-content:left; 
-  margin-top:19%; 
   position:absolute;
-  margin-left:19%;
+  left:19%;
+  bottom:70px;
+  margin:0;
   color: white;
+  text-shadow: 0 1px 3px rgba(0,0,0,.6);
 }
 .user_role{
-  display:flex;
-  justify-content:left; 
-  margin-top:21%; 
   position:absolute;
-  margin-left:19%;
+  left:19%;
+  bottom:44px;
+  margin:0;
   color: white;
+  text-shadow: 0 1px 3px rgba(0,0,0,.6);
 }
