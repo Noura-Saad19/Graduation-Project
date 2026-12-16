@@ -1,3 +1,5 @@
+import type {ChartStatus, MetricsPayload, MetricValue} from "./chartTypes";
+import type {NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import {PieChart, Pie, Cell,
@@ -6,8 +8,10 @@ import {PieChart, Pie, Cell,
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 
-export default class Chart24E extends Component {
-    state = {
+type Chart24EState = ChartStatus & {StudentPerformance: MetricValue; DoctorPerformance: MetricValue};
+
+export default class Chart24E extends Component<NoProps, Chart24EState> {
+    state: Chart24EState = {
         error: false,
         StudentPerformance: [],
         DoctorPerformance: [],
@@ -17,12 +21,12 @@ export default class Chart24E extends Component {
 
     async componentDidMount() {
         try {
-            const res = await axios.get(`${API_BASE}/api/Dashboard/studentPerformance`);
-            const res2 = await axios.get(`${API_BASE}/api/Dashboard/doctorPerformance`);
+            const res = await axios.get<MetricsPayload<"StudentPerformance">>(`${API_BASE}/api/Dashboard/studentPerformance`);
+            const res2 = await axios.get<MetricsPayload<"DoctorPerformance">>(`${API_BASE}/api/Dashboard/doctorPerformance`);
 
             this.setState({
-                StudentPerformance: Number.parseInt(res.data.StudentPerformance[0].StudentPerformance, 10),
-                DoctorPerformance: Number.parseInt(res2.data.DoctorPerformance[0].DoctorPerformance, 10),
+                StudentPerformance: Number.parseInt(String(res.data.StudentPerformance[0].StudentPerformance), 10),
+                DoctorPerformance: Number.parseInt(String(res2.data.DoctorPerformance[0].DoctorPerformance), 10),
                 loading: false
             });
         } catch (e) {
@@ -69,7 +73,7 @@ export default class Chart24E extends Component {
                         cx={140}
                         cy={100}
                         startAngle={60}
-                        endAngle={this.state.StudentPerformance}
+                        endAngle={Number(this.state.StudentPerformance)}
                         innerRadius={60}
                         outerRadius={80}
                         fill="#8884d8"
@@ -85,7 +89,7 @@ export default class Chart24E extends Component {
                         cx={370}
                         cy={100}
                         startAngle={15}
-                        endAngle={this.state.DoctorPerformance}
+                        endAngle={Number(this.state.DoctorPerformance)}
                         innerRadius={60}
                         outerRadius={80}
                         fill="#8884d8"
