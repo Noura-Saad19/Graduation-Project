@@ -24,7 +24,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // An expired token stops working on its own, but its row stays in
+        // personal_access_tokens. This removes the rows a day after they expire,
+        // and it says nothing when no expiration is configured.
+        $schedule->command('sanctum:prune-expired --hours=24')->daily();
     }
 
     /**
