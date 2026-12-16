@@ -224,6 +224,22 @@ address. The front end is a static build, so `npm run build` and upload
 no authentication), the five `...Count` dashboard routes above, and anything
 depending on files in `storage/` staying writable between deploys.
 
+### Report cache and queue (local/XAMPP)
+
+The default first page of the QA, year performance and failed-student reports,
+plus the dean and average-year summaries, are cached for 10 minutes. Other
+page sizes, later pages and full exports are not cached. A successful warehouse
+import invalidates these results and queues a job to warm the cache again.
+
+Use `CACHE_DRIVER=file` and `QUEUE_CONNECTION=database` in the Laravel `.env`.
+No Redis or extra service is needed. From `backend/GraduationProjectLaravel`,
+run `php artisan migrate` to create the `jobs` table, then run
+`php artisan queue:work` in a separate XAMPP shell to process jobs. Without a
+worker, reports still work: the first request fills the cache. To warm it
+manually after an out-of-band edit, run `php artisan cache:clear` followed by
+`php artisan reports:warm`. Existing setups with `QUEUE_CONNECTION=sync` run
+warm-up inline during the import instead.
+
 ### The data
 
 The repository carries no dataset. Everything the application reads is produced by `Dataset/generate.py`, which is the only place that says what the data looks like. The people in it are not real: names are built from a first and last name list, every student's address is `first.last@gmail.com`, ids run in sequence, and GPAs are continuous between 1.000 and 3.999 with no two students alike.

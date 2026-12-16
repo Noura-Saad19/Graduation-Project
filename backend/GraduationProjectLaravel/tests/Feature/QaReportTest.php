@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\ReportCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -110,6 +111,25 @@ class QaReportTest extends TestCase
             'year' => 2019,
             'credit_hours' => 3,
         ], $response->json('Students.0'));
+    }
+
+    public function test_the_default_page_stays_the_same_until_the_cache_is_invalidated(): void
+    {
+        $this->seedWarehouse();
+        $token = $this->signIn();
+        $url = '/api/Reports/QaReport';
+        $first = $this->as($token)->getJson($url)->assertOk()->assertJsonPath('total', 2);
+
+        DB::table('student_facts')->where('student_id', 20210001)->update(['final_work' => 60]);
+
+        $this->as($token)->getJson($url)->assertOk()->assertExactJson($first->json());
+        $this->as($token)->getJson($url.'?per_page=1')->assertOk()->assertJsonPath('total', 1);
+
+        ReportCache::flush();
+
+        $this->as($token)->getJson($url)->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('Students.0.full_name', 'Nada Kamal');
     }
 
     public function test_the_page_it_was_asked_for_is_the_page_it_answers(): void

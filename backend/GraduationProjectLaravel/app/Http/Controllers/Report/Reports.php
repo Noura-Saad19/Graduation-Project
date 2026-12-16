@@ -13,6 +13,7 @@ use App\Http\Resources\YearPerformanceRowResource;
 use App\Models\Course;
 use App\Models\StudentFactTable;
 use App\Queries\QaReportQuery;
+use App\Support\ReportCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -107,22 +108,32 @@ class Reports extends Controller
                     and student_facts.course_id = courses.id
                     and times.year = ?';
 
-        $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
+        $compute = function () use ($from, $year, $perPage, $offset) {
+            $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
 
-        $data = \DB::select('select courses.name AS course_name, times.year,
+            $data = \DB::select('select courses.name AS course_name, times.year,
                                      year_work + final_work AS student_performance,
                                      ta_score * 100 AS ta_performance,
                                      doctor_score * 100 AS dr_performance' . $from . '
                               order by courses.name
                               limit ? offset ?', [$year, $perPage, $offset]);
 
-        return ['data' => YearPerformanceRowResource::collection($data), 'meta' => $this->pageMeta($total, $page, $perPage)];
+            return ['total' => $total, 'rows' => $data];
+        };
+
+        $cached = $page === 1 && $perPage === 50
+            ? ReportCache::remember('year:' . $year, $compute)
+            : $compute();
+
+        return ['data' => YearPerformanceRowResource::collection($cached['rows']),
+            'meta' => $this->pageMeta($cached['total'], $page, $perPage)];
     }
 
     public function DeanReport()
     {
 
-        $data = \DB::select('select
+        $data = ReportCache::remember('dean', function () {
+            return \DB::select('select
        doctors.name AS doctor_name,courses.name AS course_name,times.year,AVG(student_facts.final_work+student_facts.year_work) as AverageOfGrades
        from student_facts,courses,doctors,times
        where
@@ -130,6 +141,7 @@ class Reports extends Controller
              student_facts.course_id=courses.id and
              student_facts.time_id=times.id
        group by doctors.name,courses.name,times.year ;');
+        });
 
 
         return response()->json([
@@ -181,11 +193,13 @@ class Reports extends Controller
             return $this->noSuchYear($year);
         }
 
-        $data = \DB::select('select AVG(doctor_score)*100 AS dr_score ,AVG(ta_score)*100 AS ta_score ,times.year
+        $data = ReportCache::remember('average-year:' . $reportYear, function () use ($reportYear) {
+            return \DB::select('select AVG(doctor_score)*100 AS dr_score ,AVG(ta_score)*100 AS ta_score ,times.year
 from student_facts, times
 where  student_facts.time_id=times.id and
 times.year=?
 group by times.year', [$reportYear]);
+        });
 
         return response()->json([
             'status' => 200,
@@ -314,15 +328,24 @@ group by courses.name');
                   where student_facts.final_work + student_facts.year_work < 50
                     and times.year = ?';
 
-        $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
+        $compute = function () use ($from, $year, $perPage, $offset) {
+            $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
 
-        $data = \DB::select('select students.full_name,
+            $data = \DB::select('select students.full_name,
                                      student_facts.final_work + student_facts.year_work AS final_grade,
                                      courses.name AS course_name, times.year, courses.credit_hours' . $from . '
                               order by courses.name, students.full_name
                               limit ? offset ?', [$year, $perPage, $offset]);
 
-        return ['data' => FailedStudentRowResource::collection($data), 'meta' => $this->pageMeta($total, $page, $perPage)];
+            return ['total' => $total, 'rows' => $data];
+        };
+
+        $cached = $page === 1 && $perPage === 50
+            ? ReportCache::remember('failed:' . $year, $compute)
+            : $compute();
+
+        return ['data' => FailedStudentRowResource::collection($cached['rows']),
+            'meta' => $this->pageMeta($cached['total'], $page, $perPage)];
     }
 
     /**
