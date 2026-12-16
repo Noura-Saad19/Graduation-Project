@@ -12,23 +12,43 @@ use Illuminate\Support\Facades\DB;
 class Reports extends Controller
 {
 
-    public function QaReport()
+    /**
+     * The failing student records, a page at a time.
+     *
+     * The whole set is about 25,000 rows and 2.6 MB, which is a long wait on a
+     * slow connection and more than a browser needs at once. The page size and
+     * the page number come from the query string; the answer carries the total so
+     * the page can say where it is and how far it goes.
+     */
+    public function QaReport(Request $request)
     {
+        $perPage = (int) $request->input('per_page', 50);
+        $perPage = max(1, min(200, $perPage));
+        $page = max(1, (int) $request->input('page', 1));
 
-        $data = \DB::select('select
-       students.FullName,studentfacttables.FinalWork+studentfacttables.YearWork AS FinalGrade,courses.CourseName,time.Year,courses.CreditHours
-       from studentfacttables,students,time,courses,exams
-       where
-             studentfacttables.StudentID=students.StudentID and
-             studentfacttables.CourseID=courses.CID and
-             studentfacttables.examID=exams.examID and
-             studentfacttables.TimeID=time.TimeID and
-             studentfacttables.FinalWork+studentfacttables.YearWork < 50
-       order by courses.CourseName, students.FullName;');
+        $from = 'from studentfacttables, students, time, courses, exams
+                 where studentfacttables.StudentID = students.StudentID
+                   and studentfacttables.CourseID = courses.CID
+                   and studentfacttables.examID = exams.examID
+                   and studentfacttables.TimeID = time.TimeID
+                   and studentfacttables.FinalWork + studentfacttables.YearWork < 50';
+
+        $total = (int) DB::selectOne('select count(*) as total '.$from)->total;
+
+        $data = DB::select('select students.FullName,
+                                   studentfacttables.FinalWork + studentfacttables.YearWork AS FinalGrade,
+                                   courses.CourseName, time.Year, courses.CreditHours
+                            '.$from.'
+                            order by courses.CourseName, students.FullName
+                            limit ? offset ?', [$perPage, ($page - 1) * $perPage]);
 
         return response()->json([
             'status' => 200,
             'Students' => $data,
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'last_page' => max(1, (int) ceil($total / $perPage)),
         ]);
     }
 
