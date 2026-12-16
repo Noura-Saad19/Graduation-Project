@@ -62,8 +62,9 @@ class RoleAccessTest extends TestCase
 
         foreach ([
             '/api/Reports/DeanReport',
-            '/api/Reports/Year2017',
-            '/api/Reports/FailedStudent2019',
+            '/api/Reports/year/2017',
+            '/api/Reports/average-year/2019',
+            '/api/Reports/failed-students/2019',
             '/api/Dashboard/getStudentsCount',
             '/api/Dashboard/averageGPA',
         ] as $path) {

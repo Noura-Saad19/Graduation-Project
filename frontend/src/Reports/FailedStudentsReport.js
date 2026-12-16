@@ -1,40 +1,57 @@
 import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
+import PropTypes from "prop-types";
 import Table from 'react-bootstrap/Table'
 import ServerPager from "../components/ServerPager";
 import Navbar from "../Navbar/Horizontal/Navbar";
-import {Route, Routes} from "react-router-dom";
+import {Route, Routes, useParams} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
+import {REPORT_YEARS} from "../reports";
 
-export default class FailedStudent2021 extends Component {
+/**
+ * One year of the failing-students report.
+ *
+ * The six FailedStudent20xx pages were six copies of this file that differed in
+ * the class name, the address they asked for and one column heading. The year is
+ * the only thing that changes, so it is the prop, and the API answers the same
+ * field names for every year.
+ *
+ *     <FailedStudentsReport year={2019}/>
+ *     /Reports/FailedStudents/2019   (FailedStudentsReportPage, below)
+ */
+export default class FailedStudentsReport extends Component {
+    static propTypes = {
+        year: PropTypes.oneOf(REPORT_YEARS).isRequired,
+    };
+
     state = {
         error: false,
         page: 1,
         perPage: 50,
         total: 0,
         lastPage: 1,
-        Students: [],
+        students: [],
         loading: true
-
     }
+
     async componentDidMount() {
         await this.load();
     }
 
     async load(page) {
         try {
-            const res = await axios.get(`${API_BASE}/api/Reports/FailedStudent2021`, {
+            const res = await axios.get(`${API_BASE}/api/Reports/failed-students/${this.props.year}`, {
                 params: {page: page || this.state.page, per_page: this.state.perPage},
             });
             if (res.status === 200) {
                 this.setState({
-                    Students: res.data.Students,
+                    students: res.data.students || [],
                     total: res.data.total || 0,
                     page: res.data.page || 1,
                     lastPage: res.data.last_page || 1,
@@ -47,6 +64,7 @@ export default class FailedStudent2021 extends Component {
             this.setState({error: true, loading: false});
         }
     }
+
     render() {
         if (this.state.error) {
             return (
@@ -84,23 +102,21 @@ export default class FailedStudent2021 extends Component {
                                     <th>Full Name</th>
                                     <th>Failed Course</th>
                                     <th className="text-end">Final Grade</th>
-                                    {/*<th className="text-end">Year</th>*/}
                                     <th className="text-end">Hours</th>
                                 </tr>
                                 </thead>
                                 <tbody>
 
                                 {
-                                    this.state.Students.map((item) =>
-                                        <>
+                                    this.state.students.map((item) =>
+                                        <React.Fragment key={item.full_name + item.course_name}>
                                             <tr>
                                                 <td>{item.full_name}</td>
                                                 <td>{item.course_name}</td>
-                                                <td className="text-end">{item.FinalGrade}</td>
-                                                {/*<td className="text-end">{item.Year}</td>*/}
+                                                <td className="text-end">{item.final_grade}</td>
                                                 <td className="text-end">{item.credit_hours}</td>
                                             </tr>
-                                        </>
+                                        </React.Fragment>
                                     )
 
                                 }
@@ -123,4 +139,13 @@ export default class FailedStudent2021 extends Component {
             </React.Fragment>
         );
     }
+}
+
+/**
+ * The page at /Reports/FailedStudents/:year: the year comes from the address.
+ */
+export function FailedStudentsReportPage() {
+    const {year} = useParams();
+
+    return <FailedStudentsReport year={Number(year)}/>;
 }

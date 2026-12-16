@@ -5,10 +5,12 @@ namespace App\Http\Resources;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One row of a per-year failing-students report (Reports::FailedStudent20xx).
+ * One row of a per-year failing-students report (Reports::failedStudents).
  *
- * Same columns as the failing-students report, stated explicitly here so a
- * change to the query cannot quietly change the response shape.
+ * The same columns the QA report answers with, stated explicitly here so a
+ * change to the query cannot quietly change the response shape. The mark is
+ * "final_grade", the sum of the year work and the final exam, named for what it
+ * holds rather than for the column it used to be read as.
  */
 class FailedStudentRowResource extends JsonResource
 {
@@ -16,7 +18,7 @@ class FailedStudentRowResource extends JsonResource
     {
         return [
             'full_name' => $this->full_name,
-            'FinalGrade' => $this->FinalGrade,
+            'final_grade' => $this->final_grade,
             'course_name' => $this->course_name,
             'year' => $this->year,
             'credit_hours' => $this->credit_hours,

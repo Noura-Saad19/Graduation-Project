@@ -11,7 +11,7 @@ import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
-// FinalGrade is final_work + year_work, a sum of two numeric columns, so it can
+// final_grade is final_work + year_work, a sum of two numeric columns, so it can
 // come back with a decimal part. Show whole marks as whole numbers.
 const formatGrade = (grade) => {
     const value = Number(grade);
@@ -111,7 +111,7 @@ export default class QAReport extends Component {
                                 <tr>
                                     <td>{item.full_name}</td>
                                     <td>{item.course_name}</td>
-                                    <td className="text-end">{formatGrade(item.FinalGrade)}</td>
+                                    <td className="text-end">{formatGrade(item.final_grade)}</td>
                                     <td className="text-end">{item.year}</td>
                                     <td className="text-end">{item.credit_hours}</td>
                                 </tr>

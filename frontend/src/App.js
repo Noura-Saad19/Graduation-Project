@@ -13,19 +13,9 @@ import Contact from "./SendEmail/Contact";
 import Dean from "./Reports/Dean";
 import Doctor from "./Reports/Doctor";
 import QA from "./Reports/QA";
-import Year2017 from "./Reports/Year2017";
-import Year2018 from "./Reports/Year2018";
-import Year2019 from "./Reports/Year2019";
-import Year2020 from "./Reports/Year2020";
-import Year2021 from "./Reports/Year2021";
-import Year2022 from "./Reports/Year2022";
+import {YearReportPage} from "./Reports/YearReport";
+import {FailedStudentsReportPage} from "./Reports/FailedStudentsReport";
 import FailedStudent from "./Reports/FailedStudent";
-import FailedStudent2017 from "./Reports/FailedStudent2017";
-import FailedStudent2018 from "./Reports/FailedStudent2018";
-import FailedStudent2019 from "./Reports/FailedStudent2019";
-import FailedStudent2020 from "./Reports/FailedStudent2020";
-import FailedStudent2021 from "./Reports/FailedStudent2021";
-import FailedStudent2022 from "./Reports/FailedStudent2022";
 import Logout from "./Logout";
 import AppWrapper from "./Login/AppWrapper";
 import CourseByManyDoctors from "./Reports/CourseByManyDoctors";
@@ -53,20 +43,13 @@ class App extends Component {
             <Route path="/showProfile" element={ <Profile/> } />
             <Route path="/Reports/QAReport" element={ <QAreport/> } />
             <Route path="/Reports/DeanReport" element={ <Deanreport/> } />
-            <Route path="/Reports/Year2017" element={ <Year2017/> } />
-            <Route path="/Reports/Year2018" element={ <Year2018/> } />
-            <Route path="/Reports/Year2019" element={ <Year2019/> } />
-            <Route path="/Reports/Year2020" element={ <Year2020/> } />
-            <Route path="/Reports/Year2021" element={ <Year2021/> } />
-            <Route path="/Reports/Year2022" element={ <Year2022/> } />
+            {/* One page per report, the year in the address: /Reports/Year/2019,
+                /Reports/FailedStudents/2019. They used to be twelve pages, six
+                copies of each. */}
+            <Route path="/Reports/Year/:year" element={ <YearReportPage/> } />
 
             <Route path="/Reports/FailedStudent" element={ <FailedStudent/> } />
-            <Route path="/Reports/FailedStudent2017" element={ <FailedStudent2017/> } />
-            <Route path="/Reports/FailedStudent2018" element={ <FailedStudent2018/> } />
-            <Route path="/Reports/FailedStudent2019" element={ <FailedStudent2019/> } />
-            <Route path="/Reports/FailedStudent2020" element={ <FailedStudent2020/> } />
-            <Route path="/Reports/FailedStudent2021" element={ <FailedStudent2021/> } />
-            <Route path="/Reports/FailedStudent2022" element={ <FailedStudent2022/> } />
+            <Route path="/Reports/FailedStudents/:year" element={ <FailedStudentsReportPage/> } />
             <Route path="/Reports/CourseByManyDoctors" element={ <CourseByManyDoctors/> } />
 
             <Route path="/Reports/relationExam" element={ <RelationExam/> } />

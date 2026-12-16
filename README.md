@@ -51,8 +51,8 @@ it computes.*
 ## Running it
 
 The system is two halves: a Laravel API in `backend/GraduationProjectLaravel` and a
-React front end in `frontend`. The API answers 55 report and dashboard queries
-against a data warehouse; the front end draws them.
+React front end in `frontend`. The API answers every report and dashboard query
+the faculty asked for, against a data warehouse; the front end draws them.
 
 ### What you need
 
