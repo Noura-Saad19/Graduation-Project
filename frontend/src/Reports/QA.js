@@ -9,6 +9,16 @@ import {Report1, Report2} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import { Card} from "react-bootstrap";
+import {REPORT_YEARS} from "../reports";
+
+// The report cards go three to a row, the way this page has always laid them out.
+const inRowsOfThree = (years) => {
+    const rows = [];
+    for (let i = 0; i < years.length; i += 3) {
+        rows.push(years.slice(i, i + 3));
+    }
+    return rows;
+};
 
 export default class QA extends Component {
     render(){
@@ -21,159 +31,44 @@ export default class QA extends Component {
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
-                    <div className="row">
-
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title >Faculty's Performance in 2017 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you Faculty's Performance in 2017
-                                    </Card.Text>
-                                    <a href="/Reports/Year2017" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
+                    {inRowsOfThree(REPORT_YEARS).map((years, row) => (
+                        <div className="row" key={'performance-' + row}>
+                            {years.map(year => (
+                                <div className="col-sm-3 pt-5" key={year}>
+                                    <Card style={{ width: '20rem' }}>
+                                        <Card.Img variant="top" src="../images/doctor.jpg" />
+                                        <Card.Body>
+                                            <Card.Title >Faculty's Performance in {year} </Card.Title>
+                                            <Card.Text>
+                                                This Report will show you Faculty's Performance in {year}
+                                            </Card.Text>
+                                            <a href={'/Reports/Year/' + year}
+                                               className="btn btn-primary stretched-link">Show</a>
+                                        </Card.Body>
+                                    </Card>
+                                </div>
+                            ))}
                         </div>
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title >Faculty's Performance in 2018 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you Faculty's Performance in 2018
-                                    </Card.Text>
-                                    <a href="/Reports/Year2018" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
+                    ))}
+                    {inRowsOfThree(REPORT_YEARS).map((years, row) => (
+                        <div className="row" key={'failed-' + row}>
+                            {years.map(year => (
+                                <div className="col-sm-3 pt-5" key={year}>
+                                    <Card style={{ width: '20rem' }}>
+                                        <Card.Img variant="top" src="../images/doctor.jpg" />
+                                        <Card.Body>
+                                            <Card.Title>Failed Students In {year} </Card.Title>
+                                            <Card.Text>
+                                                This Report will show you the Failed Students In {year} and their grades
+                                            </Card.Text>
+                                            <a href={'/Reports/FailedStudents/' + year}
+                                               className="btn btn-primary stretched-link">Show</a>
+                                        </Card.Body>
+                                    </Card>
+                                </div>
+                            ))}
                         </div>
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title >Faculty's Performance in 2019 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you Faculty's Performance in 2019
-                                    </Card.Text>
-                                    <a href="/Reports/Year2019" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                    </div>
-                    <div className="row">
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title >Faculty's Performance in 2020 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you Faculty's Performance in 2020
-                                    </Card.Text>
-                                    <a href="/Reports/Year2020" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title >Faculty's Performance in 2021 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you Faculty's Performance in 2021
-                                    </Card.Text>
-                                    <a href="/Reports/Year2021" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title >Faculty's Performance in 2022 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you Faculty's Performance in 2022
-                                    </Card.Text>
-                                    <a href="/Reports/Year2022" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                    </div>
-                    <div className="row">
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title>Failed Students In 2017 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you the a Failed Students In 2017 and their grades
-                                    </Card.Text>
-                                    <a href="/Reports/FailedStudent2017" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title>Failed Students In 2018 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you the a Failed Students In 2018 and their grades
-                                    </Card.Text>
-                                    <a href="/Reports/FailedStudent2018" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title>Failed Students In 2019 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you the a Failed Students In 2019 and their grades
-                                    </Card.Text>
-                                    <a href="/Reports/FailedStudent2019" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                    </div>
-                    <div className="row">
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title>Failed Students In 2020 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you the a Failed Students In 2020 and their grades
-                                    </Card.Text>
-                                    <a href="/Reports/FailedStudent2020" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title>Failed Students In 2021 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you the a Failed Students In 2021 and their grades
-                                    </Card.Text>
-                                    <a href="/Reports/FailedStudent2021" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                        <div className="col-sm-3 pt-5">
-                            <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
-                                <Card.Body>
-                                    <Card.Title>Failed Students In 2022 </Card.Title>
-                                    <Card.Text>
-                                        This Report will show you the a Failed Students In 2022 and their grades
-                                    </Card.Text>
-                                    <a href="/Reports/FailedStudent2020" className="btn btn-primary stretched-link">Show</a>
-                                </Card.Body>
-                            </Card>
-                        </div>
-                    </div>
+                    ))}
                     <div className="row">
                         <div className="col-sm-3 pt-5">
                             <Card style={{ width: '20rem' }}>
