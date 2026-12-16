@@ -52,6 +52,48 @@ class Reports extends Controller
         ]);
     }
 
+    // The page window every paged report takes from the query string.
+    private function pageWindow(Request $request)
+    {
+        $perPage = (int) $request->input('per_page', 50);
+        $perPage = max(1, min(200, $perPage));
+        $page = max(1, (int) $request->input('page', 1));
+
+        return [$perPage, $page, ($page - 1) * $perPage];
+    }
+
+    private function pageMeta($total, $page, $perPage)
+    {
+        return [
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'last_page' => max(1, (int) ceil($total / $perPage)),
+        ];
+    }
+
+    // One year's performance rows, a page at a time.
+    private function yearPerformance($year, Request $request)
+    {
+        [$perPage, $page, $offset] = $this->pageWindow($request);
+
+        $from = ' from studentfacttables, time, courses
+                  where studentfacttables.TimeID = time.TimeID
+                    and studentfacttables.CourseID = courses.CID
+                    and time.Year = ?';
+
+        $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
+
+        $data = \DB::select('select courses.CourseName, time.Year,
+                                     YearWork + FinalWork AS StudentPerformanceIn' . $year . ',
+                                     TaScore * 100 AS TAPerformanceIn' . $year . ',
+                                     DrScore * 100 AS DRPerformanceIn' . $year . $from . '
+                              order by courses.CourseName
+                              limit ? offset ?', [$year, $perPage, $offset]);
+
+        return ['data' => $data, 'meta' => $this->pageMeta($total, $page, $perPage)];
+    }
+
     public function DeanReport()
     {
 
@@ -71,94 +113,64 @@ class Reports extends Controller
         ]);
     }
 
-    public function Year2017()
+    public function Year2017(Request $request)
     {
+        $result = $this->yearPerformance(2017, $request);
 
-        $data = \DB::select('SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2017,
-        TaScore*100 AS TAPerformanceIn2017,DrScore*100 AS DRPerformanceIn2017
-        FROM studentfacttables,time,courses
-        where  studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID and time.Year=2017 ; ');
-
-
-        return response()->json([
+        return response()->json(array_merge([
             'status' => 200,
-            'Year2017' => $data,
-        ]);
+            'Year2017' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function Year2018()
+    public function Year2018(Request $request)
     {
+        $result = $this->yearPerformance(2018, $request);
 
-        $data = \DB::select('    SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2018,
-TaScore*100 AS TAPerformanceIn2018,DrScore*100 AS DRPerformanceIn2018
-FROM studentfacttables,time,courses
-where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2018');
-
-
-        return response()->json([
+        return response()->json(array_merge([
             'status' => 200,
-            'Year2018' => $data,
-        ]);
+            'Year2018' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function Year2019()
+    public function Year2019(Request $request)
     {
+        $result = $this->yearPerformance(2019, $request);
 
-        $data = \DB::select('SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2019,
-TaScore*100 AS TAPerformanceIn2019,DrScore*100 AS DRPerformanceIn2019
-FROM studentfacttables,time,courses
-where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2019');
-
-
-        return response()->json([
+        return response()->json(array_merge([
             'status' => 200,
-            'Year2019' => $data,
-        ]);
+            'Year2019' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function Year2020()
+    public function Year2020(Request $request)
     {
+        $result = $this->yearPerformance(2020, $request);
 
-        $data = \DB::select('SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2020,
-TaScore*100 AS TAPerformanceIn2020,DrScore*100 AS DRPerformanceIn2020
-FROM studentfacttables,time,courses
-where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2020');
-
-
-        return response()->json([
+        return response()->json(array_merge([
             'status' => 200,
-            'Year2020' => $data,
-        ]);
+            'Year2020' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function Year2021()
+    public function Year2021(Request $request)
     {
+        $result = $this->yearPerformance(2021, $request);
 
-        $data = \DB::select('SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2021,
-TaScore*100 AS TAPerformanceIn2021,DrScore*100 AS DRPerformanceIn2021
-FROM studentfacttables,time,courses
-where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2021');
-
-
-        return response()->json([
+        return response()->json(array_merge([
             'status' => 200,
-            'Year2021' => $data,
-        ]);
+            'Year2021' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function Year2022()
+    public function Year2022(Request $request)
     {
+        $result = $this->yearPerformance(2022, $request);
 
-        $data = \DB::select('SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2022,
-TaScore*100 AS TAPerformanceIn2022,DrScore*100 AS DRPerformanceIn2022
-FROM studentfacttables,time,courses
-where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2022');
-
-
-        return response()->json([
+        return response()->json(array_merge([
             'status' => 200,
-            'Year2022' => $data,
-        ]);
+            'Year2022' => $result['data'],
+        ], $result['meta']));
     }
 
     public function AverageYear2017()
@@ -277,69 +289,86 @@ group by courses.CourseName');
     // final exam is the mark out of 100, and 50 is the pass line the reports
     // were written against. CourseSuccess cannot be used for this - it is set
     // without reference to the mark, so it lists students who passed.
-    private function failedStudentsOfYear($year)
+    private function failedStudentsOfYear($year, Request $request)
     {
-        return \DB::select('select
-       students.FullName,
-       studentfacttables.FinalWork + studentfacttables.YearWork AS FinalGrade,
-       courses.CourseName,
-       time.Year,
-       courses.CreditHours
-       from studentfacttables
-       inner join students on students.StudentID = studentfacttables.StudentID
-       inner join courses on courses.CID = studentfacttables.CourseID
-       inner join time on time.TimeID = studentfacttables.TimeID
-       where studentfacttables.FinalWork + studentfacttables.YearWork < 50
-       and time.Year = ?
-       order by courses.CourseName, students.FullName', [$year]);
+        [$perPage, $page, $offset] = $this->pageWindow($request);
+
+        $from = ' from studentfacttables
+                  inner join students on students.StudentID = studentfacttables.StudentID
+                  inner join courses on courses.CID = studentfacttables.CourseID
+                  inner join time on time.TimeID = studentfacttables.TimeID
+                  where studentfacttables.FinalWork + studentfacttables.YearWork < 50
+                    and time.Year = ?';
+
+        $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
+
+        $data = \DB::select('select students.FullName,
+                                     studentfacttables.FinalWork + studentfacttables.YearWork AS FinalGrade,
+                                     courses.CourseName, time.Year, courses.CreditHours' . $from . '
+                              order by courses.CourseName, students.FullName
+                              limit ? offset ?', [$year, $perPage, $offset]);
+
+        return ['data' => $data, 'meta' => $this->pageMeta($total, $page, $perPage)];
     }
 
-    public function FailedStudent2017()
+    public function FailedStudent2017(Request $request)
     {
-        return response()->json([
+        $result = $this->failedStudentsOfYear(2017, $request);
+
+        return response()->json(array_merge([
             'status' => 200,
-            'Students' => $this->failedStudentsOfYear(2017),
-        ]);
+            'Students' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function FailedStudent2018()
+    public function FailedStudent2018(Request $request)
     {
-        return response()->json([
+        $result = $this->failedStudentsOfYear(2018, $request);
+
+        return response()->json(array_merge([
             'status' => 200,
-            'Students' => $this->failedStudentsOfYear(2018),
-        ]);
+            'Students' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function FailedStudent2019()
+    public function FailedStudent2019(Request $request)
     {
-        return response()->json([
+        $result = $this->failedStudentsOfYear(2019, $request);
+
+        return response()->json(array_merge([
             'status' => 200,
-            'Students' => $this->failedStudentsOfYear(2019),
-        ]);
+            'Students' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function FailedStudent2020()
+    public function FailedStudent2020(Request $request)
     {
-        return response()->json([
+        $result = $this->failedStudentsOfYear(2020, $request);
+
+        return response()->json(array_merge([
             'status' => 200,
-            'Students' => $this->failedStudentsOfYear(2020),
-        ]);
+            'Students' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function FailedStudent2021()
+    public function FailedStudent2021(Request $request)
     {
-        return response()->json([
+        $result = $this->failedStudentsOfYear(2021, $request);
+
+        return response()->json(array_merge([
             'status' => 200,
-            'Students' => $this->failedStudentsOfYear(2021),
-        ]);
+            'Students' => $result['data'],
+        ], $result['meta']));
     }
 
-    public function FailedStudent2022()
+    public function FailedStudent2022(Request $request)
     {
-        return response()->json([
+        $result = $this->failedStudentsOfYear(2022, $request);
+
+        return response()->json(array_merge([
             'status' => 200,
-            'Students' => $this->failedStudentsOfYear(2022),
-        ]);
+            'Students' => $result['data'],
+        ], $result['meta']));
     }
 
     public function getAllCourses(){

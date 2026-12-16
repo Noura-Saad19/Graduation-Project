@@ -2,7 +2,7 @@ import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
-import PagedTable from "../components/PagedTable";
+import ServerPager from "../components/ServerPager";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -15,25 +15,37 @@ import DoctorDashboard from "../Dashboards/DoctorDashboard";
 export default class FailedStudent2018 extends Component {
     state = {
         error: false,
+        page: 1,
+        perPage: 50,
+        total: 0,
+        lastPage: 1,
         Students: [],
         loading: true
 
     }
     async componentDidMount() {
+        await this.load();
+    }
+
+    async load(page) {
         try {
-            const res = await axios.get(`${API_BASE}/api/Reports/FailedStudent2018`);
-            console.log(res);
+            const res = await axios.get(`${API_BASE}/api/Reports/FailedStudent2018`, {
+                params: {page: page || this.state.page, per_page: this.state.perPage},
+            });
             if (res.status === 200) {
                 this.setState({
                     Students: res.data.Students,
+                    total: res.data.total || 0,
+                    page: res.data.page || 1,
+                    lastPage: res.data.last_page || 1,
                     loading: false
                 });
-            }        } catch (e) {
+            }
+        } catch (e) {
             // The API is down or answered with an error: say so, instead of
             // leaving the page on its loading message for ever.
             this.setState({error: true, loading: false});
         }
-
     }
     render() {
         if (this.state.error) {
@@ -64,7 +76,7 @@ export default class FailedStudent2018 extends Component {
                 <div className="container pt-5">
                     <div className="row">
                         <div className="col-sm-12">
-                            <PagedTable rows={this.state.Students}>{rows => (
+                            <React.Fragment>
 <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr  style={{
@@ -79,7 +91,7 @@ export default class FailedStudent2018 extends Component {
                                 <tbody>
 
                                 {
-                                    rows.map((item) =>
+                                    this.state.Students.map((item) =>
                                         <>
                                             <tr>
                                                 <td>{item.FullName}</td>
@@ -93,7 +105,11 @@ export default class FailedStudent2018 extends Component {
 
                                 }
                                 </tbody>
-                            </Table>)}</PagedTable>
+                            </Table>
+                            <ServerPager page={this.state.page} lastPage={this.state.lastPage}
+                                         total={this.state.total} perPage={this.state.perPage}
+                                         onGo={page => this.load(page)} />
+                            </React.Fragment>
                         </div>
                     </div>
                 </div>
