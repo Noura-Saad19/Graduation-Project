@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+  pull-requests: write
+
 # Two jobs, both seconds long: the Laravel suite, and the frontend's tests.
 # Nothing here deploys or touches the live site.
 jobs:
@@ -42,7 +46,22 @@ jobs:
           php artisan key:generate
 
       - name: Run the suite
-        run: vendor/bin/phpunit --no-coverage
+        run: |
+          set -o pipefail
+          vendor/bin/phpunit --no-coverage 2>&1 | tee /tmp/job.log
+
+      # TEMPORARY: the repository token cannot read Actions runs, so a failure
+      # posts its own output on the pull request where it can be read.
+      - name: Report the failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -c 60000 /tmp/job.log > /tmp/tail.log 2>/dev/null || echo "no log written" > /tmp/tail.log
+          jq -Rn --arg b "$(printf '%s\n' 'backend job failed:' && cat /tmp/tail.log)" '{body:$b}' > /tmp/body.json
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
+            -d @/tmp/body.json > /dev/null
 
   frontend:
     name: frontend tests
@@ -66,6 +85,20 @@ jobs:
         run: npm ci
 
       - name: Run the tests
-        run: npm test -- --watchAll=false
+        run: |
+          set -o pipefail
+          npm test -- --watchAll=false 2>&1 | tee /tmp/job.log
         env:
           CI: true
+
+      # TEMPORARY, same reason as the backend job.
+      - name: Report the failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -c 60000 /tmp/job.log > /tmp/tail.log 2>/dev/null || echo "no log written" > /tmp/tail.log
+          jq -Rn --arg b "$(printf '%s\n' 'frontend job failed:' && cat /tmp/tail.log)" '{body:$b}' > /tmp/body.json
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
+            -d @/tmp/body.json > /dev/null
