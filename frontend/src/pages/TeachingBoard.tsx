@@ -8,8 +8,13 @@ import Navbar2 from "../Navbar/Vertical2/Navbar2";
 
 // Who teaches at the faculty: the doctors and the teaching assistants, with the
 // department each of them belongs to and the role the doctors' degree gives them.
-export default class TeachingBoard extends Component {
-    state = {
+type BoardMember = {id: number; name: string | null; email: string | null; Department: string | null};
+type Doctor = BoardMember & {master_degree: string | null};
+type Assistant = BoardMember & {office_hours: number | string | null};
+type BoardState = {doctors: Doctor[]; assistants: Assistant[]; search: string; department: string; loading: boolean; error: boolean};
+
+export default class TeachingBoard extends Component<Record<string, never>, BoardState> {
+    state: BoardState = {
         doctors: [],
         assistants: [],
         search: "",
@@ -20,7 +25,7 @@ export default class TeachingBoard extends Component {
 
     async componentDidMount() {
         try {
-            const res = await axios.get(`${API_BASE}/api/TeachingBoard/members`);
+            const res = await axios.get<{Doctors: Doctor[]; Assistants: Assistant[]}>(`${API_BASE}/api/TeachingBoard/members`);
             this.setState({
                 doctors: res.data.Doctors || [],
                 assistants: res.data.Assistants || [],
@@ -31,7 +36,7 @@ export default class TeachingBoard extends Component {
         }
     }
 
-    matches(person, name, email) {
+    matches(person: BoardMember, name: string | null, email: string | null) {
         const term = this.state.search.trim().toLowerCase();
         if (!term) {
             return true;
@@ -59,15 +64,14 @@ export default class TeachingBoard extends Component {
             )
         }
 
-        const inDepartment = item => !this.state.department || item.Department === this.state.department;
+        const inDepartment = (item: BoardMember) => !this.state.department || item.Department === this.state.department;
         const doctors = this.state.doctors
             .filter(item => this.matches(item, item.name, item.email) && inDepartment(item));
         const assistants = this.state.assistants
             .filter(item => this.matches(item, item.name, item.email) && inDepartment(item));
-        const departments = [...new Set(this.state.doctors
-            .concat(this.state.assistants)
+        const departments = Array.from(new Set([...this.state.doctors, ...this.state.assistants]
             .map(item => item.Department)
-            .filter(Boolean))].sort();
+            .filter((name): name is string => Boolean(name)))).sort();
 
         return (
             <React.Fragment>

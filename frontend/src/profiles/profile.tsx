@@ -339,10 +339,10 @@ export default function Profile() {
             </div>
             <Navbar2/>
             <Routes>
-                <Route path='/Reports' exact component={< Reports/>}/>
-                <Route path='/Reports/Report1' exact component={< Report1/>}/>
-                <Route path='/Reports/Report2' exact component={< Report2/>}/>
-                <Route path='/TechnicalTeam' exact component={< TechnicalTeam/>}/>
+                <Route path='/Reports'/>
+                <Route path='/Reports/Report1'/>
+                <Route path='/Reports/Report2'/>
+                <Route path='/TechnicalTeam'/>
             </Routes>
         </React.Fragment>
 //</BrowserRouter>*/}

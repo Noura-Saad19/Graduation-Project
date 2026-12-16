@@ -8,12 +8,11 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import { Card} from "react-bootstrap";
 import {REPORT_YEARS} from "../reports";
 
 // The report cards go three to a row, the way this page has always laid them out.
-const inRowsOfThree = (years) => {
+const inRowsOfThree = (years: number[]) => {
     const rows = [];
     for (let i = 0; i < years.length; i += 3) {
         rows.push(years.slice(i, i + 3));
@@ -28,7 +27,7 @@ export default class QA extends Component {
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
+                    <Route path='/Dashboards/DoctorDashboard' />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
@@ -114,10 +113,10 @@ export default class QA extends Component {
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/QA' exact component={< QA />} />
-                    <Route path='/Reports/Report1' exact component={< Report1 />} />
-                    <Route path='/Reports/Report2' exact component={< Report2 />} />
-                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
+                    <Route path='/QA' />
+                    <Route path='/Reports/Report1' />
+                    <Route path='/Reports/Report2' />
+                    <Route path='/TechnicalTeam' />
                 </Routes>
             </React.Fragment>
         );

@@ -1,3 +1,4 @@
+import type {ExamTypeRow, NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import {doctorCourses} from '../courses';
 import React, {Component} from "react";
@@ -8,12 +9,13 @@ import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
 // How a course's marks are spread over the exam types: for the chosen course, how
 // many students sat each type and what they averaged.
-export default class RelationExam extends Component {
-    state = {
+type RelationExamState = {course: string; rows: {examType: string; students: number; average: number}[]; loading: boolean; error: boolean; shown: boolean};
+
+export default class RelationExam extends Component<NoProps, RelationExamState> {
+    state: RelationExamState = {
         course: "",
         rows: [],
         loading: false,
@@ -21,7 +23,7 @@ export default class RelationExam extends Component {
         shown: false,
     }
 
-    async show(course) {
+    async show(course: string) {
         if (!course) {
             return;
         }
@@ -29,7 +31,7 @@ export default class RelationExam extends Component {
         this.setState({course, loading: true, error: false});
 
         try {
-            const res = await axios.post(`${API_BASE}/api/Dashboard/relationExamType`, {course1: course});
+            const res = await axios.post<{chart1: ExamTypeRow[]}>(`${API_BASE}/api/Dashboard/relationExamType`, {course1: course});
             const rows = (res.data && res.data.chart1) || [];
 
             this.setState({
@@ -57,7 +59,7 @@ export default class RelationExam extends Component {
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home/>}/>
-                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard/>}/>
+                    <Route path='/Dashboards/DoctorDashboard'/>
                     <Route path='/about' element={< About/>}/>
                 </Routes>
                 <div className="container">
