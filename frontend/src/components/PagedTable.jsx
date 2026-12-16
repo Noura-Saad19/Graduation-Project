@@ -38,7 +38,7 @@ export default class PagedTable extends Component {
         const from = rows.length === 0 ? 0 : start + 1;
         const to = Math.min(start + size, rows.length);
         const count = rows.length === 0
-            ? "No rows to show"
+            ? tr('common.noRows', tr('common.noRows', 'No rows to show'))
             : `${from}-${to} of ${rows.length.toLocaleString()}`;
 
         return (

@@ -86,7 +86,7 @@ export default class RelationExam extends Component {
                                         value={this.state.course}
                                         onChange={e => this.show(e.target.value)}
                                     >
-                                        <option value="">Choose a course</option>
+                                        <option value="">{tr('common.chooseCourse', 'Choose a course')}</option>
                                         {courses.map(course => (
                                             <option key={course.course_name} value={course.course_name}>{course.course_name}</option>
                                         ))}

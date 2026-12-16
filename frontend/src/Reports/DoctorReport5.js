@@ -73,7 +73,7 @@ export default class DoctorReport5 extends Component {
         }
 
         if (this.state.loading) {
-            return <h4>Loading Data...</h4>
+            return <h4>{tr('common.loading', 'Loading Data...')}</h4>
         }
         var k = JSON.parse(localStorage.getItem("c"));
         const courses = doctorCourses();
