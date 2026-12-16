@@ -9,7 +9,11 @@ import {APP_BASE_PATH} from './appPaths';
 import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from "react-router-dom";
 
-const root = createRoot(document.getElementById('root'));
+const container = document.getElementById('root');
+if (!container) {
+    throw new Error('Missing app root');
+}
+const root = createRoot(container);
 root.render(
     <BrowserRouter basename={APP_BASE_PATH || undefined}>
         <App />

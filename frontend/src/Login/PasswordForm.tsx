@@ -9,7 +9,11 @@ const titles = {
     change: 'Change password',
 };
 
-export default function PasswordForm({mode}) {
+type PasswordMode = keyof typeof titles;
+type PasswordMessage = {message: string};
+type PasswordError = {message?: string; errors?: Record<string, string[]>};
+
+export default function PasswordForm({mode}: {mode: PasswordMode}) {
     const {hash} = useLocation();
     const link = new URLSearchParams(hash.slice(1));
     const token = link.get('token');
@@ -20,12 +24,12 @@ export default function PasswordForm({mode}) {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [busy, setBusy] = useState(false);
-    const [canChange, setCanChange] = useState(null);
+    const [canChange, setCanChange] = useState<boolean | null>(null);
 
     useEffect(() => {
         if (mode !== 'change') return;
         let mounted = true;
-        axios.get(`${API_BASE}/api/me`).then(({data}) => {
+        axios.get<{can_change_password: boolean}>(`${API_BASE}/api/me`).then(({data}) => {
             if (mounted) setCanChange(data.can_change_password);
         }).catch(() => {
             if (mounted) setError('Could not check your account. Sign in and try again.');
@@ -33,7 +37,7 @@ export default function PasswordForm({mode}) {
         return () => { mounted = false; };
     }, [mode]);
 
-    async function submit(event) {
+    async function submit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setBusy(true);
         setError('');
@@ -42,10 +46,10 @@ export default function PasswordForm({mode}) {
         try {
             await ensureCsrfCookie();
             const response = mode === 'forgot'
-                ? await axios.post(`${API_BASE}/api/forgot-password`, {email})
+                ? await axios.post<PasswordMessage>(`${API_BASE}/api/forgot-password`, {email})
                 : mode === 'reset'
-                    ? await axios.post(`${API_BASE}/api/reset-password`, {email, token, password, password_confirmation: confirmation})
-                    : await axios.post(`${API_BASE}/api/password`, {current_password: current, password, password_confirmation: confirmation});
+                    ? await axios.post<PasswordMessage>(`${API_BASE}/api/reset-password`, {email, token, password, password_confirmation: confirmation})
+                    : await axios.post<PasswordMessage>(`${API_BASE}/api/password`, {current_password: current, password, password_confirmation: confirmation});
             if (mode === 'change') {
                 ['email', 'drName', 'drId', 'Department', 'Description', 'MasterDegree', 'GraduationYear', 'Gender', 'c'].forEach(key => localStorage.removeItem(key));
             }
@@ -54,7 +58,7 @@ export default function PasswordForm({mode}) {
             setConfirmation('');
             setSuccess(response.data.message);
         } catch (failure) {
-            const response = failure.response;
+            const response = axios.isAxiosError<PasswordError>(failure) ? failure.response : undefined;
             const data = response?.data;
             const errors = data?.errors;
             const validation = errors && Object.values(errors).flat()[0];
