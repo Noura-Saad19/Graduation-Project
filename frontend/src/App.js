@@ -8,6 +8,7 @@ import QAreport from "./Reports/QAReport";
 import Deanreport from "./Reports/DeanReport";
 import QADashboard from "./Dashboards/QADashboard";
 import DoctorDashboard from "./Dashboards/DoctorDashboard";
+import DoctorHome from "./Dashboards/DoctorHome";
 import EDashboard from "./Dashboards/EDashboard";
 import Contact from "./SendEmail/Contact";
 import Dean from "./Reports/Dean";
@@ -68,7 +69,7 @@ class App extends Component {
             <Route path="/Dashboards/QADashboard" element={ <QADashboard/> } />
             {/*<Route path="/Dashboards/DoctorDashboard" element={ <DoctorDashboard/> } />*/}
 
-            <Route path="/Dashboards/DoctorDashboard" element={ <Chart24Doctor/> } />
+            <Route path="/Dashboards/DoctorDashboard" element={ <DoctorHome/> } />
 
             <Route path="/Dashboards/ExecutiveDashboard" element={ <EDashboard/> } />
             <Route path="/SendEmail/contact" element={ <Contact/> } />

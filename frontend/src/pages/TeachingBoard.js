@@ -79,6 +79,11 @@ export default class TeachingBoard extends Component {
                             <p className="text-muted">
                                 Everyone who teaches at the faculty, and the role their degree gives them.
                             </p>
+                            <p className="teaching-board__note">
+                                This board is the same for every account, on purpose: it lists the staff
+                                who teach and where, which is a directory rather than student data. The
+                                reports are what change with the role; this page does not.
+                            </p>
                             <div className="d-flex flex-wrap gap-2 mb-4">
                                 <input
                                     type="search"
