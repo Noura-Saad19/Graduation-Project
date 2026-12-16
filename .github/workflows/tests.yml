@@ -43,6 +43,10 @@ jobs:
       - name: Prepare the application
         run: |
           cp .env.example .env
+          # The suite's environment is phpunit.xml. .env.example carries a
+          # developer frontend URL, and FRONTEND_URL decides what CORS answers,
+          # so it must not leak into the run.
+          sed -i '/^FRONTEND_URL=/d' .env
           php artisan key:generate
 
       - name: Run the suite
