@@ -44,6 +44,7 @@
     ]
   },
   "devDependencies": {
+    "@types/jest": "27.5.2",
     "@types/node": "18.19.130",
     "@types/react": "18.3.27",
     "@types/react-dom": "18.3.7",
