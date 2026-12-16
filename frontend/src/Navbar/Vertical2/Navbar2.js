@@ -26,6 +26,7 @@ export default function Navbar2() {
         {title: 'Home', path: homeForRole(role), icon: <FaIcons.FaHome/>},
         {title: 'Course reports', path: '/Doctor', icon: <FaIcons.FaFileAlt/>},
         {title: 'Cross-tab', path: '/Analysis', icon: <FaIcons.FaTable/>},
+        {title: 'Early warning', path: '/EarlyWarning', icon: <FaIcons.FaExclamationTriangle/>},
         {title: 'Teaching Board', path: '/TeachingBoard', icon: <FaIcons.FaUsers/>},
         {title: 'Import a sheet', path: '/Imports', icon: <FaIcons.FaFileUpload/>, roles: ['qa', 'dean']},
         {title: 'About Us', path: '/about', icon: <FaIcons.FaInfoCircle/>},

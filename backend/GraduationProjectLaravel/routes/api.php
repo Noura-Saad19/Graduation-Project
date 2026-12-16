@@ -76,6 +76,11 @@ Route::middleware(['auth:sanctum', VerifyDoctorPasswordSession::class])->group(f
         // to their own rows the same way the reports are.
         Route::get('/Analysis/options',[\App\Http\Controllers\Analysis\PivotController::class,'options']);
         Route::post('/Analysis/pivot',[\App\Http\Controllers\Analysis\PivotController::class,'pivot']);
+
+        // Students whose term is going wrong in more than one course at once.
+        // A doctor is narrowed to their own courses, like every other read.
+        Route::get('/Analysis/early-warning/terms',[\App\Http\Controllers\Analysis\EarlyWarningController::class,'terms']);
+        Route::get('/Analysis/early-warning',[\App\Http\Controllers\Analysis\EarlyWarningController::class,'index']);
     });
 
     // The whole college: every report, and the dashboards that count across all
