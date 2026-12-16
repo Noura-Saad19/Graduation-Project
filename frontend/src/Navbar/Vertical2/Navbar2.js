@@ -24,8 +24,7 @@ export default function Navbar2() {
     // not see.
     const items = [
         {title: 'Home', path: homeForRole(role), icon: <FaIcons.FaHome/>},
-        {title: 'Report 1', path: '/Doctor', icon: <FaIcons.FaFileAlt/>},
-        {title: 'Report 2', path: '/Doctor2', icon: <FaIcons.FaFileAlt/>},
+        {title: 'Course reports', path: '/Doctor', icon: <FaIcons.FaFileAlt/>},
         {title: 'Teaching Board', path: '/TeachingBoard', icon: <FaIcons.FaUsers/>},
         {title: 'Import a sheet', path: '/Imports', icon: <FaIcons.FaFileUpload/>, roles: ['qa', 'dean']},
         {title: 'About Us', path: '/about', icon: <FaIcons.FaInfoCircle/>},
