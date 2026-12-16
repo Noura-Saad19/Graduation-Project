@@ -2,7 +2,6 @@ import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
-import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
@@ -23,7 +22,11 @@ export default class QAreport extends Component {
     state = {
         Students: [],
         loading: true,
-        error: ''
+        error: '',
+        page: 1,
+        perPage: 50,
+        total: 0,
+        lastPage: 1,
 
     }
     async componentDidMount() {
@@ -38,12 +41,23 @@ export default class QAreport extends Component {
      * loading flag never cleared, and the page sat on "Loading QA Report Data..." for ever with
      * nothing to click. Now a failure ends the loading state and offers a retry.
      */
-    async load() {
+    async load(page) {
+        const wanted = page || this.state.page;
+
         this.setState({ loading: true, error: '' });
 
         try {
-            const res = await axios.get(`${API_BASE}/api/Reports/QaReport`);
-            this.setState({ Students: res.data.Students || [], loading: false });
+            const res = await axios.get(`${API_BASE}/api/Reports/QaReport`, {
+                params: { page: wanted, per_page: this.state.perPage },
+            });
+
+            this.setState({
+                Students: res.data.Students || [],
+                total: res.data.total || 0,
+                page: res.data.page || wanted,
+                lastPage: res.data.last_page || 1,
+                loading: false,
+            });
         } catch (error) {
             this.setState({
                 loading: false,
@@ -61,7 +75,7 @@ export default class QAreport extends Component {
                 <div className="container pt-5">
                     <h4>The QA report did not load</h4>
                     <p className="text-muted">{this.state.error}</p>
-                    <button type="button" className="btn btn-primary" onClick={() => this.load()}>
+                    <button type="button" className="btn btn-primary" onClick={() => this.load(this.state.page)}>
                         Try again
                     </button>
                 </div>
@@ -78,22 +92,21 @@ export default class QAreport extends Component {
             <div className="container">
                 <div className="row">
                     <div className="col-sm-12">
-                <PagedTable rows={this.state.Students}>{rows => (
 <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                     <thead>
                     <tr  style={{
                             backgroundColor: '#5C66D0'}}>
-                        <th>Full Name</th>
-                        <th>Failed Course</th>
-                        <th className="text-end">Grade</th>
-                        <th className="text-end">Year</th>
-                        <th className="text-end">Hours</th>
+                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>Full Name</th>
+                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>Failed Course</th>
+                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>Grade</th>
+                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>Year</th>
+                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>Hours</th>
                     </tr>
                     </thead>
                     <tbody>
 
                     {
-                        rows.map((item) =>
+                        this.state.Students.map((item) =>
                             <>
                                 <tr>
                                     <td>{item.FullName}</td>
@@ -107,7 +120,27 @@ export default class QAreport extends Component {
 
                     }
                     </tbody>
-                </Table>)}</PagedTable>
+                </Table>
+                <div className="pager ms-5 d-flex align-items-center flex-wrap gap-2">
+                    <span className="pager-count">
+                        {this.state.total === 0
+                            ? 'No rows to show'
+                            : `${(this.state.page - 1) * this.state.perPage + 1}-${Math.min(this.state.page * this.state.perPage, this.state.total)} of ${this.state.total.toLocaleString()}`}
+                    </span>
+                    {this.state.lastPage > 1 &&
+                        <React.Fragment>
+                            <button type="button" className="btn btn-sm btn-outline-primary"
+                                    onClick={() => this.load(1)} disabled={this.state.page === 1}>First</button>
+                            <button type="button" className="btn btn-sm btn-outline-primary"
+                                    onClick={() => this.load(this.state.page - 1)} disabled={this.state.page === 1}>Previous</button>
+                            <span className="pager-page">Page {this.state.page} of {this.state.lastPage}</span>
+                            <button type="button" className="btn btn-sm btn-outline-primary"
+                                    onClick={() => this.load(this.state.page + 1)} disabled={this.state.page === this.state.lastPage}>Next</button>
+                            <button type="button" className="btn btn-sm btn-outline-primary"
+                                    onClick={() => this.load(this.state.lastPage)} disabled={this.state.page === this.state.lastPage}>Last</button>
+                        </React.Fragment>
+                    }
+                </div>
             </div>
                 </div>
             </div>
