@@ -5,14 +5,13 @@ import axios from 'axios';
 import YearReport from './YearReport';
 
 jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 // The six year pages are one component, so what is worth testing is the one
 // thing that used to differ between them: the year the prop carries reaches the
 // API in the address, and the answer is read back by the names the API answers
 // with - which no longer carry a year.
-function answerFor(year: number) {
-    mockedAxios.get.mockImplementation((url) => {
+function answerFor(year) {
+    axios.get.mockImplementation((url) => {
         if (url.endsWith(`/api/Reports/year/${year}`)) {
             return Promise.resolve({
                 status: 200,
@@ -62,7 +61,7 @@ test('asks for the year it was given, and shows that year\'s rows', async () => 
 });
 
 test('says so when the report cannot be loaded', async () => {
-    mockedAxios.get.mockRejectedValue(new Error('the API is down'));
+    axios.get.mockRejectedValue(new Error('the API is down'));
 
     render(<MemoryRouter><YearReport year={2019}/></MemoryRouter>);
 
@@ -71,7 +70,7 @@ test('says so when the report cannot be loaded', async () => {
 
 test('says so when the year is one the API does not have', async () => {
     // A year outside the range the reports cover is a 404 from the API.
-    mockedAxios.get.mockRejectedValue(Object.assign(new Error('Not Found'), {
+    axios.get.mockRejectedValue(Object.assign(new Error('Not Found'), {
         response: {status: 404, data: {status: 404}},
     }));
 

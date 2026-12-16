@@ -4,10 +4,9 @@ import axios from 'axios';
 import TeachingBoard from './TeachingBoard';
 
 jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 test('lists members of both kinds and filters them by department and name', async () => {
-    mockedAxios.get.mockResolvedValue({data: {
+    axios.get.mockResolvedValue({data: {
         Doctors: [{id: 1, name: 'Test Doctor', email: 'doctor@example.test', Department: 'Computing', master_degree: 'Lecturer'}],
         Assistants: [{id: 2, name: 'Test Assistant', email: 'assistant@example.test', Department: 'Design', office_hours: 3}],
     }});

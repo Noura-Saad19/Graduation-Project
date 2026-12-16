@@ -5,13 +5,12 @@ import axios from 'axios';
 import FailedStudentsReport from './FailedStudentsReport';
 
 jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 // The six FailedStudent20xx pages are one component now. What used to differ
 // between them is the year in the address, so that is what is worth testing,
 // along with the field names the API answers with.
-function answerFor(year: number) {
-    mockedAxios.get.mockResolvedValue({
+function answerFor(year) {
+    axios.get.mockResolvedValue({
         status: 200,
         data: {
             status: 200,
@@ -50,7 +49,7 @@ test('asks for the year it was given, and shows that year\'s students', async ()
 });
 
 test('says so when the report cannot be loaded', async () => {
-    mockedAxios.get.mockRejectedValue(new Error('the API is down'));
+    axios.get.mockRejectedValue(new Error('the API is down'));
 
     render(<MemoryRouter><FailedStudentsReport year={2021}/></MemoryRouter>);
 

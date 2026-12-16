@@ -4,12 +4,11 @@ import axios from 'axios';
 import LoginForm from './LoginForm';
 
 jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 beforeEach(() => {
     localStorage.clear();
-    mockedAxios.post.mockReset();
-    mockedAxios.post.mockResolvedValue({data: {
+    axios.post.mockReset();
+    axios.post.mockResolvedValue({data: {
         user: {email: 'doctor@example.test', name: 'Test Doctor', id: 33, description: null},
         Department: 'Computing',
         courses: [{course_name: 'Databases'}],
