@@ -89,7 +89,7 @@ export default class DoctorReport5 extends Component {
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Department Code</th>
+                                    <th>Department</th>
                                     <th className="text-end">Student Performance</th>
 
 
@@ -102,7 +102,7 @@ export default class DoctorReport5 extends Component {
                                     rows.map((item) =>
                                         <>
                                             <tr>
-                                                <td>{item.DeptCode}</td>
+                                                <td>{item.DepartmentName || item.DeptCode}</td>
                                                 <td className="text-end"> {item.StudentsPerformance}</td>
 
 
