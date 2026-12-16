@@ -4,6 +4,7 @@ namespace App\Queries;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\LengthAwarePaginator as Paginator;
+use App\Support\ReportCache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -57,16 +58,24 @@ class QaReportQuery
         $perPage = $this->perPage($perPage);
         $page = max(1, $page);
 
-        $total = (int) DB::selectOne('select count(*) as total '.self::FROM)->total;
+        $compute = function () use ($perPage, $page) {
+            $total = (int) DB::selectOne('select count(*) as total '.self::FROM)->total;
 
-        $rows = DB::select('select students.full_name,
+            $rows = DB::select('select students.full_name,
                                    student_facts.final_work + student_facts.year_work AS final_grade,
                                    courses.name AS course_name, times.year, courses.credit_hours
                             '.self::FROM.'
                             order by courses.name, students.full_name
                             limit ? offset ?', [$perPage, ($page - 1) * $perPage]);
 
-        return new Paginator($rows, $total, $perPage, $page);
+            return ['total' => $total, 'rows' => $rows];
+        };
+
+        $cached = $page === 1 && $perPage === self::DEFAULT_PER_PAGE
+            ? ReportCache::remember('qa', $compute)
+            : $compute();
+
+        return new Paginator($cached['rows'], $cached['total'], $perPage, $page);
     }
 
     /**

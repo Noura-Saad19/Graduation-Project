@@ -19,6 +19,9 @@
 // set it, and a page on localhost:3000 shares cookies with localhost:8000 but
 // not with 127.0.0.1:8000.
 import axios from 'axios';
+import type {AxiosError, InternalAxiosRequestConfig} from 'axios';
+
+type RetryConfig = InternalAxiosRequestConfig & {csrfRetried?: boolean};
 
 const API_BASE = (process.env.REACT_APP_API_BASE || 'http://localhost:8000').replace(/\/+$/, '');
 
@@ -28,15 +31,15 @@ const SIGN_IN_PATH = '/api/login';
 
 const nativeFetch = window.fetch.bind(window);
 
-function isApiUrl(url) {
+function isApiUrl(url: unknown) {
     return typeof url === 'string' && url.indexOf(API_BASE) === 0;
 }
 
-function isSignIn(url) {
+function isSignIn(url: unknown) {
     return typeof url === 'string' && url.indexOf(API_BASE + SIGN_IN_PATH) === 0;
 }
 
-function readCookie(name) {
+function readCookie(name: string) {
     const pairs = document.cookie ? document.cookie.split(';') : [];
 
     for (let i = 0; i < pairs.length; i++) {
@@ -70,7 +73,7 @@ function backToSignIn() {
 // fetch: the call sites that use it directly (sign-in, sign-out, the profile
 // guard, the contact form).
 window.fetch = function (input, init) {
-    const url = typeof input === 'string' ? input : input && input.url;
+    const url = typeof input === 'string' ? input : input && 'url' in input ? input.url : undefined;
 
     // Built per attempt, so a retry after a 419 reads the cookie that was just
     // refreshed instead of repeating the stale one.
@@ -120,8 +123,8 @@ axios.defaults.withXSRFToken = true;
 
 axios.interceptors.response.use(
     (response) => response,
-    (error) => {
-        const config = error && error.config;
+    (error: AxiosError) => {
+        const config: RetryConfig | undefined = error && error.config;
         const status = error && error.response && error.response.status;
 
         if (!config || !isApiUrl(config.url)) {

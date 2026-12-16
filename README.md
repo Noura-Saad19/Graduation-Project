@@ -210,6 +210,15 @@ of a timestamp use SQLite's date syntax in tests and retain `YEAR()` on
 MySQL and MariaDB. `CollegeReportTest` checks both charts, the dean and failed
 student summaries, and the course list.
 
+### Front-end TypeScript
+
+The API client, course and report helpers, number formatting, report controls,
+and shared chart states are typed. Existing routes, pages, dashboards, and
+charts can stay in JavaScript while they are migrated in smaller steps. From
+`frontend`, run `npm ci`, `npm run typecheck`, `npm test -- --watchAll=false`,
+and `npm run build`. The app still uses React Scripts 5, so the compiler is
+pinned to TypeScript 4.9.
+
 ### Dependencies
 
 The lock file dated from 2022 and would not install on PHP 8.1 or newer:
@@ -231,6 +240,22 @@ address. The front end is a static build, so `npm run build` and upload
 `frontend/build`. What still would not work there: the login screen (the API has
 no authentication), the five `...Count` dashboard routes above, and anything
 depending on files in `storage/` staying writable between deploys.
+
+### Report cache and queue (local/XAMPP)
+
+The default first page of the QA, year performance and failed-student reports,
+plus the dean and average-year summaries, are cached for 10 minutes. Other
+page sizes, later pages and full exports are not cached. A successful warehouse
+import invalidates these results and queues a job to warm the cache again.
+
+Use `CACHE_DRIVER=file` and `QUEUE_CONNECTION=database` in the Laravel `.env`.
+No Redis or extra service is needed. From `backend/GraduationProjectLaravel`,
+run `php artisan migrate` to create the `jobs` table, then run
+`php artisan queue:work` in a separate XAMPP shell to process jobs. Without a
+worker, reports still work: the first request fills the cache. To warm it
+manually after an out-of-band edit, run `php artisan cache:clear` followed by
+`php artisan reports:warm`. Existing setups with `QUEUE_CONNECTION=sync` run
+warm-up inline during the import instead.
 
 ### The data
 
