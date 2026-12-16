@@ -43,7 +43,7 @@ export default class DeanReport extends Component {
         } catch (error) {
             this.setState({
                 loading: false,
-                error: 'The dean report could not be loaded. If your session has expired, sign in again and come back to this page.',
+                error: tr('report.error.dean', 'The dean report could not be loaded. If your session has expired, sign in again and come back to this page.'),
             });
         }
     }

@@ -253,6 +253,30 @@ const ar = {
     'auth.errOrigin': 'لم يقبل الخادم هذه الصفحة كمصدر موثوق. تحقّق من إعدادات REACT_APP_API_BASE وSANCTUM_STATEFUL_DOMAINS.',
     'auth.errServer': 'لم يستجب الخادم. تأكد من تشغيل واجهة البرمجة.',
 
+    // Why a line of the sheet was refused. The server sends the key with the
+    // sentence, so the table says it in the page's language.
+    'import.reason.student_id': 'رقم الطالب يجب أن يكون رقم الطالب نفسه، أرقاماً فقط.',
+    'import.reason.course': 'المقرر «{course}» غير موجود في جدول المقررات.',
+    'import.reason.doctor': 'البريد «{doctor}» ليس على أي حساب.',
+    'import.reason.doctor_empty': 'بريد عضو هيئة التدريس فارغ؛ وكل نتيجة مقرر تُسجل باسم عضو هيئة تدريس.',
+    'import.reason.department': 'رمز القسم «{department}» ليس قسماً.',
+    'import.reason.exam_type': 'نوع الامتحان يجب أن يكون MCQ أو essay أو mix.',
+    'import.reason.exam_level': 'مستوى الامتحان يجب أن يكون easy أو medium أو hard.',
+    'import.reason.term': 'لا يوجد فصل دراسي لـ {year}-{month} في جدول الفصول.',
+    'import.reason.range': '{column} يجب أن يكون رقماً من 0 إلى 100.',
+    'import.reason.attendance_number': 'نسبة الحضور يجب أن تكون رقماً.',
+    'import.reason.attendance_range': 'نسبة الحضور يجب أن تكون بين 0 و1، أو بين 0 و100.',
+    'import.reason.empty': 'الملف فارغ.',
+    'import.reason.header': 'الترويسة ينقصها: {columns}.',
+    'import.reason.duplicate': 'الطالب نفسه والمقرر نفسه والفصل نفسه يتكرر في السطر {line}.',
+
+    // The sentences a report page shows when its data does not arrive.
+    'report.error.forbidden': 'حسابك لا يجوز له قراءة {course}.',
+    'report.error.results': 'تعذّر تحميل نتائج {course}. تأكد أن الخدمة تعمل ثم اختر المقرر مرة أخرى.',
+    'report.error.load': 'تعذّر تحميل هذا التقرير. تأكد أن الخدمة تعمل ثم أعد تحميل الصفحة.',
+    'report.error.dean': 'تعذّر تحميل تقرير العميد. إن كانت جلستك انتهت، سجّل الدخول ثم عد إلى هذه الصفحة.',
+    'report.error.qa': 'تعذّر تحميل تقرير مكتب الجودة. إن كانت جلستك انتهت، سجّل الدخول ثم عد إلى هذه الصفحة.',
+
     'common.loading': 'جارٍ التحميل...',
     'common.loadingData': 'جارٍ تحميل البيانات...',
     'common.retry': 'إعادة المحاولة',

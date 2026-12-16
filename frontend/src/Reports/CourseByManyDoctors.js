@@ -77,7 +77,7 @@ export default class CourseByManyDoctors extends Component {
                     <Navbar/>
                     <div className="container">
                         <div className="chart-state chart-state--failed">
-                            This report could not be loaded. Check that the API is running, then reload the page.
+                            {tr('report.error.load', 'This report could not be loaded. Check that the API is running, then reload the page.')}
                         </div>
                     </div>
                     <Navbar2/>

@@ -21,10 +21,17 @@ const MESSAGES = {en: {}, ar};
 // current, and a language change re-renders the tree from the top anyway.
 let current = 'en';
 
-export function translate(key, english) {
+export function translate(key, english, vars) {
     const table = MESSAGES[current] || {};
+    let text = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : english;
 
-    return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : english;
+    if (vars) {
+        Object.keys(vars).forEach((name) => {
+            text = String(text).split(`{${name}}`).join(String(vars[name]));
+        });
+    }
+
+    return text;
 }
 
 const LanguageContext = createContext({lang: 'en', dir: 'ltr', setLang: () => {}, t: (key, english) => english});

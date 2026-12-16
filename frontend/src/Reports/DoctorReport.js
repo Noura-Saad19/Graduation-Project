@@ -51,8 +51,8 @@ export default class DoctorReport extends Component {
             this.setState({
                 Courses: [],
                 failure: status === 403
-                    ? `Your account may not read ${value}.`
-                    : `The results for ${value} could not be loaded. Check that the API is running, then pick the course again.`,
+                    ? tr('report.error.forbidden', 'Your account may not read {course}.', {course: value})
+                    : tr('report.error.results', 'The results for {course} could not be loaded. Check that the API is running, then pick the course again.', {course: value}),
             });
         }
     }
@@ -64,7 +64,7 @@ export default class DoctorReport extends Component {
                     <Navbar/>
                     <div className="container">
                         <div className="chart-state chart-state--failed">
-                            This report could not be loaded. Check that the API is running, then reload the page.
+                            {tr('report.error.load', 'This report could not be loaded. Check that the API is running, then reload the page.')}
                         </div>
                     </div>
                     <Navbar2/>
