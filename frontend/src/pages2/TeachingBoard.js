@@ -7,13 +7,13 @@ import Navbar from "../Navbar/Horizontal";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 
 // Who teaches at the faculty: the doctors and the teaching assistants, with the
-// department each of them belongs to and the role the doctors' degree gives them.
+// role the doctors' degree gives them. The data has no department for a person,
+// so the board does not show one rather than inventing it.
 export default class TeachingBoard extends Component {
     state = {
         doctors: [],
         assistants: [],
         search: "",
-        department: "",
         loading: true,
         error: false,
     }
@@ -59,15 +59,8 @@ export default class TeachingBoard extends Component {
             )
         }
 
-        const inDepartment = item => !this.state.department || item.Department === this.state.department;
-        const doctors = this.state.doctors
-            .filter(item => this.matches(item, item.DrName, item.email) && inDepartment(item));
-        const assistants = this.state.assistants
-            .filter(item => this.matches(item, item.TAName, item.Email) && inDepartment(item));
-        const departments = [...new Set(this.state.doctors
-            .concat(this.state.assistants)
-            .map(item => item.Department)
-            .filter(Boolean))].sort();
+        const doctors = this.state.doctors.filter(item => this.matches(item, item.DrName, item.email));
+        const assistants = this.state.assistants.filter(item => this.matches(item, item.TAName, item.Email));
 
         return (
             <React.Fragment>
@@ -79,27 +72,14 @@ export default class TeachingBoard extends Component {
                             <p className="text-muted">
                                 Everyone who teaches at the faculty, and the role their degree gives them.
                             </p>
-                            <div className="d-flex flex-wrap gap-2 mb-4">
-                                <input
-                                    type="search"
-                                    className="form-control"
-                                    style={{maxWidth: '420px'}}
-                                    placeholder="Search by name or email"
-                                    value={this.state.search}
-                                    onChange={e => this.setState({search: e.target.value})}
-                                />
-                                <select
-                                    className="form-select"
-                                    style={{maxWidth: '220px'}}
-                                    value={this.state.department}
-                                    onChange={e => this.setState({department: e.target.value})}
-                                >
-                                    <option value="">All departments</option>
-                                    {departments.map(name => (
-                                        <option key={name} value={name}>{name}</option>
-                                    ))}
-                                </select>
-                            </div>
+                            <input
+                                type="search"
+                                className="form-control mb-4"
+                                style={{maxWidth: '420px'}}
+                                placeholder="Search by name or email"
+                                value={this.state.search}
+                                onChange={e => this.setState({search: e.target.value})}
+                            />
 
                             <h5 className="mb-3">Doctors ({doctors.length})</h5>
                             <PagedTable rows={doctors}>{rows => (
@@ -107,7 +87,6 @@ export default class TeachingBoard extends Component {
                                     <thead>
                                     <tr style={{backgroundColor: '#5C66D0'}}>
                                         <th>Name</th>
-                                        <th>Department</th>
                                         <th>Role</th>
                                         <th>Email</th>
                                     </tr>
@@ -116,7 +95,6 @@ export default class TeachingBoard extends Component {
                                     {rows.map(item => (
                                         <tr key={`dr-${item.DrID}`}>
                                             <td>{item.DrName}</td>
-                                            <td>{item.Department || "Not recorded"}</td>
                                             <td>{item.MasterDegree || "Not recorded"}</td>
                                             <td>{item.email}</td>
                                         </tr>
@@ -131,7 +109,6 @@ export default class TeachingBoard extends Component {
                                     <thead>
                                     <tr style={{backgroundColor: '#5C66D0'}}>
                                         <th>Name</th>
-                                        <th>Department</th>
                                         <th className="text-end">Office hours</th>
                                         <th>Email</th>
                                     </tr>
@@ -140,7 +117,6 @@ export default class TeachingBoard extends Component {
                                     {rows.map(item => (
                                         <tr key={`ta-${item.TAID}`}>
                                             <td>{item.TAName}</td>
-                                            <td>{item.Department || "Not recorded"}</td>
                                             <td className="text-end">{item.OfficeHours}</td>
                                             <td>{item.Email}</td>
                                         </tr>
