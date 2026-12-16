@@ -156,6 +156,12 @@ export default function Profile() {
                 <div className="row ">
                     <div className="col-md-12 mb-5">
 
+                        {/* The avatar and the name are laid over the cover, so
+                            they belong inside one positioned box with it. They
+                            used to be positioned against the page from a row of
+                            their own, which put the avatar on top of the About
+                            heading as soon as the window changed height. */}
+                        <div className="profile-header">
                         <img className="user_profile " src='/images/doctor.jpg' alt='User Profile'/>
                         {/*{*/}
                         {/*this.state.Doctor.map( (item) =>*/}
@@ -171,12 +177,9 @@ export default function Profile() {
                                 {/*{location.state.masterDegree}*/}
                                 {localStorage.getItem('MasterDegree')}
                             </h4></>
-                    </div>
-                </div>
-                <div className="row mt-2 rounded">
-                    <div className="col-md-12 ">
                         <img id="cover_profile" src="images/cover2.jpg" className='img-fluid shadow-4 mt-1'
                              alt='The cover of profile'/>
+                        </div>
                     </div>
                 </div>
 
