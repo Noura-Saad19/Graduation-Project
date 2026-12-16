@@ -7,24 +7,17 @@ use Illuminate\Support\Facades\DB;
 
 class TeachingBoardController extends Controller
 {
-    // Everyone who teaches: the doctors with the role their degree gives them and
-    // the teaching assistants, each with the department they belong to.
+    // Everyone who teaches: the doctors and the teaching assistants. The data has
+    // no department for a person, so nothing here claims one.
     public function members()
     {
-        $doctors = DB::select('select doctors.DrID, doctors.DrName, doctors.MasterDegree,
-                                      doctors.email, doctors.Gender,
-                                      departments.DepartementName AS Department
+        $doctors = DB::select('select DrID, DrName, MasterDegree, email, Gender
                                from doctors
-                               left join departments on departments.Dep_code = doctors.DepartmentID
-                               order by doctors.DrName;');
+                               order by DrName;');
 
-        $assistants = DB::select('select teacherassistants.TAID, teacherassistants.TAName,
-                                         teacherassistants.Email, teacherassistants.OfficeHours,
-                                         teacherassistants.Gender,
-                                         departments.DepartementName AS Department
+        $assistants = DB::select('select TAID, TAName, Email, OfficeHours, Gender
                                   from teacherassistants
-                                  left join departments on departments.Dep_code = teacherassistants.DepartmentID
-                                  order by teacherassistants.TAName;');
+                                  order by TAName;');
 
         return response()->json([
             'status' => 200,
