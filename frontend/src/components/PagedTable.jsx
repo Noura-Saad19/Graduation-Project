@@ -1,5 +1,6 @@
 import React, {Component} from "react";
 import PropTypes from "prop-types";
+import {translate as tr} from '../i18n';
 
 export const PAGE_SIZE = 50;
 
@@ -52,10 +53,10 @@ export default class PagedTable extends Component {
                             <button type="button" className="btn btn-sm btn-outline-primary"
                                     onClick={() => this.go(0, pages)} disabled={page === 0}>First</button>
                             <button type="button" className="btn btn-sm btn-outline-primary"
-                                    onClick={() => this.go(page - 1, pages)} disabled={page === 0}>Previous</button>
-                            <span className="pager-page">Page {page + 1} of {pages}</span>
+                                    onClick={() => this.go(page - 1, pages)} disabled={page === 0}>{tr('pager.previous', 'Previous')}</button>
+                            <span className="pager-page">{tr('pager.page', 'Page')} {page + 1} {tr('pager.of', 'of')} {pages}</span>
                             <button type="button" className="btn btn-sm btn-outline-primary"
-                                    onClick={() => this.go(page + 1, pages)} disabled={page === pages - 1}>Next</button>
+                                    onClick={() => this.go(page + 1, pages)} disabled={page === pages - 1}>{tr('pager.next', 'Next')}</button>
                             <button type="button" className="btn btn-sm btn-outline-primary"
                                     onClick={() => this.go(pages - 1, pages)} disabled={page === pages - 1}>Last</button>
                         </React.Fragment>

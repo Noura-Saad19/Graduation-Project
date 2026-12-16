@@ -15,12 +15,25 @@ import ar from './ar';
  */
 const MESSAGES = {en: {}, ar};
 
+// The language the page is in, kept here as well as in the provider, so a class
+// component - the report pages are classes - can ask for a word without being
+// rewritten into a function component to reach the hook. The provider keeps it
+// current, and a language change re-renders the tree from the top anyway.
+let current = 'en';
+
+export function translate(key, english) {
+    const table = MESSAGES[current] || {};
+
+    return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : english;
+}
+
 const LanguageContext = createContext({lang: 'en', dir: 'ltr', setLang: () => {}, t: (key, english) => english});
 
 export function LanguageProvider({children}) {
     const [lang, setLang] = useState(() => (localStorage.getItem('lang') === 'ar' ? 'ar' : 'en'));
 
     useEffect(() => {
+        current = lang;
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
         localStorage.setItem('lang', lang);

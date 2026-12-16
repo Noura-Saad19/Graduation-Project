@@ -10,6 +10,7 @@ import Home from "../pages/Home";
 import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
+import {translate as tr} from '../i18n';
 
 // How a course's marks are spread over the exam types: for the chosen course, how
 // many students sat each type and what they averaged.
@@ -110,7 +111,7 @@ export default class RelationExam extends Component {
                                     <thead>
                                     <tr style={{backgroundColor: '#5C66D0'}}>
                                         <th>Exam type</th>
-                                        <th className="text-end">Students</th>
+                                        <th className="text-end">{tr('hdr.students', 'Students')}</th>
                                         <th className="text-end">Average final mark</th>
                                     </tr>
                                     </thead>

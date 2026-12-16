@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import {translate as tr} from '../i18n';
 
 // The pager for a report the server pages. It shows the same controls the
 // in-browser PagedTable does, but asks the API for the next window instead of
@@ -18,10 +19,10 @@ export default function ServerPager({page, lastPage, total, perPage, onGo}) {
                     <button type="button" className="btn btn-sm btn-outline-primary"
                             onClick={() => onGo(1)} disabled={page === 1}>First</button>
                     <button type="button" className="btn btn-sm btn-outline-primary"
-                            onClick={() => onGo(page - 1)} disabled={page === 1}>Previous</button>
-                    <span className="pager-page">Page {page} of {lastPage}</span>
+                            onClick={() => onGo(page - 1)} disabled={page === 1}>{tr('pager.previous', 'Previous')}</button>
+                    <span className="pager-page">{tr('pager.page', 'Page')} {page} {tr('pager.of', 'of')} {lastPage}</span>
                     <button type="button" className="btn btn-sm btn-outline-primary"
-                            onClick={() => onGo(page + 1)} disabled={page === lastPage}>Next</button>
+                            onClick={() => onGo(page + 1)} disabled={page === lastPage}>{tr('pager.next', 'Next')}</button>
                     <button type="button" className="btn btn-sm btn-outline-primary"
                             onClick={() => onGo(lastPage)} disabled={page === lastPage}>Last</button>
                 </React.Fragment>
