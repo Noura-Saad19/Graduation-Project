@@ -5,7 +5,7 @@ import { PieChart, Pie, Cell ,
 } from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
-export default class chart2 extends Component {
+export default class Chart2 extends Component {
 
     state={
         error: false,

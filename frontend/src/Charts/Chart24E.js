@@ -6,7 +6,7 @@ import {PieChart, Pie, Cell,
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 
-export default class chart24E extends Component {
+export default class Chart24E extends Component {
     state = {
         error: false,
         StudentPerformance: [],

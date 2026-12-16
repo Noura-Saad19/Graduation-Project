@@ -1,14 +1,14 @@
 import React, {useRef, useState} from "react";
 import API_BASE from '../api';
 import styled from "styled-components";
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
-import Home from "../pages";
+import Home from "../pages/Home";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
-import About from "../pages/about";
+import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Report1, Report2, Reports} from "../pages2/Reports";
-import TechnicalTeam from "../pages2/TechnicalTeam";
+import {Report1, Report2, Reports} from "../pages/Reports";
+import TechnicalTeam from "../pages/TechnicalTeam";
 
 // The form posts to the API, which sends the message from the academy's own
 // mailbox. Nothing here needs a key: the address it goes to is a setting on the
