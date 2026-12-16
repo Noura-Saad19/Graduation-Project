@@ -17,7 +17,12 @@ const {users} = useParams();
     }
 
 /*
-    const LoginForm = () => {
+    // A hosted demo turns the buttons on with the build; the dev server always has
+// them because the API refuses the call unless the server's flag is on too.
+const DEMO_LOGIN = process.env.REACT_APP_DEMO_LOGIN === 'true'
+    || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+
+const LoginForm = () => {
       const [email, setEmail] = React.useState('');
       const [password, setPassword] = React.useState('');
 
@@ -194,12 +199,14 @@ const LoginForm = () => {
                     {busy ? 'Signing in...' : 'Sign in'}
                 </button>
                 <Link to="/forgot-password" className="btn btn-link">Forgot password?</Link>
-                {['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) && (
+                {DEMO_LOGIN && (
                     <div className="d-flex flex-wrap gap-2 mt-2">
                         <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy}
                                 onClick={() => signIn('qa')}>Try QA demo</button>
                         <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy}
                                 onClick={() => signIn('dean')}>Try dean demo</button>
+                        <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy}
+                                onClick={() => signIn('doctor')}>Try doctor demo</button>
                     </div>
                 )}
             </form>
