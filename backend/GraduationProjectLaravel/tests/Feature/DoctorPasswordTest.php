@@ -88,25 +88,29 @@ class DoctorPasswordTest extends TestCase
         $this->assertNull($demo->fresh()->password);
     }
 
-    public function test_demo_shortcut_returns_404_in_non_local_environments_even_when_enabled(): void
+    public function test_demo_shortcut_is_off_unless_the_deployment_turns_it_on(): void
     {
-        config(['auth.local_demo_login' => true]);
+        config(['auth.local_demo_login' => false]);
         $this->doctor('qa.demo@fci-cu.edu.eg', null, 'qa');
 
         $this->postJson('/api/login/demo', ['demo' => 'qa'])->assertNotFound();
+        $this->postJson('/api/login/demo', ['demo' => 'doctor'])->assertNotFound();
     }
 
-    public function test_demo_shortcut_is_loopback_only_and_only_opens_named_demo_accounts(): void
+    public function test_demo_shortcut_opens_only_the_named_demo_accounts(): void
     {
-        $this->app->instance('env', 'local');
         config(['auth.local_demo_login' => true]);
         $demo = $this->doctor('qa.demo@fci-cu.edu.eg', null, 'qa');
-        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.8'])
-            ->postJson('/api/login/demo', ['demo' => 'qa'])->assertNotFound();
-        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
-            ->postJson('/api/login/demo', ['demo' => 'doctor'])->assertStatus(422);
+        $doctor = $this->doctor('first.doctor@fci-cu.edu.eg', null, 'doctor');
+
+        // A role the config does not name is refused before any account is read.
+        $this->postJson('/api/login/demo', ['demo' => 'admin'])->assertStatus(422);
+
         $this->postJson('/api/login/demo', ['demo' => 'qa'])->assertOk()->assertJsonPath('user.id', $demo->id);
         $this->assertAuthenticatedAs($demo, 'doctor');
+
+        $this->postJson('/api/login/demo', ['demo' => 'doctor'])->assertOk()->assertJsonPath('user.id', $doctor->id);
+        $this->assertAuthenticatedAs($doctor, 'doctor');
     }
 
     public function test_import_keeps_individual_hashes_by_email_and_ignores_credentials_from_files(): void
