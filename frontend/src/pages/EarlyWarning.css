@@ -1,0 +1,137 @@
+/* The early warning list: a term picker, the rule, and the students it caught. */
+
+.early-page {
+    padding-bottom: 3rem;
+}
+
+.early-rule {
+    margin: 0 0 1.25rem;
+    padding: 0.7rem 0.9rem;
+    border-left: 3px solid #b4632f;
+    background: #fdf6f1;
+    color: #6b4227;
+    font-size: 0.9rem;
+}
+
+.early-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.5rem;
+    margin: 0 0 1rem;
+}
+
+.early-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 12rem;
+}
+
+.early-control span {
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #5b6070;
+}
+
+.early-control select {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #ccd0dd;
+    border-radius: 0.4rem;
+    background: #fff;
+    color: #22252f;
+    font-size: 0.95rem;
+}
+
+.early-counts {
+    margin: 0;
+    color: #3c4050;
+    font-size: 0.95rem;
+}
+
+.early-frame {
+    border: 1px solid #e2e4ee;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    background: #fff;
+}
+
+.early-frame--loading {
+    opacity: 0.55;
+}
+
+.early-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.92rem;
+}
+
+.early-table th,
+.early-table td {
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid #eceef5;
+    text-align: left;
+}
+
+.early-table thead th {
+    background: #5c66d0;
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.early-table thead th.text-end {
+    text-align: right;
+}
+
+/* The name stays put while the rest of the row travels sideways on a phone. */
+.early-table tbody th[scope="row"] {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #f7f8fc;
+}
+
+.early-name {
+    display: block;
+    font-weight: 600;
+    color: #22252f;
+}
+
+.early-id {
+    display: block;
+    font-size: 0.72rem;
+    color: #8b90a3;
+    font-variant-numeric: tabular-nums;
+}
+
+.early-reasons {
+    color: #5b6070;
+    min-width: 16rem;
+}
+
+.early-empty,
+.early-note {
+    margin: 1rem 0;
+    color: #5b6070;
+}
+
+.early-error {
+    margin: 1rem 0;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid #c0453f;
+    background: #fdf2f1;
+    color: #7c2b27;
+}
+
+@media (max-width: 640px) {
+    .early-control {
+        min-width: 100%;
+    }
+
+    .early-table {
+        font-size: 0.85rem;
+    }
+}
