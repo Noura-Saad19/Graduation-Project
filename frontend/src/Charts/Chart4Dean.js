@@ -1,19 +1,9 @@
 import API_BASE from '../api';
 import React, {Component} from "react";
-import {
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend
-,
-  ResponsiveContainer
-} from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 import ChartFrame from '../components/ChartFrame';
+import BarList from '../components/BarList';
 
 export default class Chart4Dean extends Component {
 
@@ -74,42 +64,26 @@ export default class Chart4Dean extends Component {
         if (this.state.error) {
             return <ChartFailed />;
         }
-// function Chart4(){
-        const data = [
-        {name: "IS", students: this.state.ISDept},
-        {name: "IT", students: this.state.ITDept},
-        {name: "CS", students: this.state.CSDept},
-        {name: "DS", students: this.state.DSDept},
-        {name: "AI", students: this.state.AIDept}
-      ];
+
+        const rows = [
+            {label: 'CS', value: this.state.CSDept, display: String(this.state.CSDept)},
+            {label: 'IS', value: this.state.ISDept, display: String(this.state.ISDept)},
+            {label: 'IT', value: this.state.ITDept, display: String(this.state.ITDept)},
+            {label: 'DS', value: this.state.DSDept, display: String(this.state.DSDept)},
+            {label: 'AI', value: this.state.AIDept, display: String(this.state.AIDept)},
+        ];
+        const max = Math.max(1, ...rows.map((row) => Number(row.value) || 0));
+
         return (
             <div className="chart4 pb-4">
                 <ChartFrame
                     title="Students per department"
                     description="How many students each department has in the warehouse."
-                    unit="Vertical axis: number of students. Horizontal axis: department."
+                    unit="Bars are drawn against the largest department."
                 >
-                <ResponsiveContainer width="100%" height={380}><BarChart
-                    height={300}
-                    data={data}
-                    margin={{
-                        top: 20,
-                        right: 30,
-                        left: 20,
-                        bottom:5
-                    }}
-                >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" label={{value: 'Department', position: 'insideBottom', offset: -6}} />
-                    <YAxis label={{value: 'Students', angle: -90, position: 'insideLeft'}} />
-                    <Tooltip />
-                    <Bar dataKey="students" fill="#5C66D0" name="Students" />
-                </BarChart>
-      </ResponsiveContainer>
+                    <BarList rows={rows} max={max} unitLabel="Number of students." />
                 </ChartFrame>
             </div>
         );
     }
 }
-// export default Chart4;
-
