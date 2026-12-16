@@ -401,14 +401,21 @@ group by courses.CourseName');
 
     public function DoctorReport(Request  $request){
 
-        $course = course::select('CID')->where('CourseName', $request->course)->get();
+        $course = course::select('CID')->where('CourseName', $request->course)->first();
+
+        if ($course === null) {
+            return response()->json([
+                'status' => 200,
+                'data' => [],
+            ]);
+        }
         $data=studentfacttable::
         selectRaw('studentfacttables.CourseID,teacherassistants.TAName,
             round(avg(studentfacttables.TaScore)*100,2) as TaFeedback,
             round(avg(studentfacttables.YearWork),2) as StudentsPerformance'
             )
             ->join("teacherassistants", "studentfacttables.TAID", "=", "teacherassistants.TAID")
-            ->where("studentfacttables.CourseID", $course[0]->CID)
+            ->where("studentfacttables.CourseID", $course->CID)
             ->groupBy('teacherassistants.TAName','studentfacttables.CourseID')
             ->get();
         return response()->json([
@@ -419,7 +426,14 @@ group by courses.CourseName');
 
     public function DoctorReport2(Request  $request){
 
-        $course = course::select('CID')->where('CourseName', $request->course)->get();
+        $course = course::select('CID')->where('CourseName', $request->course)->first();
+
+        if ($course === null) {
+            return response()->json([
+                'status' => 200,
+                'data' => [],
+            ]);
+        }
         $data=studentfacttable::
         // Attendance is stored as a fraction (0.47 for 47%), because that is how
         // the data is generated. The report speaks percent everywhere else - the
@@ -428,7 +442,7 @@ group by courses.CourseName');
         // "Attendance Percentage".
         selectRaw('studentfacttables.YearWork+studentfacttables.FinalWork AS StudentsPerformance ,
          round(studentfacttables.AttendancePercentage * 100, 0) AS AttendancePercentage')
-            ->where("studentfacttables.CourseID", $course[0]->CID)
+            ->where("studentfacttables.CourseID", $course->CID)
             ->get();
         return response()->json([
             'status' => 200,
@@ -438,11 +452,18 @@ group by courses.CourseName');
 
     public function DoctorReport3(Request  $request){
 
-        $course = course::select('CID')->where('CourseName', $request->course)->get();
+        $course = course::select('CID')->where('CourseName', $request->course)->first();
+
+        if ($course === null) {
+            return response()->json([
+                'status' => 200,
+                'data' => [],
+            ]);
+        }
         $data=studentfacttable::
         selectRaw('studentfacttables.DeptCode,
             round(avg(studentfacttables.YearWork+studentfacttables.FinalWork),2) as StudentsPerformance')
-            ->where("studentfacttables.CourseID", $course[0]->CID)
+            ->where("studentfacttables.CourseID", $course->CID)
             ->groupBy('studentfacttables.DeptCode')
             ->get();
         return response()->json([
