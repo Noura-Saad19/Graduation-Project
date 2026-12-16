@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Roles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
@@ -35,6 +36,10 @@ class Doctor extends Model
 
 //    protected $connection = 'sqlsrv2';
 //    protected $table='doctors';
+    // 'role' is deliberately not fillable: it decides what the account may
+    // reach, so it must not be settable from a request body the way a name or
+    // a degree is. It is written by the migration and by the warehouse import.
+
     protected $fillable = [
 
         'DrID','DrName','Gender','email','BirthYear','MasterDegree','GraduationYear','old'
@@ -68,5 +73,17 @@ class Doctor extends Model
     {
         return $this->belongsToMany(Student::class, 'studentfacttables', 'DoctorID', 'StudentID')
             ->distinct();
+    }
+
+    /**
+     * What this account may reach: qa, dean, or doctor.
+     *
+     * A row written before the role column existed, or written by the warehouse
+     * import, carries no role of its own - the column default makes it a doctor,
+     * and this answers the same way for a row that somehow holds null.
+     */
+    public function roleName(): string
+    {
+        return $this->role ?: Roles::DOCTOR;
     }
 }
