@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
 
-class course extends Model
+class Course extends Model
 {
     use HasFactory,Notifiable;
 
@@ -52,6 +52,6 @@ class course extends Model
 
     public function facts()
     {
-        return $this->hasMany(studentfacttable::class, 'CourseID', 'CID');
+        return $this->hasMany(StudentFactTable::class, 'CourseID', 'CID');
     }
 }

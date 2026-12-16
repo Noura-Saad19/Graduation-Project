@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Dashboards;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DashboardCourseRequest;
-use App\Models\course;
-use App\Models\studentfacttable;
+use App\Models\Course;
+use App\Models\StudentFactTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -48,7 +48,7 @@ class DashboardController extends Controller
         // The course is named, the way the three ...ForCourse endpoints beside
         // this one take it. An unknown name has nothing to count, so it answers
         // with an empty chart rather than failing.
-        $course=course::select('CID')->where('CourseName',$request->course1)->first();
+        $course=Course::select('CID')->where('CourseName',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
             return $this->refuseForeignCourse();
@@ -61,7 +61,7 @@ class DashboardController extends Controller
             ]);
         }
 
-        $data=studentfacttable::
+        $data=StudentFactTable::
         selectRaw('exams.ExamType ,
         count(studentfacttables.FinalWork) as avgFinalWork,
         round(avg(studentfacttables.FinalWork), 1) as avgFinalMark')
@@ -237,7 +237,7 @@ class DashboardController extends Controller
         // The course is named, the way every ...ForCourse endpoint beside this
         // one takes it. An unknown name has nothing to average, so it answers
         // with null rather than dividing by nothing.
-        $course=course::select('CID')->where('CourseName',$request->course1)->first();
+        $course=Course::select('CID')->where('CourseName',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
             return $this->refuseForeignCourse();
@@ -250,8 +250,8 @@ class DashboardController extends Controller
             ]);
         }
 
-        $sum=studentfacttable::where('CourseID',$course->CID)->sum(\DB::raw('YearWork + FinalWork'));
-        $count=studentfacttable::where('CourseID',$course->CID)->count();
+        $sum=StudentFactTable::where('CourseID',$course->CID)->sum(\DB::raw('YearWork + FinalWork'));
+        $count=StudentFactTable::where('CourseID',$course->CID)->count();
         $avg=$count > 0 ? $sum/$count : null;
         session(['Studentper' => $avg]);
         return response()->json([
@@ -262,7 +262,7 @@ class DashboardController extends Controller
     }
     public function TAPerformanceForCourse(DashboardCourseRequest $request)
     {
-        $course=course::select('CID')->where('CourseName',$request->course1)->first();
+        $course=Course::select('CID')->where('CourseName',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
             return $this->refuseForeignCourse();
@@ -275,7 +275,7 @@ class DashboardController extends Controller
             ]);
         }
 
-        $result= studentfacttable::where('CourseID',$course->CID)->avg('TaScore')*100;
+        $result= StudentFactTable::where('CourseID',$course->CID)->avg('TaScore')*100;
         session(['TAper' => $result]);
         return response()->json([
             'status'=> 200,
@@ -284,7 +284,7 @@ class DashboardController extends Controller
 
     }
     public function attendancePercentageForCourse(DashboardCourseRequest $request){
-        $course=course::select('CID')->where('CourseName',$request->course1)->first();
+        $course=Course::select('CID')->where('CourseName',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
             return $this->refuseForeignCourse();
@@ -297,7 +297,7 @@ class DashboardController extends Controller
             ]);
         }
 
-        $result= studentfacttable::where('CourseID',$course->CID)->avg('AttendancePercentage')*100;
+        $result= StudentFactTable::where('CourseID',$course->CID)->avg('AttendancePercentage')*100;
         session(['Attendper' => $result]);
         return response()->json([
             'status'=> 200,
@@ -345,9 +345,9 @@ class DashboardController extends Controller
 
 
     //    public function studentPerformanceForCourse(Request $request){
-//        $course=course::select('CID')->where('CourseName',$request->course1)->get();
-//        $sum=studentfacttable::select(\DB::raw('SUM(YearWork + FinalWork) as StudentPerformanceForCourse')->where('CourseID',$course0->CID)->get();
-//        $result= studentfacttable::
+//        $course=Course::select('CID')->where('CourseName',$request->course1)->get();
+//        $sum=StudentFactTable::select(\DB::raw('SUM(YearWork + FinalWork) as StudentPerformanceForCourse')->where('CourseID',$course0->CID)->get();
+//        $result= StudentFactTable::
 //            select(DB::raw('SUM(YearWork + FinalWork) as StudentPerformanceForCourse'))
 //                ->where('CourseID',$course0->CID)->avg('StudentPerformanceForCourse')*1000;
 //        session(['Studentper' => $result]);
