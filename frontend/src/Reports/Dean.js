@@ -1,3 +1,4 @@
+import {appUrl, publicAsset} from "../appPaths";
 import React, {Component} from "react";
 import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
@@ -23,37 +24,37 @@ export default class Dean extends Component {
                     <div className="row">
                         <div className="col-sm-3 pt-5">
                             <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
+                                <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
                                     <Card.Title>Average Of Grades For Specific Course</Card.Title>
                                     <Card.Text>
                                         This Report will show you the average of grade for course at specific year
                                     </Card.Text>
-                                    <a href="/Reports/DeanReport" className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/DeanReport")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
                         <div className="col-sm-3 pt-5">
                             <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
+                                <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
                                     <Card.Title >Getting failed students in all years </Card.Title>
                                     <Card.Text>
                                         This Report will show you students who failed in courses
                                     </Card.Text>
-                                    <a href="/Reports/QAReport" className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/QAReport")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
                         <div className="col-sm-3 pt-5">
                             <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
+                                <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
                                     <Card.Title >Number Of Failed Students In Specific Course</Card.Title>
                                     <Card.Text>
                                         This Report will show you the Number of students that are failed
                                     </Card.Text>
-                                    <a href="/Reports/FailedStudent" className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/FailedStudent")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>

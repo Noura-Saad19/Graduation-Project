@@ -1,3 +1,4 @@
+import {appUrl, publicAsset} from "../appPaths";
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
@@ -26,37 +27,37 @@ export default class Doctor2 extends Component {
                     <div className="row">
                         <div className="col-sm-3 pt-5">
                             <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
+                                <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
                                     <Card.Title>Performance of TA And Student In Specific Course</Card.Title>
                                     <Card.Text>
                                         This Report will show you the Performance of TA And Student In Specific Course
                                     </Card.Text>
-                                    <a href="/Reports/DoctorReport2" className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/DoctorReport2")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
                         <div className="col-sm-3 pt-5">
                             <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
+                                <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
                                     <Card.Title>Performance of Student Based On Attendance Percentage In Specific Course</Card.Title>
                                     <Card.Text>
                                         This Report will show you the Performance of Student Based On Attendance Percentage In Specific Course
                                     </Card.Text>
-                                    <a href="/Reports/DoctorReport3" className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/DoctorReport3")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
                         <div className="col-sm-3 pt-5">
                             <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
+                                <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
                                     <Card.Title>Performance of Student In Specific Course And Department</Card.Title>
                                     <Card.Text>
                                         This Report will show you the Performance of Student In Specific Course And Department
                                     </Card.Text>
-                                    <a href="/Reports/DoctorReport5" className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/DoctorReport5")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>

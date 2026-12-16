@@ -1,3 +1,4 @@
+import {appUrl, publicAsset} from "../appPaths";
 import React, {Component} from "react";
 
 import Navbar from "../Navbar/Horizontal/Navbar";
@@ -36,7 +37,7 @@ export default class QA extends Component {
                             {years.map(year => (
                                 <div className="col-sm-3 pt-5" key={year}>
                                     <Card style={{ width: '20rem' }}>
-                                        <Card.Img variant="top" src="../images/doctor.jpg" />
+                                        <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                         <Card.Body>
                                             <Card.Title >Faculty's Performance in {year} </Card.Title>
                                             <Card.Text>
@@ -55,7 +56,7 @@ export default class QA extends Component {
                             {years.map(year => (
                                 <div className="col-sm-3 pt-5" key={year}>
                                     <Card style={{ width: '20rem' }}>
-                                        <Card.Img variant="top" src="../images/doctor.jpg" />
+                                        <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                         <Card.Body>
                                             <Card.Title>Failed Students In {year} </Card.Title>
                                             <Card.Text>
@@ -72,40 +73,40 @@ export default class QA extends Component {
                     <div className="row">
                         <div className="col-sm-3 pt-5">
                             <Card style={{ width: '20rem' }}>
-                                <Card.Img variant="top" src="../images/doctor.jpg" />
+                                <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />
                                 <Card.Body>
                                     <Card.Title>Getting Performance Of Teaching Course By Many Doctors </Card.Title>
                                     <Card.Text>
                                         This Report will show you the Performance Of Students , Doctors, TAs That Teaching Same Course But By Many
                                         Doctors and TAs
                                     </Card.Text>
-                                    <a href="/Reports/CourseByManyDoctors" className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/CourseByManyDoctors")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
                         {/*<div className="col-sm-3 pt-5">*/}
                         {/*    <Card style={{ width: '20rem' }}>*/}
-                        {/*        <Card.Img variant="top" src="../images/doctor.jpg" />*/}
+                        {/*        <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />*/}
                         {/*        <Card.Body>*/}
                         {/*            <Card.Title>Getting Performance Of Teaching Course By Many Doctors </Card.Title>*/}
                         {/*            <Card.Text>*/}
                         {/*                This Report will show you the Performance Of Students , Doctors, TAs That Teaching Same Course But By Many*/}
                         {/*                Doctors and TAs*/}
                         {/*            </Card.Text>*/}
-                        {/*            <a href="/Reports/ISDepartment" className="btn btn-primary stretched-link">Show</a>*/}
+                        {/*            <a href={appUrl("/Reports/ISDepartment")} className="btn btn-primary stretched-link">Show</a>*/}
                         {/*        </Card.Body>*/}
                         {/*    </Card>*/}
                         {/*</div>*/}
                         {/*<div className="col-sm-3 pt-5">*/}
                         {/*    <Card style={{ width: '20rem' }}>*/}
-                        {/*        <Card.Img variant="top" src="../images/doctor.jpg" />*/}
+                        {/*        <Card.Img variant="top" src={publicAsset("images/doctor.jpg")} />*/}
                         {/*        <Card.Body>*/}
                         {/*            <Card.Title>Getting Performance Of Teaching Course By Many Doctors </Card.Title>*/}
                         {/*            <Card.Text>*/}
                         {/*                This Report will show you the Performance Of Students , Doctors, TAs That Teaching Same Course But By Many*/}
                         {/*                Doctors and TAs*/}
                         {/*            </Card.Text>*/}
-                        {/*            <a href="/Reports/CourseByManyDoctors" className="btn btn-primary stretched-link">Show</a>*/}
+                        {/*            <a href={appUrl("/Reports/CourseByManyDoctors")} className="btn btn-primary stretched-link">Show</a>*/}
                         {/*        </Card.Body>*/}
                         {/*    </Card>*/}
                         {/*</div>*/}

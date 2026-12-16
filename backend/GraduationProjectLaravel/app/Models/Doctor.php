@@ -37,16 +37,14 @@ class Doctor extends Model implements AuthenticatableContract, CanResetPasswordC
 
     public $timestamps = false;
 
-    // Never in an API response. The sign-in answer carries the whole doctor row,
-    // and the password hash and the old plain-text field were going out with it.
-    protected $hidden = ['password', 'old'];
+    protected $hidden = ['password'];
 
     // 'role' is deliberately not fillable: it decides what the account may
     // reach, so it must not be settable from a request body the way a name or
     // a degree is. It is written by the migration and by the warehouse import.
     protected $fillable = [
 
-        'id','name','gender','email','birth_year','master_degree','graduation_year','old'
+        'id','name','gender','email','birth_year','master_degree','graduation_year'
         ,'password','description','department_id'
     ];
 

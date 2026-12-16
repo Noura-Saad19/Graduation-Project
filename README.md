@@ -48,246 +48,197 @@ it computes.*
 
 *The sign-in screen, where the front end starts.*
 
-## Running it
+## Run locally (Windows / XAMPP)
 
-The system is two halves: a Laravel API in `backend/GraduationProjectLaravel` and a
-React front end in `frontend`. The API answers every report and dashboard query
-the faculty asked for, against a data warehouse; the front end draws them.
+Install Git, XAMPP with PHP 8.2 and MariaDB, Composer 2, and Node.js 22. Run
+`php -v` in the terminal first: it should use XAMPP's PHP. If it does not, add
+XAMPP's `php` folder to your PATH and reopen the terminal. Composer checks
+required extensions, including `pdo_mysql`, `mbstring`, `gd`, `dom`, and `zip`.
+Enable any missing extension in the CLI `php.ini` shown by `php --ini`.
+The steps below also work in a shell on macOS or Linux with MariaDB running.
 
-### What you need
+### 1. Get the code and configure Laravel
 
-- PHP 8.0 or newer with `pdo_mysql`, `mbstring`, `openssl` and `gd`
-- Composer
-- MariaDB 10.4+ (what this was developed and tested against)
-- Node 16+ for the front end
-
-### The API
+Sign in to GitHub with an account that can read the repository. In a terminal:
 
 ```sh
-cd backend/GraduationProjectLaravel
+git clone --depth 1 https://github.com/Noura-Saad19/Graduation-Project.git
+cd Graduation-Project/backend/GraduationProjectLaravel
 composer install
-cp .env.example .env
+composer check-platform-reqs
+php -r "file_exists('.env') || copy('.env.example', '.env');"
 php artisan key:generate
 ```
 
-Point the database at an empty MariaDB schema in `.env`:
+Start **MySQL** in the XAMPP control panel. The API will use `artisan serve`, so
+Apache is optional unless you want to open phpMyAdmin. In phpMyAdmin's **SQL**
+tab (start Apache if using it), or in a MariaDB client, run:
+
+```sql
+CREATE DATABASE IF NOT EXISTS fpaus CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Open `backend/GraduationProjectLaravel/.env`. The template already contains the
+local settings below. If your database user, password, or MySQL port is
+different, use your actual values. Keep this file out of Git.
 
 ```dotenv
+APP_ENV=local
+APP_URL=http://localhost:8000
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=fpaus
 DB_USERNAME=root
 DB_PASSWORD=
-```
-
-Then create the tables:
-
-```sh
-php artisan migrate          # the app's own tables, plus the warehouse's ten
-php artisan serve            # http://127.0.0.1:8000
-```
-
-The warehouse tables start empty: the repository carries no data. Generate it and
-load it as described under [The data](#the-data).
-
-### Signing in
-
-`POST /api/login` starts a session and answers with the session cookie, not with
-a token. The cookie is httpOnly (`config/session.php`), so the page cannot read
-it and a script injected into the page has nothing to take. The front end sends
-it by itself (`withCredentials` on axios, `credentials: 'include'` on fetch, both
-set once in `frontend/src/api.js`).
-
-A cookie that can act on its own needs a CSRF check, so the front end asks for
-one first: `GET /sanctum/csrf-cookie` sets the `XSRF-TOKEN` cookie, and every
-request that changes something sends it back as `X-XSRF-TOKEN`. That cookie is
-not a credential, and it is the only one JavaScript can see.
-
-Four settings in `.env` decide how this works:
-
-| setting | what it does |
-|---|---|
-| `FRONTEND_URL` | the SPA's origin, or a comma-separated list. The API answers only these origins with cookies. A wildcard cannot be used with credentials. Left unset, `APP_URL` and `http://localhost:3000` are allowed, which covers a deployment that serves the built front end from the API's own host. |
-| `SANCTUM_STATEFUL_DOMAINS` | the hosts the browser may call the API from as a first-party client, `host[:port]`, no scheme. A request whose `Origin` or `Referer` is on this list gets a session and the CSRF check. It adds to the defaults (localhost, the development server, `APP_URL`), so it cannot lock the development page out. |
-| `SESSION_DOMAIN` | blank/`null` for the API's own host; `.example.com` when the SPA is on a subdomain. |
-| `SESSION_SAME_SITE` | `lax` when the SPA and the API share a host (`localhost:3000` and `localhost:8000` do). A SPA on another site needs `none`, which needs `SESSION_SECURE_COOKIE=true` and https. |
-
-The API still accepts `Authorization: Bearer <token>` for scripts, and a token
-still lasts as long as `SANCTUM_EXPIRATION` says. It is no longer issued by
-`/api/login`: a token in the sign-in answer would be a token in JavaScript,
-which is what this changed. A token's expired rows are removed by
-`sanctum:prune-expired --hours=24`, which `app/Console/Kernel.php` schedules
-daily. A schedule only runs where the scheduler does; on a host that is this
-line in cron:
-
-```sh
-* * * * * cd /path/to/backend/GraduationProjectLaravel && php artisan schedule:run >> /dev/null 2>&1
-```
-
-Signing in itself does not depend on that list: the route starts a session for
-any caller, so a script or a test that sends no `Origin` is signed in the same
-way, and gets a session cookie it can keep. What the list decides is whether a
-*browser* on that origin is treated as first-party on every later call.
-
-A session ends when it is signed out of (`POST /api/logout` invalidates it),
-when it has been idle for `SESSION_LIFETIME` minutes, or when its cookie is gone.
-A doctor who signs out on one machine stays signed in on the others. Changing or resetting a password invalidates that account's previous sessions and API tokens.
-
-### Who may call the API from a page
-
-The API answers a browser from the origins listed in `FRONTEND_URL`, a
-comma-separated list in `.env` with no trailing slashes. The default is the
-development server (`http://localhost:3000`, `http://127.0.0.1:3000`) and the
-demo build; a new deployment adds the address its front end is served from.
-Anything else is given no CORS headers, so the browser throws the answer away.
-A front end served from the API's own address needs no entry: it is not a
-cross-origin request.
-
-### The front end
-
-```sh
-cd frontend
-npm install
-REACT_APP_API_BASE=http://localhost:8000 npm start   # http://localhost:3000
-```
-
-`REACT_APP_API_BASE` is the API's address. Leave it out and the front end talks to
-`http://localhost:8000`. Use `localhost` rather than `127.0.0.1` unless you know
-why: the session cookie belongs to the host that set it, and a page on
-`localhost:3000` only shares cookies with `localhost:8000`, not with
-`127.0.0.1:8000`. The address also has to be on `SANCTUM_STATEFUL_DOMAINS` for
-the API to treat the page as its own.
-
-### Doctor passwords and the XAMPP demo
-
-Run `php artisan migrate` after pulling. The shared warehouse password is no
-longer accepted. A doctor joining this local installation can use **Forgot
-password?** on the sign-in page to set their first password. Doctors who have
-already set their own keep it, including after `php artisan warehouse:import
---fresh`. To change it, open **Change password** from the profile, enter your
-current password, and sign in again after saving.
-
-To test a reset on XAMPP, set these Laravel `.env` values, then run
-`php artisan config:clear`:
-
-```dotenv
-MAIL_MAILER=log
-MAIL_FROM_ADDRESS=no-reply@example.test
+CACHE_DRIVER=file
+QUEUE_CONNECTION=database
+FRONTEND_URL=http://localhost:3000
 PASSWORD_RESET_FRONTEND_URL=http://localhost:3000
+LOCAL_DEMO_LOGIN=true
+MAIL_MAILER=log
+MAIL_LOG_CHANNEL=single
+MAIL_FROM_ADDRESS=no-reply@example.test
 ```
 
-1. Pick a non-demo doctor's email from `doctors` in phpMyAdmin.
-2. Request a link using **Forgot password?**. Open the latest reset link for
-   that email in `storage/logs/laravel.log`; copy it from `http` through the
-   complete `#token=...&email=...` fragment. No email is sent with `log`.
-3. Pick a new password and sign in. The link can only be used once and expires
-   after 30 minutes. Keep the log private; it contains active links. Configure
-   real mail instead of the log driver for a shared deployment.
+### 2. Create tables, load data, and start the API
 
-On the local sign-in page, **Try QA demo** and **Try dean demo** use only the
-two named demo accounts after the warehouse is loaded. The shortcuts require
-`APP_ENV=local`, `LOCAL_DEMO_LOGIN=true`, and a loopback request. They return
-404 outside local, even if the flag is still set. These two demo accounts
-cannot change or reset their passwords. The API still uses `doctors.role`
-to choose which dashboards and reports an account can access.
+From `backend/GraduationProjectLaravel`:
 
-### What was run here, and what was not
+```sh
+php artisan config:clear
+php artisan migrate
+php artisan warehouse:import
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-On this machine: MariaDB 10.11 and PHP 8.2.32.
+The import reads the bundled `database/warehouse/warehouse.ndjson.gz`: 91,099
+fact rows, 88,096 exams and 3,001 students. No Python, SQL Server, or separate
+seed command is needed. Run the plain import only on an empty warehouse. For a
+deliberate reload, `php artisan warehouse:import --fresh` replaces warehouse rows
+but preserves individually set doctor passwords by email. Back up first.
 
-- `php artisan migrate:fresh` created the app's own tables and the ten warehouse
-  tables.
-- `php artisan warehouse:import --path Dataset/generated/warehouse.ndjson.gz` loaded every row in about four seconds.
-- 42 GET endpoints under `/api` were called over HTTP. 36 answered 200 with
-  numbers taken from those tables (for example `/api/Dashboard/averageGPA`:
-  2.482 for 2017, 2.498 for 2021). Six do not work, and none of them because of
-  the move to MariaDB:
-  - `/api/Dashboard/getCSCount`, `getISCount`, `getITCount`, `getDSCount` and
-    `getAICount` are routed to controller methods that do not exist, so they
-    throw `BadMethodCallException`. The routes and the missing methods are the
-    original code's.
-  - `/api/user` expects a signed-in user, and this app has no sign-in on the API
-    side.
-- The front end installs and builds: `npm install` (1,586 packages) and
-  `npm run build` finish, with three unused-variable warnings from the original
-  code. `REACT_APP_API_BASE` was checked by building with it set to a test
-  address and finding that address in the bundle.
-- Not run: the POST endpoints (they take form values the dashboards send), the
-  login screen against real users, and any SQL Server connection - the app no
-  longer opens one.
+Open a second terminal in `backend/GraduationProjectLaravel` for the worker:
 
-### Backend report tests
+```sh
+php artisan queue:work --tries=1
+```
 
-From `backend/GraduationProjectLaravel`, run `php artisan test`. The default
-suite uses SQLite in memory. The two dashboard charts that group by the year
-of a timestamp use SQLite's date syntax in tests and retain `YEAR()` on
-MySQL and MariaDB. `CollegeReportTest` checks both charts, the dean and failed
-student summaries, and the course list.
+File caching and the MariaDB queue need no Redis. Reports still open without a
+worker; it warms the cache after an import. Stop it with Ctrl+C when done.
 
-### Front-end TypeScript
+### 3. Start React
 
-The API client, course and report helpers, number formatting, report controls,
-and shared chart states are typed. Existing routes, pages, dashboards, and
-charts can stay in JavaScript while they are migrated in smaller steps. From
-`frontend`, run `npm ci`, `npm run typecheck`, `npm test -- --watchAll=false`,
-and `npm run build`. The app still uses React Scripts 5, so the compiler is
-pinned to TypeScript 4.9.
+Open another terminal in `Graduation-Project/frontend`:
 
-### Dependencies
+```sh
+npm ci
+npm start
+```
 
-The lock file dated from 2022 and would not install on PHP 8.1 or newer:
-`nette/schema` and Carbon both refused PHP 8.2, and `fzaninotto/faker` stopped at
-PHP 7. `composer.json` now accepts PHP 8, `fzaninotto/faker` became
-`fakerphp/faker`, phpunit moved to `^9.6`, and `composer update` refreshed the
-lock. `composer install` completes on PHP 8.2 again.
+Open `http://localhost:3000`. Keep `localhost` in the browser and the API's
+frontend configuration so the sign-in cookies stay on the same host. Build
+production files separately with `npm run build`; they land in `frontend/build`.
 
-Laravel 8 is out of support: `composer audit` reports 39 advisories across 3
-packages. That is the framework generation the project was written on, not
-something these changes introduced. Upgrading it is a separate piece of work.
+### 4. Sign in and test password reset
 
-### On a host like alwaysdata
+The sign-in screen has **Try QA demo** and **Try dean demo**. These work only
+on a loopback Laravel install with `APP_ENV=local` and `LOCAL_DEMO_LOGIN=true`,
+and the demo accounts cannot change or reset passwords. The old shared
+password and the `doctors.old` column are gone after migration.
 
-Nothing here needs SQL Server any more, so the API can run on ordinary PHP
-hosting with MySQL: create the database, set the six `DB_*` values, run the two
-commands above, and point the front end's `REACT_APP_API_BASE` at the site's
-address. The front end is a static build, so `npm run build` and upload
-`frontend/build`. What still would not work there: the login screen (the API has
-no authentication), the five `...Count` dashboard routes above, and anything
-depending on files in `storage/` staying writable between deploys.
+To test a doctor account, look up an email in `doctors` other than the two
+`.demo` accounts, click **Forgot password?**, and open the latest matching
+reset link in `backend/GraduationProjectLaravel/storage/logs/laravel.log`.
+Copy the complete URL, including its `#token=...&email=...` part. Log mode sends
+no email and the log contains live links, so keep it private. The link expires
+in 30 minutes and works once. Sign in with your new password. The profile has
+**Change password**; after saving, sign in again.
 
-### Report cache and queue (local/XAMPP)
+### Updating a checkout you already use
 
-The default first page of the QA, year performance and failed-student reports,
-plus the dean and average-year summaries, are cached for 10 minutes. Other
-page sizes, later pages and full exports are not cached. A successful warehouse
-import invalidates these results and queues a job to warm the cache again.
+Run `git pull --ff-only` from the repository root, then `composer install` and
+`php artisan migrate` in the Laravel folder, and `npm ci` in `frontend`. Keep
+your `.env` and application key. Recheck the cache, queue and reset settings
+above and restart the queue worker. Do not run the initial import again unless
+you intend to reload the warehouse.
 
-Use `CACHE_DRIVER=file` and `QUEUE_CONNECTION=database` in the Laravel `.env`.
-No Redis or extra service is needed. From `backend/GraduationProjectLaravel`,
-run `php artisan migrate` to create the `jobs` table, then run
-`php artisan queue:work` in a separate XAMPP shell to process jobs. Without a
-worker, reports still work: the first request fills the cache. To warm it
-manually after an out-of-band edit, run `php artisan cache:clear` followed by
-`php artisan reports:warm`. Existing setups with `QUEUE_CONNECTION=sync` run
-warm-up inline during the import instead.
+## Hosting a preview on alwaysdata Free
 
-### The data
+For a personal, noncommercial preview, alwaysdata Free can run PHP 8.2 and
+MariaDB on the account's `alwaysdata.net` address. The 1 GB disk limit includes
+all apps, files, email and databases; the account has 256 MB RAM. Check free
+space and memory on the existing account before uploading. Free does not allow
+an always-on queue worker. Do not create a second free account to get around
+the limit. See the [Free plan limits](https://help.alwaysdata.com/en/docs/admin-billing/billing/public-cloud-prices/), [site address options](https://api.alwaysdata.com/v1/site/doc/), and [scheduled tasks](https://help.alwaysdata.com/en/docs/web-hosting/tasks/). The instructions below have been checked locally with a trimmed
+URL prefix, not run on a live alwaysdata account.
 
-The repository carries no dataset. Everything the application reads is produced by `Dataset/generate.py`, which is the only place that says what the data looks like. The people in it are not real: names are built from a first and last name list, every student's address is `first.last@gmail.com`, ids run in sequence, and GPAs are continuous between 1.000 and 3.999 with no two students alike.
+1. In **Databases > MySQL**, create a dedicated database and user, then copy
+   the host, name and username shown there into Laravel's `.env`. Do not reuse
+   either of the other projects' databases.
+2. In **Web > Sites**, add a PHP site at `ACCOUNT.alwaysdata.net/gp` with
+   address-path trimming enabled. Use PHP 8.2 and set its root to only
+   `Graduation-Project/backend/GraduationProjectLaravel/public` (adjust for
+   your upload path). Do not point it at the repo or Laravel root. The prefix
+   keeps the preview on one origin without taking over `/`.
+3. Build locally from `frontend`, substituting the actual hostname, then copy
+   the contents of `build/` into Laravel's `public/ui/` directory before upload:
 
-From the repository root:
+   ```sh
+   npm ci
+   PUBLIC_URL=/gp/ui REACT_APP_BASE_PATH=/gp REACT_APP_API_BASE=https://ACCOUNT.alwaysdata.net/gp npm run build
+   mkdir -p ../backend/GraduationProjectLaravel/public/ui
+   cp -R build/. ../backend/GraduationProjectLaravel/public/ui/
+   ```
 
-    python3 Dataset/generate.py --out Dataset/generated
-    php backend/GraduationProjectLaravel/artisan migrate
-    php backend/GraduationProjectLaravel/artisan warehouse:import --path Dataset/generated/warehouse.ndjson.gz
+   This is POSIX shell syntax (Git Bash works on Windows). Upload the Laravel
+   directory and prebuilt UI by SFTP or SSH. No `node_modules` or Git history
+   is needed on the host. Keep `storage` and `bootstrap/cache` writable.
+4. Set `APP_ENV=production`, `APP_DEBUG=false`, `LOCAL_DEMO_LOGIN=false`,
+   `APP_URL` and `PASSWORD_RESET_FRONTEND_URL` to the full HTTPS URL ending in
+   `/gp`. Set `FRONTEND_URL` to the HTTPS origin **without** `/gp` and add the
+   hostname alone to `SANCTUM_STATEFUL_DOMAINS`. Give GP its own session cookie
+   with `SESSION_COOKIE=gp_session`, `SESSION_PATH=/gp`, `SESSION_DOMAIN=null`,
+   `SESSION_SAME_SITE=lax`, and `SESSION_SECURE_COOKIE=true`. Leave file cache
+   and database queue enabled. On the server, run from Laravel's directory:
 
-The import takes a minute or two: 91,099 fact rows, 88,096 exam rows and 3,001 students. `--fresh` empties the warehouse tables first.
+   ```sh
+   composer install --no-dev --prefer-dist --optimize-autoloader
+   php artisan key:generate
+   php artisan config:clear
+   php artisan migrate --force
+   php artisan warehouse:import
+   ```
 
-The script writes two files. `warehouse.ndjson.gz` holds the ten warehouse tables: 5 departments, 12 locations, 21 time rows, 175 courses, 250 doctors, 251 teaching assistants, 2,458 lab groups, 3,001 students, 88,096 exams and 91,099 fact rows. `feedback.ndjson.gz` holds the two feedback tables, `drfeedback` (20,000 rows) and `TaFeedback` (60,000); the warehouse has no tables for them, so the importer does not read that file, and the mining part of the project was built on that labelled corpus.
+   Create `.env` from the template and set the values above before generating
+   the key; never regenerate the key on a running install. Import only on a
+   new database. In **Advanced > Scheduled tasks**, use the Laravel directory
+   as the working directory and run `php artisan queue:work --stop-when-empty
+   --max-time=50 --tries=1` once a minute to drain jobs and exit. Run `php
+   artisan schedule:run` as a separate task if enabling scheduled maintenance.
+5. Before making the site public, review the outstanding Laravel 8 and package
+   advisories and verify the host's resource limits. Use synthetic data only.
+   Keep log-based reset links to a private preview; for a shared site configure
+   real mail for genuine account addresses. Do not send to the generated demo
+   addresses or enable the local shortcut in production.
 
-The seed is in the script, so the same command writes the same bytes every time.
+## Tests and data
 
-The two files are committed under `backend/GraduationProjectLaravel/database/warehouse/`, so a fresh clone can import without generating anything first.
+```sh
+# Laravel directory (requires pdo_sqlite and SQLite 3.35+ for the test migrations)
+php artisan test
 
-Any change to the warehouse schema means regenerating them: `python3 Dataset/generate.py --out backend/GraduationProjectLaravel/database/warehouse` rewrites both files in place. The importer refuses a file whose column names do not match the tables, and says so when it does.
+# frontend directory
+npm run typecheck
+npm test -- --watchAll=false
+npm run build
+```
+
+The front end migrates to TypeScript in stages. Shared API and report modules
+are typed; most pages, routes and charts are still JavaScript.
+
+The bundled warehouse and feedback files contain synthetic data. To regenerate
+them locally, run `python Dataset/generate.py --out Dataset/generated` from the
+repository root. To load that output instead of the bundled warehouse, use
+`php backend/GraduationProjectLaravel/artisan warehouse:import --path Dataset/generated/warehouse.ndjson.gz`
+against an empty database. `feedback.ndjson.gz` is for analysis, not this import.

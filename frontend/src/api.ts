@@ -19,6 +19,7 @@
 // set it, and a page on localhost:3000 shares cookies with localhost:8000 but
 // not with 127.0.0.1:8000.
 import axios from 'axios';
+import {appUrl} from './appPaths';
 import type {AxiosError, InternalAxiosRequestConfig} from 'axios';
 
 type RetryConfig = InternalAxiosRequestConfig & {csrfRetried?: boolean};
@@ -65,8 +66,8 @@ export function ensureCsrfCookie() {
 // report. The sign-in call itself is left alone, because a wrong password is
 // answered with 401 and the form has a sentence to show for it.
 function backToSignIn() {
-    if (window.location.pathname !== '/') {
-        window.location.assign('/');
+    if (window.location.pathname !== appUrl('/')) {
+        window.location.assign(appUrl('/'));
     }
 }
 
