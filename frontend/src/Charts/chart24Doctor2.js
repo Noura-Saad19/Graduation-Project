@@ -52,8 +52,14 @@ export default class Chart24Doctor2 extends Component {
     // }
     pct(value) {
         // A percentage shown to one decimal, not cut to a whole number: 66.7
-        // stays 66.7. The pie's angle still takes the value itself.
-        return value === '' || value === null || isNaN(value) ? value : Number(value).toFixed(1);
+        // stays 66.7. The pie's angle still takes the value itself. With no
+        // course chosen there is no value, and the page says so rather than
+        // showing a percent sign with nothing in front of it.
+        if (value === '' || value === null || isNaN(value)) {
+            return 'n/a';
+        }
+
+        return Number(value).toFixed(1) + ' %';
     }
 
     constructor(props) {
@@ -68,6 +74,16 @@ export default class Chart24Doctor2 extends Component {
 
         }
         this.handleClick = this.handleClick.bind(this);
+    }
+
+    componentDidMount() {
+        // One course is not a choice: load it, rather than asking the doctor to
+        // pick the only option every time they open the dashboard.
+        const courses = doctorCourses();
+
+        if (courses.length === 1) {
+            this.handleClick(courses[0].CourseName);
+        }
     }
 
 
@@ -188,15 +204,15 @@ export default class Chart24Doctor2 extends Component {
                                     <div className="container1">
                                         <div className="column-1">
                                             <h5>Students Performance</h5>
-                                            <h5>{this.pct(this.state.Studentper)} % </h5>
+                                            <h5>{this.pct(this.state.Studentper)}</h5>
                                         </div>
                                         <div className="column-2">
                                             <h5>Teacher Assistants Performance</h5>
-                                            <h5>{this.pct(this.state.TAper)} % </h5>
+                                            <h5>{this.pct(this.state.TAper)}</h5>
                                         </div>
                                         <div className="column-3">
                                             <h5>Attendance Percentage</h5>
-                                            <h5>{this.pct(this.state.Attendper)} % </h5>
+                                            <h5>{this.pct(this.state.Attendper)}</h5>
                                         </div>
                                     </div>
                                     <ResponsiveContainer width="100%" height={400}><PieChart height={400}>
