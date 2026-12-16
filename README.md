@@ -132,7 +132,7 @@ way, and gets a session cookie it can keep. What the list decides is whether a
 
 A session ends when it is signed out of (`POST /api/logout` invalidates it),
 when it has been idle for `SESSION_LIFETIME` minutes, or when its cookie is gone.
-A doctor who signs out on one machine stays signed in on the others.
+A doctor who signs out on one machine stays signed in on the others. Changing or resetting a password invalidates that account's previous sessions and API tokens.
 
 ### Who may call the API from a page
 
@@ -159,23 +159,38 @@ why: the session cookie belongs to the host that set it, and a page on
 `127.0.0.1:8000`. The address also has to be on `SANCTUM_STATEFUL_DOMAINS` for
 the API to treat the page as its own.
 
-### The demo accounts
+### Doctor passwords and the XAMPP demo
 
-Three accounts work as soon as the data is loaded:
+Run `php artisan migrate` after pulling. The shared warehouse password is no
+longer accepted. A doctor joining this local installation can use **Forgot
+password?** on the sign-in page to set their first password. Doctors who have
+already set their own keep it, including after `php artisan warehouse:import
+--fresh`. To change it, open **Change password** from the profile, enter your
+current password, and sign in again after saving.
 
-| address | password | lands on |
-|---|---|---|
-| `qa.demo@fci-cu.edu.eg` | `FPAUS-demo-2022` | the QA dashboard |
-| `dean.demo@fci-cu.edu.eg` | `FPAUS-demo-2022` | the executive dashboard |
-| any doctor's address from the `doctors` table | `FPAUS-demo-2022` | that doctor's own view |
+To test a reset on XAMPP, set these Laravel `.env` values, then run
+`php artisan config:clear`:
 
-Every doctor in the generated data carries that password. To read an address out of the table, in phpMyAdmin or `php artisan tinker`:
-
-```sql
-select id, name, email from doctors limit 5;
+```dotenv
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS=no-reply@example.test
+PASSWORD_RESET_FRONTEND_URL=http://localhost:3000
 ```
 
-Who reaches what is the account's role: `qa`, `dean` or `doctor`, in `doctors.role`. The two demo accounts above are the two that are not doctors, and every other address is a doctor. The API enforces it (`role:` on the routes in `routes/api.php`), and `GET /api/me` tells the page which dashboard to draw (`frontend/src/Login/AppWrapper.js`). A doctor's reports answer for the courses they teach; any other course is refused.
+1. Pick a non-demo doctor's email from `doctors` in phpMyAdmin.
+2. Request a link using **Forgot password?**. Open the latest reset link for
+   that email in `storage/logs/laravel.log`; copy it from `http` through the
+   complete `#token=...&email=...` fragment. No email is sent with `log`.
+3. Pick a new password and sign in. The link can only be used once and expires
+   after 30 minutes. Keep the log private; it contains active links. Configure
+   real mail instead of the log driver for a shared deployment.
+
+On the local sign-in page, **Try QA demo** and **Try dean demo** use only the
+two named demo accounts after the warehouse is loaded. The shortcuts require
+`APP_ENV=local`, `LOCAL_DEMO_LOGIN=true`, and a loopback request. They return
+404 outside local, even if the flag is still set. These two demo accounts
+cannot change or reset their passwords. The API still uses `doctors.role`
+to choose which dashboards and reports an account can access.
 
 ### What was run here, and what was not
 

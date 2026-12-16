@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Schema;
  * application is pointed at, so the same file loads into MariaDB on a server and
  * into SQLite on a laptop.
  *
- * Nothing here rewrites a value. A row's keys have to be the columns the table
+ * Imported credentials are ignored. A row's keys have to be the columns the table
  * actually has, and this says which one is not rather than letting the database
  * answer with a bare "unknown column": a file written before the warehouse was
  * renamed still carries the exporter's spelling, and it has to be generated
@@ -75,7 +75,42 @@ class ImportWarehouse extends Command
             return 1;
         }
 
+        try {
+            DB::beginTransaction();
+            $counts = $this->loadRows($handle);
+
+            if ($counts === null) {
+                DB::rollBack();
+                return 1;
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        } finally {
+            gzclose($handle);
+        }
+
+        ReportCache::flush();
+        WarmReportCache::dispatch();
+
+        foreach (self::TABLES as $table) {
+            $this->line(sprintf('%-20s %7d rows', $table, $counts[$table] ?? 0));
+        }
+
+        return 0;
+    }
+
+    private function loadRows($handle): ?array
+    {
+        $passwords = [];
         if ($this->option('fresh')) {
+            if (Schema::hasColumn('doctors', 'password')) {
+                $passwords = DB::table('doctors')->whereNotNull('password')->whereNotNull('email')
+                    ->pluck('password', 'email')->all();
+            }
+
             foreach (self::TABLES as $table) {
                 if (Schema::hasTable($table)) {
                     DB::table($table)->delete();
@@ -107,23 +142,33 @@ class ImportWarehouse extends Command
 
             $row = json_decode($line, true);
 
-            if (! is_array($row) || ! isset($row['t'], $row['r'])) {
-                fclose($handle);
+            if (! is_array($row) || ! is_string($row['t'] ?? null) || ! is_array($row['r'] ?? null)) {
                 $this->error('The warehouse file has a line that is not a row.');
 
-                return 1;
+                return null;
             }
 
             $table = self::FILE_TABLES[$row['t']] ?? $row['t'];
+
+            if (! in_array($table, self::TABLES, true)) {
+                $this->error("Unexpected warehouse table: {$table}");
+                return null;
+            }
 
             if (! isset($columns[$table])) {
                 $columns[$table] = Schema::getColumnListing($table);
             }
 
+            if ($table === 'doctors') {
+                // Warehouse files never set credentials. A reload retains a
+                // password only for the same account email already in this DB.
+                unset($row['r']['password'], $row['r']['old']);
+                $row['r']['password'] = $passwords[$row['r']['email'] ?? ''] ?? null;
+            }
+
             $unknown = array_diff(array_keys($row['r']), $columns[$table]);
 
             if ($unknown !== []) {
-                fclose($handle);
                 $this->error(sprintf(
                     'The row for %s has %s, which %s does not have. This file was written before the warehouse was renamed: generate it again with Dataset/generate.py.',
                     $table,
@@ -131,7 +176,7 @@ class ImportWarehouse extends Command
                     $table
                 ));
 
-                return 1;
+                return null;
             }
 
             $buffers[$table][] = $row['r'];
@@ -140,8 +185,6 @@ class ImportWarehouse extends Command
                 $flush($table);
             }
         }
-
-        gzclose($handle);
 
         foreach (array_keys($buffers) as $table) {
             $flush($table);
@@ -152,17 +195,7 @@ class ImportWarehouse extends Command
         // the data, so they are put back after the rows are replaced.
         Roles::restoreKnownAccounts();
 
-        // The rows are new, so every cached report is an answer about the old
-        // ones. The cache is emptied here rather than left to expire, and the
-        // reports that are read most are warmed again in the background.
-        ReportCache::flush();
-        WarmReportCache::dispatch();
-
-        foreach (self::TABLES as $table) {
-            $this->line(sprintf('%-20s %7d rows', $table, $counts[$table] ?? 0));
-        }
-
-        return 0;
+        return $counts;
     }
 
     /**

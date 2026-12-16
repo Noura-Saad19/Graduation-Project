@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Users;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
-use App\Models\Course;
+use App\Support\Roles;
 use App\Models\Doctor;
 use App\Models\StudentFactTable;
 use Illuminate\Http\Request;
@@ -51,6 +51,23 @@ class UserController extends Controller
             ], 401);
         }
 
+        return $this->startSession($req, $user);
+    }
+
+    public function demoLogin(Request $request)
+    {
+        abort_unless(app()->environment('local') && config('auth.local_demo_login'), 404);
+        abort_unless(in_array($request->server('REMOTE_ADDR'), ['127.0.0.1', '::1'], true), 404);
+
+        $data = $request->validate(['demo' => 'required|in:qa,dean']);
+        $email = array_search($data['demo'], Roles::BY_EMAIL, true);
+        $doctor = Doctor::where('email', $email)->where('role', $data['demo'])->firstOrFail();
+
+        return $this->startSession($request, $doctor);
+    }
+
+    private function startSession(Request $req, Doctor $user)
+    {
         // The route starts the session (routes/api.php), so there is always one
         // to sign in to. A request from the app's own page also had it started
         // by Sanctum, together with the CSRF check.
@@ -60,6 +77,7 @@ class UserController extends Controller
         // id the browser held before signing in cannot be used to ride this
         // session, and the login answer carries the new token's cookie.
         $req->session()->regenerate();
+        $req->session()->put('doctor_password_version', $user->passwordSessionVersion());
 
         // The courses this doctor teaches, however many there are. Read after
         // the sign-in is accepted, so a refused attempt costs one password

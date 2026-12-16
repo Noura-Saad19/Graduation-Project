@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Users;
 
 use App\Http\Controllers\Controller;
+use App\Models\Doctor;
 use Illuminate\Http\Request;
 
 /**
@@ -24,6 +25,7 @@ class MeController extends Controller
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'can_change_password' => ! Doctor::isDemoEmail((string) $user->email),
         ]);
     }
 }

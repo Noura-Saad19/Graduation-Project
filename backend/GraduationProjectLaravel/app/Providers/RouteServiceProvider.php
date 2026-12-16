@@ -50,6 +50,8 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60);
         });
 
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
         // Signing in: five tries a minute for one account from one address.
         //
         // The key is the account being tried plus the caller's address. Keyed
