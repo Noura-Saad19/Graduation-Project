@@ -1,5 +1,5 @@
-import React, {useRef} from "react";
-import emailjs from "@emailjs/browser";
+import React, {useRef, useState} from "react";
+import API_BASE from '../api';
 import styled from "styled-components";
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
@@ -10,30 +10,48 @@ import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages2/Reports";
 import TechnicalTeam from "../pages2/TechnicalTeam";
 
-// npm i @emailjs/browser
-
+// The form posts to the API, which sends the message from the academy's own
+// mailbox. Nothing here needs a key: the address it goes to is a setting on the
+// server, not something a reader of this file can change.
 const Contact = () => {
     const form = useRef();
+    const [status, setStatus] = useState('');
+    const [sending, setSending] = useState(false);
 
-    const sendEmail = (e) => {
+    const sendEmail = async (e) => {
         e.preventDefault();
 
-        emailjs
-            .sendForm(
-                "service_zvjwk8u",
-                "template_qz1z44p",
-                form.current,
-                "GHnI2k3mlmYbfs8AH"
-            )
-            .then(
-                (result) => {
-                    console.log(result.text);
-                    console.log("message sent");
-                },
-                (error) => {
-                    console.log(error.text);
-                }
-            );
+        const fields = new FormData(form.current);
+        setSending(true);
+        setStatus('');
+
+        try {
+            const response = await fetch(`${API_BASE}/api/contact`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+                body: JSON.stringify({
+                    name: fields.get('user_name'),
+                    email: fields.get('user_email'),
+                    message: fields.get('message'),
+                }),
+            });
+
+            const payload = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                const firstError = payload.errors
+                    ? Object.values(payload.errors)[0][0]
+                    : payload.message;
+                setStatus(firstError || 'The message could not be sent.');
+            } else {
+                setStatus(payload.message || 'Thank you - your message is on its way.');
+                form.current.reset();
+            }
+        } catch (error) {
+            setStatus('The message could not be sent. Check your connection and try again.');
+        } finally {
+            setSending(false);
+        }
     };
 
     return (
@@ -54,7 +72,8 @@ const Contact = () => {
                     <input type="email" name="user_email"/>
                     <label>Message</label>
                     <textarea name="message"/>
-                    <input type="submit" value="Send"/>
+                    <input type="submit" value={sending ? 'Sending...' : 'Send'} disabled={sending}/>
+                    {status && <p className="contact-status" role="status">{status}</p>}
                 </form>
 
 
@@ -77,6 +96,12 @@ export default Contact;
 // Styles
 const StyledContactForm = styled.div`
   width: 400px;
+
+  .contact-status {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #1c4fd8;
+  }
   
   form {
     display: flex;

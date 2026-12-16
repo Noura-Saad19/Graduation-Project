@@ -21,6 +21,7 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 });
 
 Route::post('/login',[App\Http\Controllers\Users\UserController::class,'login']);
+Route::post('/contact',[App\Http\Controllers\ContactController::class,'send']);
 
 Route::get('/Reports/QaReport',[\App\Http\Controllers\Report\Reports::class,'QaReport']);
 Route::get('/Reports/DeanReport',[\App\Http\Controllers\Report\Reports::class,'DeanReport']);
