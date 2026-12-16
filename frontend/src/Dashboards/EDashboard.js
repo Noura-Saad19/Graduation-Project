@@ -1,18 +1,18 @@
 import "../App.css";
 import React, {Component} from "react";
-import Chart1 from "../Charts/chart1";
-import Chart2 from "../Charts/chart24E";
-import Chart3 from "../Charts/chart3";
-import Chart4 from "../Charts/chart4";
-import Navbar from "../Navbar/Horizontal";
+import Chart1 from "../Charts/Chart1";
+import Chart2 from "../Charts/Chart24E";
+import Chart3 from "../Charts/Chart3";
+import Chart4 from "../Charts/Chart4";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
-import Home from "../pages";
+import Home from "../pages/Home";
 import DoctorDashboard from "./DoctorDashboard";
-import About from "../pages/about";
+import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Report1, Report2, Reports} from "../pages2/Reports";
-import TechnicalTeam from "../pages2/TechnicalTeam";
-import Chart4Dean from "../Charts/chart4Dean";
+import {Report1, Report2, Reports} from "../pages/Reports";
+import TechnicalTeam from "../pages/TechnicalTeam";
+import Chart4Dean from "../Charts/Chart4Dean";
 import Chart1Dean from "../Charts/Chart1Dean";
 
 

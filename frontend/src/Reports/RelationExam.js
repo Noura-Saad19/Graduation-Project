@@ -3,10 +3,10 @@ import {doctorCourses} from '../courses';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table';
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
-import Home from "../pages";
-import About from "../pages/about";
+import Home from "../pages/Home";
+import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 

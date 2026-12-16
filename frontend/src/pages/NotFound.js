@@ -1,6 +1,6 @@
 import React from "react";
 import {Link} from "react-router-dom";
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 
 // Any address the app does not know used to render an empty screen, which reads

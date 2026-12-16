@@ -3,7 +3,7 @@ import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table';
 import PagedTable from "../components/PagedTable";
-import Navbar from "../Navbar/Horizontal";
+import Navbar from "../Navbar/Horizontal/Navbar";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 
 // Who teaches at the faculty: the doctors and the teaching assistants, with the

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 //import './LoginForm.css';
 import './LoginForm.css'
 import LoginForm from './LoginForm.js';
-// import FormSuccess from './FormSuccess.js';
 import fpauslogo from "../images/img-2.png";
 import Profile from "../profiles/profile";
 
@@ -24,7 +23,6 @@ const Form = () => {
 
 
                 ) : (
-                    // <FormSuccess/>
                     <Profile/>
                 )}
             </div>
