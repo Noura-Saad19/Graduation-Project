@@ -26,6 +26,8 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user();
     });
     Route::post('/logout',[App\Http\Controllers\Users\UserController::class,'logout']);
+    // Who sits on the teaching board: staff rows, so behind the token like the reports.
+    Route::get('/TeachingBoard/members',[App\Http\Controllers\TeachingBoard\TeachingBoardController::class,'members']);
 
     Route::get('/Reports/QaReport',[\App\Http\Controllers\Report\Reports::class,'QaReport']);
     Route::get('/Reports/DeanReport',[\App\Http\Controllers\Report\Reports::class,'DeanReport']);
