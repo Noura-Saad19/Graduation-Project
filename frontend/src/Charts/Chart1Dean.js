@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
+import ChartFrame from '../components/ChartFrame';
 export default class Chart1Dean extends Component {
 // /Dashboard/averageGPA
     state = {
@@ -52,15 +53,12 @@ export default class Chart1Dean extends Component {
 
         return (
             <div className="chart1 pt-4">
-                <div className="container1">
-                    <div className="column-1 ps-5 ">
-                        <h4>Failed course results, by year</h4>
-                    </div>
-
-                    <div class="dash"></div>
-                </div>
-
-                <ResponsiveContainer width="100%" height={400}><AreaChart
+                <ChartFrame
+                    title="Failed course results, by year"
+                    description="How many course results came out below the pass mark in each academic year: one result is one student in one course."
+                    unit="Vertical axis: number of failing results. Horizontal axis: academic year."
+                >
+                <ResponsiveContainer width="100%" height={380}><AreaChart
                     height={400}
                     data={data}
                     margin={{
@@ -71,13 +69,14 @@ export default class Chart1Dean extends Component {
                     }}
                 >
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
+                    <XAxis dataKey="name" label={{value: 'Academic year', position: 'insideBottom', offset: -6}} />
+                    <YAxis label={{value: 'Failing results', angle: -90, position: 'insideLeft'}} />
                     <Tooltip />
                     <Area type="monotone" dataKey="uv" stroke="#8787FF" fill="rgba(135, 135, 255, 1)"
                           isAnimationActive={false} />
                 </AreaChart>
       </ResponsiveContainer>
+                </ChartFrame>
             </div>
         );
     }

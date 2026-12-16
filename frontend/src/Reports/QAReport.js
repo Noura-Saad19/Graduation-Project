@@ -3,6 +3,7 @@ import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table'
 import Navbar from "../Navbar/Horizontal/Navbar";
+import PageIntro from "../components/PageIntro";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
@@ -85,6 +86,12 @@ export default class QAReport extends Component {
         return (
             <React.Fragment>
                 <Navbar/>
+                <PageIntro
+                    title="Students who failed a course"
+                    summary="Every student who failed a course, one row per failure, across every department and every year the warehouse covers. This is the report the quality office starts from: it shows where failures are, not how many there are in total."
+                    columns={[['Full Name', "The student who failed the course."], ['Failed Course', "The course they failed, as the warehouse names it."], ['Grade', "The final mark they finished with: year work plus the final exam, out of 100."], ['Year', "The academic year the course ran in."], ['Hours', "The course's credit hours, so a failure in a heavy course can be told from a failure in a light one."]]}
+                    takeaway="The courses that repeat down the page are the ones worth opening: a failure concentrated in one course points at the course, not at the students."
+                />
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
                     <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />

@@ -6,6 +6,7 @@ import Table from 'react-bootstrap/Table'
 import ServerPager from "../components/ServerPager";
 import num from "../format";
 import Navbar from "../Navbar/Horizontal/Navbar";
+import PageIntro from "../components/PageIntro";
 import {Route, Routes, useParams} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
@@ -95,6 +96,12 @@ export default class YearReport extends Component {
         return (
             <React.Fragment>
                 <Navbar/>
+                <PageIntro
+                    title="One year, course by course"
+                    summary="For the year in the address: each course, the average mark the students earned in it, and the average scores students gave the teaching assistant and the doctor who taught it."
+                    columns={[['Course Name', "The course."], ['Student Performance', "Average final mark of the students in the course, out of 100."], ['Teacher Assistant Performance', "Average score students gave the teaching assistant, as a percentage."], ['Doctor Performance', "Average score students gave the doctor, as a percentage."]]}
+                    takeaway="Read the three averages in a row together: a course where students do well but the teaching scores are low is a teaching question, not a student one."
+                />
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
                     <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />

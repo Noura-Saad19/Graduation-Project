@@ -1,0 +1,153 @@
+/* Shared chrome for the report pages and the charts: the explanation that
+   opens a page, and the frame a chart sits in. Both are meant to read the same
+   on every page, so they live here rather than in each page's own CSS. */
+
+.page-intro {
+    margin: 1.5rem 20% 0 20%;
+    padding: 1.1rem 1.35rem;
+    background: #fff;
+    border: 1px solid #e2e4ef;
+    border-left: 4px solid #5c66d0;
+    border-radius: 10px;
+}
+
+.page-intro__title {
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+    color: #12121e;
+}
+
+.page-intro__summary {
+    margin: 0 0 0.85rem;
+    color: #3d4258;
+    line-height: 1.55;
+    max-width: 70ch;
+}
+
+.page-intro__columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.6rem 1.25rem;
+    margin: 0 0 0.85rem;
+}
+
+.page-intro__column dt {
+    font-weight: 600;
+    color: #12121e;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.page-intro__column dd {
+    margin: 0.15rem 0 0;
+    color: #4a4f66;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.page-intro__takeaway {
+    margin: 0;
+    padding-top: 0.7rem;
+    border-top: 1px solid #eceef6;
+    color: #2f3450;
+    line-height: 1.5;
+}
+
+.page-intro__label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5c66d0;
+    margin-bottom: 0.2rem;
+}
+
+.chart-frame {
+    margin: 0;
+    padding: 0.9rem 0 0;
+}
+
+.chart-frame__caption {
+    padding: 0 1.5rem 0.6rem;
+}
+
+.chart-frame__title {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+    color: #12121e;
+}
+
+.chart-frame__description {
+    margin: 0;
+    color: #4a4f66;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    max-width: 80ch;
+}
+
+.chart-frame__unit {
+    margin: 0.3rem 0 0;
+    color: #6d7288;
+    font-size: 0.82rem;
+}
+
+.chart-frame__body {
+    padding: 0;
+}
+
+.chart-frame__footnote {
+    margin: 0.4rem 1.5rem 0.6rem;
+    color: #6d7288;
+    font-size: 0.82rem;
+}
+
+/* A dashboard is a column of framed cards; the shared chart spacing keeps them
+   from touching each other when a page puts two of them side by side. */
+.chart-frame + .chart-frame {
+    border-top: 1px solid #eceef6;
+}
+
+@media screen and (max-width: 900px) {
+    .page-intro {
+        margin: 1rem;
+    }
+}
+
+/* A percentage on a 0-100 track: the number is the value, the bar is where it
+   sits on the scale. */
+.meter {
+    margin: 0 0 0.9rem;
+    max-width: 46ch;
+}
+
+.meter__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.25rem;
+}
+
+.meter__label {
+    color: #2f3450;
+    font-size: 0.95rem;
+}
+
+.meter__value {
+    color: #12121e;
+    font-variant-numeric: tabular-nums;
+}
+
+.meter__track {
+    height: 12px;
+    background: #eceef6;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.meter__fill {
+    height: 100%;
+    background: #5c66d0;
+    border-radius: 999px;
+}

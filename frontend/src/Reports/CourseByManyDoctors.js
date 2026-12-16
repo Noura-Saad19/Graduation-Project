@@ -10,6 +10,7 @@ import React, {Component} from "react";
 import Table from 'react-bootstrap/Table'
 import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal/Navbar";
+import PageIntro from "../components/PageIntro";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
@@ -252,6 +253,12 @@ export default class CourseByManyDoctors extends Component {
 //     return (
 //         <React.Fragment>
 //             <Navbar/>
+<PageIntro
+    title="One course, every doctor who taught it"
+    summary="Pick a course on the left. Each doctor who taught it appears with the average mark of their students and the scores students gave them and their teaching assistants."
+    columns={[['Doctor Name', "A doctor who taught the course."], ['Student Performance', "Average final mark of that doctor’s students, out of 100."], ['Doctor Performance', "Average score students gave that doctor, as a percentage."], ['TA Performance', "Average score students gave that doctor’s teaching assistant, as a percentage."]]}
+    takeaway="With the same course in every row, the differences between rows are the teaching, not the syllabus."
+/>
 //             <Routes>
 //                 <Route path='/sendEmail' element={< Home/>}/>
 //                 <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard/>}/>

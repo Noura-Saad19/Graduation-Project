@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
+import ChartFrame from '../components/ChartFrame';
 
 export default class Chart4Dean extends Component {
 
@@ -75,30 +76,20 @@ export default class Chart4Dean extends Component {
         }
 // function Chart4(){
         const data = [
-            {
-                name: "IS",
-                IS: this.state.ISDept
-            },
-            {
-                name: "IT",
-                IT: this.state.ITDept
-            },
-            {
-                name: "CS",
-                CS: this.state.CSDept
-            },
-            {
-                name: "DS",
-                DS: this.state.DSDept
-            },
-            {
-                name: "AI",
-                AI: this.state.AIDept
-            }
-        ];
+        {name: "IS", students: this.state.ISDept},
+        {name: "IT", students: this.state.ITDept},
+        {name: "CS", students: this.state.CSDept},
+        {name: "DS", students: this.state.DSDept},
+        {name: "AI", students: this.state.AIDept}
+      ];
         return (
             <div className="chart4 pb-4">
-                <ResponsiveContainer width="100%" height={400}><BarChart
+                <ChartFrame
+                    title="Students per department"
+                    description="How many students each department has in the warehouse."
+                    unit="Vertical axis: number of students. Horizontal axis: department."
+                >
+                <ResponsiveContainer width="100%" height={380}><BarChart
                     height={300}
                     data={data}
                     margin={{
@@ -109,17 +100,13 @@ export default class Chart4Dean extends Component {
                     }}
                 >
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
+                    <XAxis dataKey="name" label={{value: 'Department', position: 'insideBottom', offset: -6}} />
+                    <YAxis label={{value: 'Students', angle: -90, position: 'insideLeft'}} />
                     <Tooltip />
-                    <Legend />
-                    <Bar dataKey="IS" stackId="a" fill="#165146" />
-                    <Bar dataKey="IT" stackId="a" fill="#365068" />
-                    <Bar dataKey="CS" stackId="a" fill="#622727" />
-                    <Bar dataKey="DS" stackId="a" fill="#1E174E" />
-                    <Bar dataKey="AI" stackId="a" fill="#694568" />
+                    <Bar dataKey="students" fill="#5C66D0" name="Students" />
                 </BarChart>
       </ResponsiveContainer>
+                </ChartFrame>
             </div>
         );
     }

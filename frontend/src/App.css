@@ -341,3 +341,41 @@ h5
 .dashboard-page {
     padding-left: 250px;
 }
+
+/* The dashboards: one column of cards, each the full width of the page, so a
+   chart gets the room it needs and the reader reads them top to bottom. These
+   replace the old margins (40% and 75% of the page) that pushed each card out
+   of line with the one above it. */
+.dashboard-page {
+  padding: 1.5rem 2rem 2.5rem max(280px, 20%);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.dashboard-card {
+  background: #fff;
+  border: 1px solid #e2e4ef;
+  border-radius: 12px;
+  padding: 0.75rem 1rem 1.25rem;
+  overflow: hidden;
+}
+
+.dashboard-card .chart1,
+.dashboard-card .chart2,
+.dashboard-card .chart3,
+.dashboard-card .chart4 {
+  width: 100%;
+  height: auto;
+  background: transparent;
+  padding: 0;
+}
+
+@media screen and (max-width: 900px) {
+  .dashboard-page {
+    padding: 1rem;
+  }
+}

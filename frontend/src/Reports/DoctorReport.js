@@ -5,6 +5,7 @@ import axios from "axios";
 import Table from 'react-bootstrap/Table'
 import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal/Navbar";
+import PageIntro from "../components/PageIntro";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
@@ -19,6 +20,7 @@ export default class DoctorReport extends Component {
         super(props);
         this.state = {
         error: false,
+            failure: '',
             course:"",
             Courses:[]
         }
@@ -27,23 +29,31 @@ export default class DoctorReport extends Component {
 
 
     async handleClick(value) {
+        // Every state this leaves behind names the course, so a click that comes
+        // back empty says which course came back empty instead of leaving the
+        // table blank under a page that looks like it worked.
+        this.setState({course: value, failure: '', Courses: []});
+
         try {
-            const Datas = {
-                course: value,
-            };
-            console.log(Datas);
+            const response = await axios.post(`${API_BASE}/api/Reports/DoctorReport`, {course: value});
+            const rows = (response.data && response.data.data) || [];
 
-            const response= await axios.post(`${API_BASE}/api/Reports/DoctorReport`, Datas);
-            console.log(response);
             this.setState({
-                    Courses: response.data.data,
-                    loading: false
-                });
-                console.log(response.data.data);
+                Courses: rows,
+                failure: rows.length === 0
+                    ? `No student results are recorded for ${value} yet. The course exists, but the warehouse has no rows against it.`
+                    : '',
+            });
         } catch (e) {
-            this.setState({error: true, loading: false});
-        }
+            const status = e.response && e.response.status;
 
+            this.setState({
+                Courses: [],
+                failure: status === 403
+                    ? `Your account may not read ${value}.`
+                    : `The results for ${value} could not be loaded. Check that the API is running, then pick the course again.`,
+            });
+        }
     }
     render(){
 
@@ -69,12 +79,21 @@ export default class DoctorReport extends Component {
         return (
             <React.Fragment>
                 <Navbar/>
+                <PageIntro
+                    title="How the teaching assistants did in one course"
+                    summary="Pick a course on the left. For each teaching assistant who taught it, the average score students gave them and the average final mark of the students they taught."
+                    columns={[['TA Name', "The teaching assistant who took the course."], ['TA FeedBack', "Average score students gave the assistant, as a percentage."], ['Student Performance', "Average final mark of the students in that assistant’s course, out of 100."]]}
+                    takeaway="A row where the students did well but the assistant scored low (or the other way round) is the one to read: it separates how the class did from how the teaching was received."
+                />
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
                     <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
+                    {this.state.failure && (
+                        <p className="alert alert-warning" role="status">{this.state.failure}</p>
+                    )}
                     <div className="row pt-5">
                         <div className="col-sm-3">
 

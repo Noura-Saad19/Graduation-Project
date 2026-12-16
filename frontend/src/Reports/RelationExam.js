@@ -4,6 +4,7 @@ import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table';
 import Navbar from "../Navbar/Horizontal/Navbar";
+import PageIntro from "../components/PageIntro";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
@@ -55,6 +56,12 @@ export default class RelationExam extends Component {
         return (
             <React.Fragment>
                 <Navbar/>
+                <PageIntro
+                    title="Exam types and marks"
+                    summary="For one course: how many students sat each exam type and the average final mark that exam type produced. It answers whether the way a course is examined lines up with how its students do."
+                    columns={[['Exam type', "The kind of exam recorded for the course."], ['Students', "How many students sat that exam type."], ['Average final mark', "The mean final mark of those students, out of 100."]]}
+                    takeaway="An exam type with a much lower average than the others, or with very few students, is worth a look before the next term’s timetable is set."
+                />
                 <Routes>
                     <Route path='/sendEmail' element={< Home/>}/>
                     <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard/>}/>

@@ -4,6 +4,7 @@ import axios from "axios";
 import Table from 'react-bootstrap/Table'
 import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal/Navbar";
+import PageIntro from "../components/PageIntro";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
@@ -66,6 +67,12 @@ export default class DeanReport extends Component {
         return (
             <React.Fragment>
                 <Navbar/>
+                <PageIntro
+                    title="Average grade per course, per doctor, per year"
+                    summary="Every course in the college with the doctor who taught it and the average final grade it produced, one row per course, doctor and year. It is the college-wide view: nothing here is scoped to a single course or a single teacher."
+                    columns={[['Course Name', "The course the average belongs to."], ['Doctor Name', "The doctor who taught it that year."], ['Year', "The academic year the average is for."], ['Average Of Grades', "The mean final mark of the students in that course that year, out of 100."]]}
+                    takeaway="A course sitting far below its neighbours, or one that drops when the doctor changes, is the row to open next."
+                />
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
                     <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
