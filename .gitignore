@@ -1,1 +1,9 @@
-Dataset/generated/
+# Local config and data; keep versioned templates.
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+
+# Local dataset generation.
+/Dataset/generated/
