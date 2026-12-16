@@ -38,7 +38,10 @@ class DoctorModelTest extends TestCase
 
         $this->assertSame('DrID', $doctor->getKeyName());
         $this->assertEquals(42, $doctor->getKey());
-        $this->assertFalse($doctor->getIncrementing());
+        // the key is an auto-incrementing integer since the column changed from
+        // a double, so this is true and the key type is int
+        $this->assertTrue($doctor->getIncrementing());
+        $this->assertSame('int', $doctor->getKeyType());
         $this->assertFalse($doctor->usesTimestamps());
     }
 
