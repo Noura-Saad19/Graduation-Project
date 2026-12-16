@@ -1,4 +1,5 @@
 import API_BASE from '../api';
+import {doctorCourses} from '../courses';
 import React, {Component} from "react";
 import {PieChart, Pie, Cell,
   ResponsiveContainer
@@ -117,6 +118,7 @@ export default class Chart24Doctor2 extends Component {
         // const attendanceper=Number.parseInt(localStorage.getItem('Attendper'),10);
         // const studentper=Number.parseInt(localStorage.getItem('Studentper'),10);
         var k = JSON.parse(localStorage.getItem("c"));
+        const courses = doctorCourses();
 
         const data1 = [
             {
@@ -161,25 +163,17 @@ export default class Chart24Doctor2 extends Component {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <>
-                                    <tr>
-
-                                        <>
-                                            <td>
-                                                <a name="course1"
-                                                   onClick={this.handleClick.bind(this, k[0][0].CourseName)}
-                                                >
-                                                    {
-
-                                                        k[0][0].CourseName
-                                                    }
-                                                </a>
-                                            </td>
-                                        </>
+                                {courses.map((course) => (
+                                    <tr key={course.CourseName}>
+                                        <td>
+                                            <a name="course"
+                                               onClick={this.handleClick.bind(this, course.CourseName)}
+                                            >
+                                                {course.CourseName}
+                                            </a>
+                                        </td>
                                     </tr>
-
-                                </>
-
+                                ))}
                                 </tbody>
                             </Table>
 
