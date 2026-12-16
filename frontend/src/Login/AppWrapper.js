@@ -1,5 +1,6 @@
 import {Route, Routes} from 'react-router-dom'
 import React, {Component} from "react";
+import API_BASE from "../api";
 import QADashboard from "../Dashboards/QADashboard";
 import DoctorDashboard2 from "../Dashboards/DoctorDashboard2";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
@@ -14,26 +15,82 @@ import Doctor2 from "../Reports/Doctor2";
 
 export default class AppWrapper extends Component {
     courses = [JSON.parse(localStorage.getItem('c'))];
-    drEmail = localStorage.getItem('email');
+
+    state = {role: null, failed: false};
+
+    componentDidMount() {
+        // The dashboard follows the role the API gives this token, not the
+        // address the browser kept: the page used to compare the address in
+        // localStorage against two demo addresses, and anything able to write
+        // there could pick its own dashboard.
+        fetch(`${API_BASE}/api/me`)
+            .then((response) => {
+                if (response.status === 401) {
+                    // No token, or one the server has stopped accepting.
+                    window.location.assign('/');
+                    return null;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`/api/me answered ${response.status}`);
+                }
+
+                return response.json();
+            })
+            .then((me) => {
+                if (me) {
+                    this.setState({role: me.role});
+                }
+            })
+            .catch(() => this.setState({failed: true}));
+    }
 
     render() {
-        // The courses this doctor teaches, however the page was reached: the
-        // login stores them, and a session without them is not a crash.
-        const courses = (this.courses && this.courses[0] && this.courses[0][0]) || [];
+        if (this.state.failed) {
+            return (
+                <div className="container pt-5">
+                    <h4>We could not load your account.</h4>
+                    <p>Sign in again, and tell the teaching board if it keeps happening.</p>
+                </div>
+            );
+        }
 
-        if (this.drEmail === 'qa.demo@fci-cu.edu.eg') {
+        if (this.state.role === null) {
+            return (
+                <div className="container pt-5">
+                    <p>Loading your dashboard.</p>
+                </div>
+            );
+        }
+
+        if (this.state.role === 'qa') {
             return (
                 <Routes>
                     <Route path="/*" element={<QADashboard/>}/>
                 </Routes>
             );
-        } else if (this.drEmail === 'dean.demo@fci-cu.edu.eg') {
+        }
+
+        if (this.state.role === 'dean') {
             return (
                 <Routes>
                     <Route path="/*" element={<EDashboard/>}/>
                 </Routes>
             );
         }
+
+        if (this.state.role !== 'doctor') {
+            return (
+                <div className="container pt-5">
+                    <h4>This account does not have a dashboard yet.</h4>
+                    <p>Ask the teaching board to set what this account may reach.</p>
+                </div>
+            );
+        }
+
+        // The courses this doctor teaches, however the page was reached: the
+        // login stores them, and a session without them is not a crash.
+        const courses = (this.courses && this.courses[0] && this.courses[0][0]) || [];
 
         // A doctor who teaches nothing yet gets a sentence rather than a blank
         // page: 116 of the 250 doctors in the data are in exactly that position.
