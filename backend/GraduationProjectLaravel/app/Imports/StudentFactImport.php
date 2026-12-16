@@ -57,7 +57,7 @@ class StudentFactImport
         $lines = $sheet->toArray(null, true, true, false);
 
         if ($lines === [] || $lines === null) {
-            return ['rows' => [], 'rejections' => [['line' => 1, 'reason' => 'The sheet is empty.']]];
+            return ['rows' => [], 'rejections' => [$this->lineRejection(1, $this->reject('import.reason.empty', [], 'The sheet is empty.'))]];
         }
 
         $header = array_map(function ($cell) {
@@ -66,10 +66,11 @@ class StudentFactImport
 
         $missing = array_diff(self::COLUMNS, $header);
         if ($missing !== []) {
-            return ['rows' => [], 'rejections' => [[
-                'line' => 1,
-                'reason' => 'The header is missing: ' . implode(', ', $missing) . '.',
-            ]]];
+            return ['rows' => [], 'rejections' => [$this->lineRejection(1, $this->reject(
+                'import.reason.header',
+                ['columns' => implode(', ', $missing)],
+                'The header is missing: ' . implode(', ', $missing) . '.'
+            ))]];
         }
 
         $index = array_flip($header);
@@ -108,11 +109,15 @@ class StudentFactImport
             $key = $row['student_id'] . '|' . mb_strtolower($row['course_name']) . '|' . $row['year'] . '-' . $row['month'];
 
             if ($reason === null && isset($seen[$key])) {
-                $reason = 'The same student, course and term appears again on line ' . $seen[$key] . '.';
+                $reason = $this->reject(
+                    'import.reason.duplicate',
+                    ['line' => $seen[$key]],
+                    'The same student, course and term appears again on line ' . $seen[$key] . '.'
+                );
             }
 
             if ($reason !== null) {
-                $rejections[] = ['line' => $line, 'reason' => $reason, 'payload' => $row];
+                $rejections[] = $this->lineRejection($line, $reason, $row);
                 continue;
             }
 
@@ -127,54 +132,84 @@ class StudentFactImport
         return ['rows' => $rows, 'rejections' => $rejections];
     }
 
+
+    /**
+     * A refusal, as a key and the values it needs, beside the English sentence.
+     *
+     * The page that shows a refused line says it in the language it is being read
+     * in; anything else that reads this - a test, a script - still gets the
+     * sentence it always got.
+     */
+    private function reject(string $key, array $params, string $message): array
+    {
+        return ['key' => $key, 'params' => $params, 'message' => $message];
+    }
+
+    /** One refused line: its number, the sentence, the key beside it, and the row. */
+    private function lineRejection(int $line, array $reason, ?array $payload = null): array
+    {
+        $rejection = [
+            'line' => $line,
+            'reason' => $reason['message'],
+            'reason_key' => $reason['key'],
+            'reason_params' => $reason['params'],
+        ];
+
+        if ($payload !== null) {
+            $rejection['payload'] = $payload;
+        }
+
+        return $rejection;
+    }
+
     /** The reason a line cannot be written, or null when it can. */
-    private function reason(array $row, $courses, $doctors, $departments, $times): ?string
+    private function reason(array $row, $courses, $doctors, $departments, $times): ?array
     {
         if (! preg_match('/^\d+$/', $row['student_id'])) {
-            return 'student_id must be the student number, digits only.';
+            return $this->reject('import.reason.student_id', [], 'student_id must be the student number, digits only.');
         }
 
         if (! isset($courses[mb_strtolower($row['course_name'])])) {
-            return 'course_name "' . $row['course_name'] . '" is not in the courses table.';
+            return $this->reject('import.reason.course', ['course' => $row['course_name']], 'course_name "' . $row['course_name'] . '" is not in the courses table.');
         }
 
         if ($row['doctor_email'] !== '' && ! isset($doctors[mb_strtolower($row['doctor_email'])])) {
-            return 'doctor_email "' . $row['doctor_email'] . '" is not on any account.';
+            return $this->reject('import.reason.doctor', ['doctor' => $row['doctor_email']], 'doctor_email "' . $row['doctor_email'] . '" is not on any account.');
         }
 
         if ($row['doctor_email'] === '') {
-            return 'doctor_email is empty; every course result is recorded against a doctor.';
+            return $this->reject('import.reason.doctor_empty', [], 'doctor_email is empty; every course result is recorded against a doctor.');
         }
 
         if ($row['department_code'] !== '' && ! isset($departments[$row['department_code']])) {
-            return 'department_code "' . $row['department_code'] . '" is not a department.';
+            return $this->reject('import.reason.department', ['department' => $row['department_code']], 'department_code "' . $row['department_code'] . '" is not a department.');
         }
 
         if (! in_array($row['exam_type'], ['MCQ', 'essay', 'mix'], true)) {
-            return 'exam_type must be MCQ, essay or mix.';
+            return $this->reject('import.reason.exam_type', [], 'exam_type must be MCQ, essay or mix.');
         }
 
         if (! in_array($row['exam_level'], ['easy', 'medium', 'hard'], true)) {
-            return 'exam_level must be easy, medium or hard.';
+            return $this->reject('import.reason.exam_level', [], 'exam_level must be easy, medium or hard.');
         }
 
         if (! isset($times[(int) $row['year'] . '-' . (int) $row['month']])) {
-            return 'There is no term for ' . $row['year'] . '-' . $row['month'] . ' in the times table.';
+            return $this->reject('import.reason.term', ['year' => $row['year'], 'month' => $row['month']], 'There is no term for ' . $row['year'] . '-' . $row['month'] . ' in the times table.');
         }
 
         foreach (['year_work', 'final_work'] as $column) {
             if (! is_numeric($row[$column]) || (float) $row[$column] < 0 || (float) $row[$column] > 100) {
-                return $column . ' must be a number from 0 to 100.';
+                return $this->reject('import.reason.range', ['column' => $column], $column . ' must be a number from 0 to 100.');
             }
         }
 
         if ($row['attendance_percentage'] === '' || ! is_numeric($row['attendance_percentage'])) {
-            return 'attendance_percentage must be a number.';
+            return $this->reject('import.reason.attendance_number', [], 'attendance_percentage must be a number.');
         }
 
         $attendance = (float) $row['attendance_percentage'];
         if ($attendance < 0 || $attendance > 100) {
-            return 'attendance_percentage must be between 0 and 1, or between 0 and 100.';
+            return $this->reject('import.reason.attendance_range', [], 'attendance_percentage must be between 0 and 1, or between 0 and 100.');
         }
 
         return null;
