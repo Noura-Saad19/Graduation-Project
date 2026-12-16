@@ -20,16 +20,16 @@ class AssignCourseDepartmentsTest extends TestCase
 
     private function course($cid, $name = 'Course'): void
     {
-        DB::table('courses')->insert(['CID' => $cid, 'CourseName' => $name, 'CreditHours' => 3]);
+        DB::table('courses')->insert(['id' => $cid, 'name' => $name, 'credit_hours' => 3]);
     }
 
     private function fact($courseId, $deptCode): void
     {
-        DB::table('studentfacttables')->insert([
-            'StudentID' => 1,
-            'CourseID' => $courseId,
-            'DeptCode' => $deptCode,
-            'DoctorID' => 1,
+        DB::table('student_facts')->insert([
+            'student_id' => 1,
+            'course_id' => $courseId,
+            'department_code' => $deptCode,
+            'doctor_id' => 1,
         ]);
     }
 
@@ -42,7 +42,7 @@ class AssignCourseDepartmentsTest extends TestCase
         $result = (new AssignCourseDepartments())->run();
 
         $this->assertSame(1, $result['assigned']);
-        $this->assertEquals(2.0, DB::table('courses')->where('CID', 5)->value('DeptCode'));
+        $this->assertEquals(2.0, DB::table('courses')->where('id', 5)->value('department_code'));
     }
 
     public function test_a_course_with_no_rows_is_left_empty(): void
@@ -52,7 +52,7 @@ class AssignCourseDepartmentsTest extends TestCase
         $result = (new AssignCourseDepartments())->run();
 
         $this->assertEquals([9], $result['empty']);
-        $this->assertNull(DB::table('courses')->where('CID', 9)->value('DeptCode'));
+        $this->assertNull(DB::table('courses')->where('id', 9)->value('department_code'));
     }
 
     public function test_courses_in_different_departments_each_get_their_own(): void
@@ -64,8 +64,8 @@ class AssignCourseDepartmentsTest extends TestCase
 
         (new AssignCourseDepartments())->run();
 
-        $this->assertEquals(1.0, DB::table('courses')->where('CID', 1)->value('DeptCode'));
-        $this->assertEquals(3.0, DB::table('courses')->where('CID', 2)->value('DeptCode'));
+        $this->assertEquals(1.0, DB::table('courses')->where('id', 1)->value('department_code'));
+        $this->assertEquals(3.0, DB::table('courses')->where('id', 2)->value('department_code'));
     }
 
     public function test_a_course_whose_rows_disagree_stops_the_run_and_writes_nothing(): void
@@ -84,7 +84,7 @@ class AssignCourseDepartmentsTest extends TestCase
         }
 
         // nothing written at all, not even the course that agreed with itself
-        $this->assertNull(DB::table('courses')->where('CID', 1)->value('DeptCode'));
-        $this->assertNull(DB::table('courses')->where('CID', 2)->value('DeptCode'));
+        $this->assertNull(DB::table('courses')->where('id', 1)->value('department_code'));
+        $this->assertNull(DB::table('courses')->where('id', 2)->value('department_code'));
     }
 }

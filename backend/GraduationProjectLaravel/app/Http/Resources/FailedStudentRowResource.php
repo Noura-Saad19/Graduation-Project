@@ -15,11 +15,11 @@ class FailedStudentRowResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'FullName' => $this->FullName,
+            'full_name' => $this->full_name,
             'FinalGrade' => $this->FinalGrade,
-            'CourseName' => $this->CourseName,
-            'Year' => $this->Year,
-            'CreditHours' => $this->CreditHours,
+            'course_name' => $this->course_name,
+            'year' => $this->year,
+            'credit_hours' => $this->credit_hours,
         ];
     }
 }

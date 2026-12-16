@@ -88,12 +88,12 @@ export default class DoctorReport4 extends Component {
                                 </thead>
                                 <tbody>
                                 {courses.map((course) => (
-                                    <tr key={course.CourseName}>
+                                    <tr key={course.course_name}>
                                         <td>
                                             <a name="course"
-                                               onClick={this.handleClick.bind(this, course.CourseName)}
+                                               onClick={this.handleClick.bind(this, course.course_name)}
                                             >
-                                                {course.CourseName}
+                                                {course.course_name}
                                             </a>
                                         </td>
                                     </tr>
@@ -121,7 +121,7 @@ export default class DoctorReport4 extends Component {
                                         <>
                                             <tr>
                                                 <td className="text-end"> {item.StudentsPerformance}</td>
-                                                <td className="text-end">{item.AttendancePercentage}%</td>
+                                                <td className="text-end">{item.attendance_percentage}%</td>
 
 
                                             </tr>

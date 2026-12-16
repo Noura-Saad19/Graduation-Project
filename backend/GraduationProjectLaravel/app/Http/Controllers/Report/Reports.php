@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Report;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportCourseRequest;
 use App\Models\Course;
-use App\Models\Exam;
 use App\Models\StudentFactTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,20 +31,20 @@ class Reports extends Controller
         $perPage = max(1, min(200, $perPage));
         $page = max(1, (int) $request->input('page', 1));
 
-        $from = 'from studentfacttables, students, time, courses, exams
-                 where studentfacttables.StudentID = students.StudentID
-                   and studentfacttables.CourseID = courses.CID
-                   and studentfacttables.examID = exams.examID
-                   and studentfacttables.TimeID = time.TimeID
-                   and studentfacttables.FinalWork + studentfacttables.YearWork < 50';
+        $from = 'from student_facts, students, times, courses, exams
+                 where student_facts.student_id = students.id
+                   and student_facts.course_id = courses.id
+                   and student_facts.exam_id = exams.id
+                   and student_facts.time_id = times.id
+                   and student_facts.final_work + student_facts.year_work < 50';
 
         $total = (int) DB::selectOne('select count(*) as total '.$from)->total;
 
-        $data = DB::select('select students.FullName,
-                                   studentfacttables.FinalWork + studentfacttables.YearWork AS FinalGrade,
-                                   courses.CourseName, time.Year, courses.CreditHours
+        $data = DB::select('select students.full_name,
+                                   student_facts.final_work + student_facts.year_work AS FinalGrade,
+                                   courses.name AS course_name, times.year, courses.credit_hours
                             '.$from.'
-                            order by courses.CourseName, students.FullName
+                            order by courses.name, students.full_name
                             limit ? offset ?', [$perPage, ($page - 1) * $perPage]);
 
         return response()->json([
@@ -83,18 +82,18 @@ class Reports extends Controller
     {
         [$perPage, $page, $offset] = $this->pageWindow($request);
 
-        $from = ' from studentfacttables, time, courses
-                  where studentfacttables.TimeID = time.TimeID
-                    and studentfacttables.CourseID = courses.CID
-                    and time.Year = ?';
+        $from = ' from student_facts, times, courses
+                  where student_facts.time_id = times.id
+                    and student_facts.course_id = courses.id
+                    and times.year = ?';
 
         $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
 
-        $data = \DB::select('select courses.CourseName, time.Year,
-                                     YearWork + FinalWork AS StudentPerformanceIn' . $year . ',
-                                     TaScore * 100 AS TAPerformanceIn' . $year . ',
-                                     DrScore * 100 AS DRPerformanceIn' . $year . $from . '
-                              order by courses.CourseName
+        $data = \DB::select('select courses.name AS course_name, times.year,
+                                     year_work + final_work AS StudentPerformanceIn' . $year . ',
+                                     ta_score * 100 AS TAPerformanceIn' . $year . ',
+                                     doctor_score * 100 AS DRPerformanceIn' . $year . $from . '
+                              order by courses.name
                               limit ? offset ?', [$year, $perPage, $offset]);
 
         return ['data' => YearPerformanceRowResource::collection($data), 'meta' => $this->pageMeta($total, $page, $perPage)];
@@ -104,13 +103,13 @@ class Reports extends Controller
     {
 
         $data = \DB::select('select
-       doctors.DrName,courses.CourseName,time.Year,AVG(studentfacttables.FinalWork+studentfacttables.YearWork) as AverageOfGrades
-       from studentfacttables,courses,doctors,time
+       doctors.name AS doctor_name,courses.name AS course_name,times.year,AVG(student_facts.final_work+student_facts.year_work) as AverageOfGrades
+       from student_facts,courses,doctors,times
        where
-             studentfacttables.DoctorID=doctors.DrID and
-             studentfacttables.CourseID=courses.CID and
-             studentfacttables.TimeID=time.TimeID
-       group by doctors.DrName,courses.CourseName,time.Year ;');
+             student_facts.doctor_id=doctors.id and
+             student_facts.course_id=courses.id and
+             student_facts.time_id=times.id
+       group by doctors.name,courses.name,times.year ;');
 
 
         return response()->json([
@@ -186,11 +185,11 @@ class Reports extends Controller
         // to the rows, so the database multiplied every fact row by the 250
         // doctors before averaging: the same answer, 250 times the work. The
         // query never reads it, so it is gone.
-        $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables, time
-where  studentfacttables.TimeID=time.TimeID and
-time.Year=2017
-group by time.Year');
+        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
+from student_facts, times
+where  student_facts.time_id=times.id and
+times.year=2017
+group by times.year');
 
         return response()->json([
             'status' => 200,
@@ -201,11 +200,11 @@ group by time.Year');
     public function AverageYear2018()
     {
 
-        $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables, time
-where  studentfacttables.TimeID=time.TimeID and
-time.Year=2018
-group by time.Year');
+        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
+from student_facts, times
+where  student_facts.time_id=times.id and
+times.year=2018
+group by times.year');
 
 
         return response()->json([
@@ -217,11 +216,11 @@ group by time.Year');
     public function AverageYear2019()
     {
 
-        $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables, time
-where  studentfacttables.TimeID=time.TimeID and
-time.Year=2019
-group by time.Year');
+        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
+from student_facts, times
+where  student_facts.time_id=times.id and
+times.year=2019
+group by times.year');
 
 
         return response()->json([
@@ -233,11 +232,11 @@ group by time.Year');
     public function AverageYear2020()
     {
 
-        $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables, time
-where  studentfacttables.TimeID=time.TimeID and
-time.Year=2020
-group by time.Year');
+        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
+from student_facts, times
+where  student_facts.time_id=times.id and
+times.year=2020
+group by times.year');
 
 
         return response()->json([
@@ -249,11 +248,11 @@ group by time.Year');
     public function AverageYear2021()
     {
 
-        $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables, time
-where  studentfacttables.TimeID=time.TimeID and
-time.Year=2021
-group by time.Year');
+        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
+from student_facts, times
+where  student_facts.time_id=times.id and
+times.year=2021
+group by times.year');
 
 
         return response()->json([
@@ -265,11 +264,11 @@ group by time.Year');
     public function AverageYear2022()
     {
 
-        $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables, time
-where  studentfacttables.TimeID=time.TimeID and
-time.Year=2022
-group by time.Year');
+        $data = \DB::select('select AVG(doctor_score)*100 AS DRScore ,AVG(ta_score)*100 AS TAScore ,times.year
+from student_facts, times
+where  student_facts.time_id=times.id and
+times.year=2022
+group by times.year');
 
 
         return response()->json([
@@ -281,11 +280,11 @@ group by time.Year');
     public function StudentFailed()
     {
 
-        $data = \DB::select('select count(studentfacttables.StudentID) AS NoStudentsFailed,courses.CourseName
-from studentfacttables
-INNER JOIN courses ON studentfacttables.CourseID=courses.CID
-where studentfacttables.FinalWork + studentfacttables.YearWork < 50
-group by courses.CourseName');
+        $data = \DB::select('select count(student_facts.student_id) AS NoStudentsFailed,courses.name AS course_name
+from student_facts
+INNER JOIN courses ON student_facts.course_id=courses.id
+where student_facts.final_work + student_facts.year_work < 50
+group by courses.name');
 
 
         return response()->json([
@@ -297,25 +296,25 @@ group by courses.CourseName');
 
     // A course is failed when the mark is under 50: the year work plus the
     // final exam is the mark out of 100, and 50 is the pass line the reports
-    // were written against. CourseSuccess cannot be used for this - it is set
+    // were written against. course_success cannot be used for this - it is set
     // without reference to the mark, so it lists students who passed.
     private function failedStudentsOfYear($year, Request $request)
     {
         [$perPage, $page, $offset] = $this->pageWindow($request);
 
-        $from = ' from studentfacttables
-                  inner join students on students.StudentID = studentfacttables.StudentID
-                  inner join courses on courses.CID = studentfacttables.CourseID
-                  inner join time on time.TimeID = studentfacttables.TimeID
-                  where studentfacttables.FinalWork + studentfacttables.YearWork < 50
-                    and time.Year = ?';
+        $from = ' from student_facts
+                  inner join students on students.id = student_facts.student_id
+                  inner join courses on courses.id = student_facts.course_id
+                  inner join times on times.id = student_facts.time_id
+                  where student_facts.final_work + student_facts.year_work < 50
+                    and times.year = ?';
 
         $total = (int) \DB::selectOne('select count(*) as total' . $from, [$year])->total;
 
-        $data = \DB::select('select students.FullName,
-                                     studentfacttables.FinalWork + studentfacttables.YearWork AS FinalGrade,
-                                     courses.CourseName, time.Year, courses.CreditHours' . $from . '
-                              order by courses.CourseName, students.FullName
+        $data = \DB::select('select students.full_name,
+                                     student_facts.final_work + student_facts.year_work AS FinalGrade,
+                                     courses.name AS course_name, times.year, courses.credit_hours' . $from . '
+                              order by courses.name, students.full_name
                               limit ? offset ?', [$year, $perPage, $offset]);
 
         return ['data' => FailedStudentRowResource::collection($data), 'meta' => $this->pageMeta($total, $page, $perPage)];
@@ -382,7 +381,7 @@ group by courses.CourseName');
     }
 
     public function getAllCourses(){
-        $data=\DB::select('   select courses.CourseName from courses;');
+        $data=\DB::select('   select courses.name AS course_name from courses;');
 
         return response()->json([
             'status' => 200,
@@ -393,7 +392,7 @@ group by courses.CourseName');
 
     public function getScoreBySpecificCourse(ReportCourseRequest $request)
     {
-        $course = Course::select('CID')->where('CourseName', $request->course)->first();
+        $course = Course::select('id')->where('name', $request->course)->first();
 
         if (! $request->user()->mayReadCourse($request->course)) {
             return $this->refuseForeignCourse();
@@ -406,64 +405,15 @@ group by courses.CourseName');
             ]);
         }
 
-//        $data=StudentFactTable::where("courses.CourseName", $request->course)
-////        sum(\DB::raw('studentfacttables.YearWork + studentfacttables.FinalWork As StudentScore'))->
-////        avg('dbo.TaScore As TAScore','dbo.DrScore AS DRScore')
-//            ->
-//        select(array('courses.CID','dbo.DoctorID' ,'doctors.DrName',
-////            '',
-////            'AVG(studentfacttables.TaScore)*100 As TAScore','AVG(studentfacttables.DrScore)*100 As DrScore'
-//        ))
-//            ->join("courses", "dbo.CourseID", "=", "courses.CID")
-//            ->join("doctors","dbo.DoctorID", "=", "doctors.DrID")
-//
-////            ->group('courses.CID','dbo.DoctorID' ,'doctors.DrName',
-//////                'dbo.YearWork','dbo.FinalWork',
-////            'dbo.TaScore','dbo.DrScore')
-//            ->avg('dbo.TaScore As TAScore','dbo.DrScore AS DRScore')
-//            ->get();
-//        $data=StudentFactTable::where("courses.CourseName", $request->course)
-//            ->avg('dbo.TaScore As TAScore','dbo.DrScore AS DRScore')
-//            ->select(array('courses.CID','dbo.DoctorID' ,'doctors.DrName'))
-//            ->join("courses", "dbo.CourseID", "=", "courses.CID")
-//            ->join("doctors","dbo.DoctorID", "=", "doctors.DrID")
-//            ->get();
-
         $data=StudentFactTable::
-            selectRaw('courses.CID,studentfacttables.DoctorID ,doctors.DrName ,
-            round(avg(YearWork + FinalWork),2) as StudentScore,
-            round(avg(studentfacttables.TaScore)*100,2) as TAScore,round(avg(studentfacttables.DrScore)*100,2) as DRScore')
-            ->where("courses.CourseName", $request->course)
-            ->join("courses", "studentfacttables.CourseID", "=", "courses.CID")
-            ->join("doctors","studentfacttables.DoctorID", "=", "doctors.DrID")
-            ->groupBy('courses.CID','studentfacttables.DoctorID' ,'doctors.DrName')
+            selectRaw('courses.id,student_facts.doctor_id ,doctors.name AS doctor_name ,
+            round(avg(year_work + final_work),2) as StudentScore,
+            round(avg(student_facts.ta_score)*100,2) as TAScore,round(avg(student_facts.doctor_score)*100,2) as DRScore')
+            ->where("courses.name", $request->course)
+            ->join("courses", "student_facts.course_id", "=", "courses.id")
+            ->join("doctors","student_facts.doctor_id", "=", "doctors.id")
+            ->groupBy('courses.id','student_facts.doctor_id' ,'doctors.name')
             ->get();
-
-
-
-
-//        $course = Course::select('CID')->where('CourseName', $request->course)->get();
-//        $dr = StudentFactTable::select('DoctorID')->distinct()->where('CourseID', $course[0]->CID)->get();
-//
-//        //hna el moskla eny rag3 5 doctors fa hna msh h3rf amsy 3lehom ell static
-//        $result = StudentFactTable::selectRaw("SUM( YearWork + FinalWork ) as SUM")
-//            ->where('CourseID', $course[0]->CID)->where('DoctorID', $dr[0]->DoctorID)->get("SUM");
-//        $result2 = StudentFactTable::selectRaw("CAST(count(StudentID) AS INT) as countt")->
-//        where('CourseID', $course[0]->CID)->where('DoctorID', $dr[0]->DoctorID)
-//            ->get();
-//        $avg = ($result->sum("SUM") / $result2[0]->countt) * 10;
-//        session(['Studentperforcourse' => $avg]);
-//        $result1= StudentFactTable::selectRaw( "studentfacttables.DrScore as Avg" )
-//            ->where('CourseID',$course[0]->CID)->get("Avg");
-//        $result3=StudentFactTable::selectRaw("CAST(count(DoctorID) AS INT) as countt")->where('CourseID',$course[0]->CID)->get();
-//        $avg1=($result1->AVG("Avg")/$result3[0]->countt)*100000;
-//        session(['Doctorperforcourse' => $avg1]);
-//
-//        $result2= StudentFactTable::selectRaw( "studentfacttables.TaScore as Avg" )
-//            ->where('CourseID',$course[0]->CID)->get("Avg");
-//        $result4=StudentFactTable::selectRaw("CAST(count(TAID) AS INT) as countt")->where('CourseID',$course[0]->CID)->get();
-//        $avg2=($result2->AVG("Avg")/$result4[0]->countt)*100000;
-//        session(['TAperforcourse' => $avg2]);
 
         return response()->json([
             'status' => 200,
@@ -474,7 +424,7 @@ group by courses.CourseName');
 
     public function DoctorReport(ReportCourseRequest $request){
 
-        $course = Course::select('CID')->where('CourseName', $request->course)->first();
+        $course = Course::select('id')->where('name', $request->course)->first();
 
         if (! $request->user()->mayReadCourse($request->course)) {
             return $this->refuseForeignCourse();
@@ -487,13 +437,13 @@ group by courses.CourseName');
             ]);
         }
         $data=StudentFactTable::
-        selectRaw('studentfacttables.CourseID,teacherassistants.TAName,
-            round(avg(studentfacttables.TaScore)*100,2) as TaFeedback,
-            round(avg(studentfacttables.YearWork + studentfacttables.FinalWork),2) as StudentsPerformance'
+        selectRaw('student_facts.course_id,teacher_assistants.name AS ta_name,
+            round(avg(student_facts.ta_score)*100,2) as TaFeedback,
+            round(avg(student_facts.year_work + student_facts.final_work),2) as StudentsPerformance'
             )
-            ->join("teacherassistants", "studentfacttables.TAID", "=", "teacherassistants.TAID")
-            ->where("studentfacttables.CourseID", $course->CID)
-            ->groupBy('teacherassistants.TAName','studentfacttables.CourseID')
+            ->join("teacher_assistants", "student_facts.ta_id", "=", "teacher_assistants.id")
+            ->where("student_facts.course_id", $course->id)
+            ->groupBy('teacher_assistants.name','student_facts.course_id')
             ->get();
         return response()->json([
             'status' => 200,
@@ -503,7 +453,7 @@ group by courses.CourseName');
 
     public function DoctorReport2(ReportCourseRequest $request){
 
-        $course = Course::select('CID')->where('CourseName', $request->course)->first();
+        $course = Course::select('id')->where('name', $request->course)->first();
 
         if (! $request->user()->mayReadCourse($request->course)) {
             return $this->refuseForeignCourse();
@@ -521,9 +471,9 @@ group by courses.CourseName');
         // dashboard chart multiplies by 100 - so this multiplies too, instead of
         // handing the page a number that reads as 0.47 under a heading that says
         // "Attendance Percentage".
-        selectRaw('studentfacttables.YearWork+studentfacttables.FinalWork AS StudentsPerformance ,
-         round(studentfacttables.AttendancePercentage * 100, 0) AS AttendancePercentage')
-            ->where("studentfacttables.CourseID", $course->CID)
+        selectRaw('student_facts.year_work+student_facts.final_work AS StudentsPerformance ,
+         round(student_facts.attendance_percentage * 100, 0) AS attendance_percentage')
+            ->where("student_facts.course_id", $course->id)
             ->get();
         return response()->json([
             'status' => 200,
@@ -533,7 +483,7 @@ group by courses.CourseName');
 
     public function DoctorReport3(ReportCourseRequest $request){
 
-        $course = Course::select('CID')->where('CourseName', $request->course)->first();
+        $course = Course::select('id')->where('name', $request->course)->first();
 
         if (! $request->user()->mayReadCourse($request->course)) {
             return $this->refuseForeignCourse();
@@ -548,12 +498,12 @@ group by courses.CourseName');
         $data=StudentFactTable::
         // The department by name: the page printed the code, so a reader had to
         // know that 5 meant AI.
-        selectRaw('studentfacttables.DeptCode,
-            departments.DepartementName AS DepartmentName,
-            round(avg(studentfacttables.YearWork+studentfacttables.FinalWork),2) as StudentsPerformance')
-            ->join("departments", "departments.Dep_code", "=", "studentfacttables.DeptCode")
-            ->where("studentfacttables.CourseID", $course->CID)
-            ->groupBy('studentfacttables.DeptCode', 'departments.DepartementName')
+        selectRaw('student_facts.department_code,
+            departments.department_name,
+            round(avg(student_facts.year_work+student_facts.final_work),2) as StudentsPerformance')
+            ->join("departments", "departments.code", "=", "student_facts.department_code")
+            ->where("student_facts.course_id", $course->id)
+            ->groupBy('student_facts.department_code', 'departments.department_name')
             ->get();
         return response()->json([
             'status' => 200,
@@ -561,300 +511,4 @@ group by courses.CourseName');
         ]);
     }
 
-//    public function examRelation(Request $request)
-//    {
-//        $course = Course::select('CID')->where('CourseName', $request->course)->get();
-//        $exam=  StudentFactTable::select('examID')->distinct()->where('CourseID',$course[0]->CID)->get();
-//        $exam2=Exam::select('ExamLevel')->where('examID',$exam[0]->examID)->get();
-//        return response()->json([
-//            'status' => 200,
-//            'course' => $exam2,
-//        ]);
-//
-////        SELECT Distinct(exams.examID)
-////      ,ExamLevel = 'easy'
-////      ,ExamType = 'essay'
-////	  ,CourseName='Introduction to Database Systems',
-////	  studentfacttables.StudentID,
-////	  studentfacttables.YearWork + studentfacttables.FinalWork as StudentGrade
-////  FROM exams,courses,studentfacttables,time
-////  where studentfacttables.TimeID=time.TimeID and studentfacttables.examID=exams.examID and studentfacttables.CourseID=courses.CID and time.Year=2017
-//    }
-
-
-
-
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-//specify by year to know student performance, dr ,ta also ,,, bs note lw 5eet el time 2018 fa hygeeb brdo el talba elly ids begin with 2017
-//
-//SELECT  time.Year ,StudentID,DoctorID,TAID,YearWork,FinalWork,TaScore,DrScore
-//FROM studentfacttables,time
-//where studentfacttables.TimeID=time.TimeID and time.Year=2017
-//
-//SELECT  time.Year ,StudentID,DoctorID,TAID,YearWork,FinalWork,TaScore,DrScore
-//FROM studentfacttables,time
-//where studentfacttables.TimeID=time.TimeID and time.Year=2018
-//
-//SELECT  time.Year ,StudentID,DoctorID,TAID,YearWork,FinalWork,TaScore,DrScore
-//FROM studentfacttables,time
-//where studentfacttables.TimeID=time.TimeID and time.Year=2020
-//
-//SELECT time.Year, StudentID, DoctorID
-//,TAID, Sum(YearWork + FinalWork) as overallGrade,TaScore,DrScore
-//FROM studentfacttables,time
-//where studentfacttables.TimeID=time.TimeID and time.Year=2020
-//group by time.Year, studentfacttables.StudentID,studentfacttables.DoctorID,
-//studentfacttables.TAID,studentfacttables.TaScore,studentfacttables.DrScore
-//
-//SELECT  time.Year ,StudentID,DoctorID,TAID,YearWork,FinalWork,TaScore,DrScore
-//FROM studentfacttables,time
-//where studentfacttables.TimeID=time.TimeID and time.Year=2021
-//
-//SELECT  time.Year,StudentID,DoctorID,TAID,YearWork,FinalWork,TaScore,DrScore
-//FROM studentfacttables,time
-//where studentfacttables.TimeID=time.TimeID and time.Year=2022
-//
-
-//7l a5r
-
-//hna i will show el courses elly a5doha students of 2017 w el performance of DR,TA,Student
-//
-//SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2017,TaScore*100 AS TAPerformanceIn2017,DrScore*100 AS DRPerformanceIn2017
-//FROM studentfacttables,time,courses
-//where  studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID and time.Year=2017
-//
-//hna we will show also student of 2017 bl mawad bt3 sana tanya
-//
-//SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2018,
-//TaScore*100 AS TAPerformanceIn2018,DrScore*100 AS DRPerformanceIn2018
-//FROM studentfacttables,time,courses
-//where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2018
-//
-//
-//SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2019,
-//TaScore*100 AS TAPerformanceIn2019,DrScore*100 AS DRPerformanceIn2019
-//FROM studentfacttables,time,courses
-//where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2019
-//
-//
-//SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2020,
-//TaScore*100 AS TAPerformanceIn2020,DrScore*100 AS DRPerformanceIn2020
-//FROM studentfacttables,time,courses
-//where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2020
-//
-//SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2021,
-//TaScore*100 AS TAPerformanceIn2021,DrScore*100 AS DRPerformanceIn2021
-//FROM studentfacttables,time,courses
-//where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2021
-//
-//SELECT courses.CourseName,time.Year,YearWork+FinalWork AS StudentPerformanceIn2022,
-//TaScore*100 AS TAPerformanceIn2022,DrScore*100 AS DRPerformanceIn2022
-//FROM studentfacttables,time,courses
-//where studentfacttables.TimeID=time.TimeID and studentfacttables.CourseID=courses.CID  and time.Year=2022
-
-//mmkn nsht8l bl average bardo
-
-//select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-//from studentfacttables , doctors,time
-//where  studentfacttables.TimeID=time.TimeID and
-//time.Year=2017
-//group by time.Year
-//
-//select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-//from studentfacttables , doctors,time
-//where  studentfacttables.TimeID=time.TimeID and
-//time.Year=2018
-//group by time.Year
-//
-//select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-//from studentfacttables , doctors,time
-//where  studentfacttables.TimeID=time.TimeID and
-//time.Year=2019
-//group by time.Year
-//
-//select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-//from studentfacttables , doctors,time
-//where  studentfacttables.TimeID=time.TimeID and
-//time.Year=2020
-//group by time.Year
-//
-//select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-//from studentfacttables , doctors,time
-//where  studentfacttables.TimeID=time.TimeID and
-//time.Year=2021
-//group by time.Year
-//
-//select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-//from studentfacttables , doctors,time
-//where  studentfacttables.TimeID=time.TimeID and
-//time.Year=2022
-//group by time.Year
-
-
-//Know the office hour of TA
-//select OfficeHours,TAName from teacherassistants
-
-//specify for each group nshof number of attendance ll students 3shan msln nshof reason of msln leh el gpa olayll
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G1' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G2' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G3' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G4' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G5' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G6' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G7' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G8' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G9' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G10' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G11' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G12' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-//
-//Select   Distinct(students.StudentID),courses.CourseName,labgroups.GroupName,teacherassistants.TAName,labgroups.numberOfAttendees
-//from studentfacttables,teacherassistants,labgroups,students,courses
-//where GroupName='G13' and studentfacttables.TAID=teacherassistants.TAID and studentfacttables.GID=labgroups.GID
-//and studentfacttables.StudentID = students.StudentID and studentfacttables.CourseID=courses.CID
-//order by StudentID
-
-
-//mmkn hna b2a n specify aktr ya3ny yd5l msln el coursename w specify el exam type w level 'easy w essay' dargat el talba kant eh w pla pla....
-//SELECT Distinct(exams.examID)
-//      ,ExamLevel = 'easy'
-//      ,ExamType = 'essay'
-//	  ,CourseName='Introduction to Database Systems',
-//	  studentfacttables.StudentID,
-//	  studentfacttables.YearWork + studentfacttables.FinalWork as StudentGrade
-//  FROM exams,courses,studentfacttables,time
-//  where studentfacttables.TimeID=time.TimeID and studentfacttables.examID=exams.examID and studentfacttables.CourseID=courses.CID and time.Year=2017
-
-
-//            ->table(DB::raw('studentfacttable','courses','doctors','time'))->
-//       selectRaw('doctors.DrName,courses.CourseName,time.Year,AVG(studentfacttable.FinalWork) as AverageOfGrades')
-//            ->where([
-//                    ['studentfacttable.DoctorID','=','doctors.DrID'],
-//                    ['studentfacttable.CourseID','=','courses.CID'],
-//                    ['studentfacttable.TimeID','=','time.TimeID']
-//                ]
-// )->groupBy('doctors.DrName','courses.CourseName','time.Year')->get();
-//$data=DB::connection('sqlsrv2')->table('Exam')
-////            FinalWork,,Exam.StudentID
-////                subject elly eldoctor edaha bl sana elly edaha feeha w average of grades
-//    ->selectRaw('Exam.CID,doctorcourse.DrID,doctors.DrName,Course.CourseName,
-//            YEAR(doctorcourse.CourseTime) as Year ,FinalWork')
-//    ->join('doctorcourse',function ($join) {
-//        $join->on('Exam.CID', '=', 'doctorcourse.CID');
-//    }
-//    )
-//    ->join('doctors',function ($join) {
-//        $join->on('doctors.DrID', '=', 'doctorcourse.DrID');
-//    }
-//    )->join('Course',function ($join) {
-//        $join->on('Exam.CID', '=', 'course.CID');
-//    })
-//
-////            ->avg('FinalWork')
-//    ->where('Exam.FinalWork','>=',50)->distinct('Year')
-//    ->get();
-//        $grades=DB::connection('sqlsrv2')->table('Exam')->selectRaw('Exam.FinalWork,Exam.CID')->get();
-//        $data=DB::connection('sqlsrv2')->table('doctorcourse')
-////            FinalWork,,Exam.StudentID
-////                subject elly eldoctor edaha bl sana elly edaha feeha w average of grades
-//            ->selectRaw('doctorcourse.CID,doctorcourse.DrID,doctors.DrName,Course.CourseName,
-//            YEAR(doctorcourse.CourseTime) as Year ')
-////            ,Exam.FinalWork
-////            ->join('doctorcourse',function ($join) {
-////                $join->on('Exam.CID', '=', 'doctorcourse.CID');
-////            }
-////            )
-//            ->join('doctors',function ($join) {
-//                $join->on('doctors.DrID', '=', 'doctorcourse.DrID');
-//            }
-//            )->join('Course',function ($join) {
-//                $join->on('doctorcourse.CID', '=', 'course.CID');
-//            })
-////            ->join('Exam',function ($join) {
-////                $join->on('Exam.CID', '=', 'doctorcourse.CID');
-////            }
-////            )
-//
-////            ->avg('FinalWork')
-////            ->where('Exam.FinalWork','>=',50)->distinct('Year')
-//            ->get();
-////

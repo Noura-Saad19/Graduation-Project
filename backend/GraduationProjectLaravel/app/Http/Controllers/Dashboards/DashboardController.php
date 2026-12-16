@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DashboardCourseRequest;
 use App\Models\Course;
 use App\Models\StudentFactTable;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -14,41 +13,25 @@ class DashboardController extends Controller
 
     //chart1
     public function averageGPA(){
-        $result = DB::select(DB::raw("SELECT YEAR(time.FullTime) AS StudentYears ,
-        AVG(students.GPA) as StudentGPAs
-        FROM ((studentfacttables
-        INNER JOIN students ON studentfacttables.StudentID = students.StudentID)
-        INNER JOIN time ON studentfacttables.TimeID  = time.TimeID)
-        Where time.mounth=9
-        group by studentfacttables.TimeID , YEAR(time.FullTime)"));
-//        $data="";
-//        foreach($result as $val){
-//            $data.="['".$val->StudentYears."',".$val->StudentGPAs."'],";
-//        }
+        $result = DB::select(DB::raw("SELECT YEAR(times.full_time) AS StudentYears ,
+        AVG(students.gpa) as StudentGPAs
+        FROM ((student_facts
+        INNER JOIN students ON student_facts.student_id = students.id)
+        INNER JOIN times ON student_facts.time_id  = times.id)
+        Where times.month=9
+        group by student_facts.time_id , YEAR(times.full_time)"));
         return response()->json([
             'status' => 200,
             'chart1' => $result,
         ]);
     }
 
-    //chart1Doctor
-    /*public function relationExamType(){
-        $result = DB::select(DB::raw("SELECT exams.ExamType, Count(studentfacttables.FinalWork) AS avgFinalWork
-                FROM (studentfacttables
-                INNER JOIN exams ON studentfacttables.examID  = exams.examID)
-                where (studentfacttables.FinalWork)>18
-                group by exams.ExamType"));
-        return response()->json([
-            'status' => 200,
-            'chart1' => $result,
-        ]);
-    }*/
     //Chart1 Doctor
     public function relationExamType(DashboardCourseRequest $request){
         // The course is named, the way the three ...ForCourse endpoints beside
         // this one take it. An unknown name has nothing to count, so it answers
         // with an empty chart rather than failing.
-        $course=Course::select('CID')->where('CourseName',$request->course1)->first();
+        $course=Course::select('id')->where('name',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
             return $this->refuseForeignCourse();
@@ -62,15 +45,15 @@ class DashboardController extends Controller
         }
 
         $data=StudentFactTable::
-        selectRaw('exams.ExamType ,
-        count(studentfacttables.FinalWork) as avgFinalWork,
-        round(avg(studentfacttables.FinalWork), 1) as avgFinalMark')
-            ->where("studentfacttables.CourseID", $course->CID)
-            ->where('studentfacttables.FinalWork', '>', 18)
-            ->join("exams", "studentfacttables.ExamID", "=", "exams.examID")
-            ->whereNotNull('exams.ExamType')
-            ->groupBy('exams.ExamType')
-            ->orderBy('exams.ExamType')
+        selectRaw('exams.exam_type ,
+        count(student_facts.final_work) as avgFinalWork,
+        round(avg(student_facts.final_work), 1) as avgFinalMark')
+            ->where("student_facts.course_id", $course->id)
+            ->where('student_facts.final_work', '>', 18)
+            ->join("exams", "student_facts.exam_id", "=", "exams.id")
+            ->whereNotNull('exams.exam_type')
+            ->groupBy('exams.exam_type')
+            ->orderBy('exams.exam_type')
             ->get();
         return response()->json([
             'status' => 200,
@@ -81,16 +64,16 @@ class DashboardController extends Controller
     //chart 1 Dean
     // The chart counts students who did not pass a course. A course is failed
     // when the mark - year work plus the final exam - is under 50, which is the
-    // same test the failed-students reports use. CourseSuccess is not used: it
+    // same test the failed-students reports use. course_success is not used: it
     // is set without reference to the mark.
     public function relationBetSuccessYears(){
-        $result = DB::select(DB::raw("SELECT YEAR(time.FullTime) AS Years,
-        sum(case when studentfacttables.YearWork + studentfacttables.FinalWork < 50 then 1 else 0 end) AS countFailed
-        FROM studentfacttables
-        INNER JOIN time ON studentfacttables.TimeID = time.TimeID
-        where time.mounth=9
-        group by YEAR(time.FullTime)
-        order by YEAR(time.FullTime)"));
+        $result = DB::select(DB::raw("SELECT YEAR(times.full_time) AS Years,
+        sum(case when student_facts.year_work + student_facts.final_work < 50 then 1 else 0 end) AS countFailed
+        FROM student_facts
+        INNER JOIN times ON student_facts.time_id = times.id
+        where times.month=9
+        group by YEAR(times.full_time)
+        order by YEAR(times.full_time)"));
         return response()->json([
             'status' => 200,
             'chart1' => $result,
@@ -103,9 +86,9 @@ class DashboardController extends Controller
     //CS
     public function getCSPerformance()
     {
-        $data = \DB::select('select avg(distinct students.GPA) as CSStudents
-        from students,studentfacttables
-        where DeptCode=1 and students.StudentID=studentfacttables.StudentID');
+        $data = \DB::select('select avg(distinct students.gpa) as CSStudents
+        from students,student_facts
+        where student_facts.department_code=1 and students.id=student_facts.student_id');
         return response()->json([
             'status' => 200,
             'CSPerformance' => $data,
@@ -114,50 +97,46 @@ class DashboardController extends Controller
     //IS
     public function getISPerformance()
     {
-        $data = \DB::select('select avg(distinct students.GPA) as ISStudents
-        from students,studentfacttables
-        where DeptCode=2 and students.StudentID=studentfacttables.StudentID');
+        $data = \DB::select('select avg(distinct students.gpa) as ISStudents
+        from students,student_facts
+        where student_facts.department_code=2 and students.id=student_facts.student_id');
         return response()->json([
             'status' => 200,
             'ISPerformance' => $data,
         ]);
-        // dd($data);
     }
     //IT
     public function getITPerformance()
     {
-        $data = \DB::select('select avg(distinct students.GPA) as ITStudents
-        from students,studentfacttables
-        where DeptCode=3 and students.StudentID=studentfacttables.StudentID');
+        $data = \DB::select('select avg(distinct students.gpa) as ITStudents
+        from students,student_facts
+        where student_facts.department_code=3 and students.id=student_facts.student_id');
         return response()->json([
             'status' => 200,
             'ITPerformance' => $data,
         ]);
-        // dd($data);
     }
     //DS
     public function getDSPerformance()
     {
-        $data = \DB::select('select avg(distinct students.GPA) as DSStudents
-        from students,studentfacttables
-        where DeptCode=4 and students.StudentID=studentfacttables.StudentID');
+        $data = \DB::select('select avg(distinct students.gpa) as DSStudents
+        from students,student_facts
+        where student_facts.department_code=4 and students.id=student_facts.student_id');
         return response()->json([
             'status' => 200,
             'DSPerformance' => $data,
         ]);
-        // dd($data);
     }
     //AI
     public function getAIPerformance()
     {
-        $data = \DB::select('select avg(distinct students.GPA) as AIStudents
-        from students,studentfacttables
-        where DeptCode=5 and students.StudentID=studentfacttables.StudentID');
+        $data = \DB::select('select avg(distinct students.gpa) as AIStudents
+        from students,student_facts
+        where student_facts.department_code=5 and students.id=student_facts.student_id');
         return response()->json([
             'status' => 200,
             'AIPerformance' => $data,
         ]);
-        // dd($data);
     }
     // Chart 3,2
     // The five departments' student counts, which the dean's dashboard draws
@@ -195,8 +174,8 @@ class DashboardController extends Controller
     private function departmentCount($deptCode, $key, $alias)
     {
         $data = \DB::select(
-            'select count(distinct studentfacttables.StudentID) as '.$alias.'
-             from studentfacttables where DeptCode = ?',
+            'select count(distinct student_facts.student_id) as '.$alias.'
+             from student_facts where department_code = ?',
             [$deptCode]
         );
 
@@ -210,7 +189,7 @@ class DashboardController extends Controller
     // average out of 4.0 - not the average times ten, which reads as a mark out
     // of ten and disagrees with the GPA every other page shows.
     public function studentPerformance(){
-        $data=\DB::select('select avg(GPA)/4*100 as StudentPerformance from students;');
+        $data=\DB::select('select avg(gpa)/4*100 as StudentPerformance from students;');
         return response()->json([
             'status' => 200,
             'StudentPerformance' => $data,
@@ -218,14 +197,14 @@ class DashboardController extends Controller
 
     }
     public function doctorPerformance(){
-        $data=\DB::select('select avg(DrScore)*100 as DoctorPerformance from studentfacttables;');
+        $data=\DB::select('select avg(doctor_score)*100 as DoctorPerformance from student_facts;');
         return response()->json([
             'status' => 200,
             'DoctorPerformance' => $data,
         ]);
     }
     public function TAPerformance(){
-        $data=\DB::select('select avg(TaScore)*100 as TAPerformance from studentfacttables;');
+        $data=\DB::select('select avg(ta_score)*100 as TAPerformance from student_facts;');
         return response()->json([
             'status' => 200,
             'TAPerformance' => $data,
@@ -237,7 +216,7 @@ class DashboardController extends Controller
         // The course is named, the way every ...ForCourse endpoint beside this
         // one takes it. An unknown name has nothing to average, so it answers
         // with null rather than dividing by nothing.
-        $course=Course::select('CID')->where('CourseName',$request->course1)->first();
+        $course=Course::select('id')->where('name',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
             return $this->refuseForeignCourse();
@@ -250,8 +229,8 @@ class DashboardController extends Controller
             ]);
         }
 
-        $sum=StudentFactTable::where('CourseID',$course->CID)->sum(\DB::raw('YearWork + FinalWork'));
-        $count=StudentFactTable::where('CourseID',$course->CID)->count();
+        $sum=StudentFactTable::where('course_id',$course->id)->sum(\DB::raw('year_work + final_work'));
+        $count=StudentFactTable::where('course_id',$course->id)->count();
         $avg=$count > 0 ? $sum/$count : null;
         session(['Studentper' => $avg]);
         return response()->json([
@@ -262,7 +241,7 @@ class DashboardController extends Controller
     }
     public function TAPerformanceForCourse(DashboardCourseRequest $request)
     {
-        $course=Course::select('CID')->where('CourseName',$request->course1)->first();
+        $course=Course::select('id')->where('name',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
             return $this->refuseForeignCourse();
@@ -275,7 +254,7 @@ class DashboardController extends Controller
             ]);
         }
 
-        $result= StudentFactTable::where('CourseID',$course->CID)->avg('TaScore')*100;
+        $result= StudentFactTable::where('course_id',$course->id)->avg('ta_score')*100;
         session(['TAper' => $result]);
         return response()->json([
             'status'=> 200,
@@ -284,7 +263,7 @@ class DashboardController extends Controller
 
     }
     public function attendancePercentageForCourse(DashboardCourseRequest $request){
-        $course=Course::select('CID')->where('CourseName',$request->course1)->first();
+        $course=Course::select('id')->where('name',$request->course1)->first();
 
         if (! $request->user()->mayReadCourse($request->course1)) {
             return $this->refuseForeignCourse();
@@ -297,21 +276,16 @@ class DashboardController extends Controller
             ]);
         }
 
-        $result= StudentFactTable::where('CourseID',$course->CID)->avg('AttendancePercentage')*100;
+        $result= StudentFactTable::where('course_id',$course->id)->avg('attendance_percentage')*100;
         session(['Attendper' => $result]);
         return response()->json([
             'status'=> 200,
             'Attendper'=>$result,
         ]);
-//        $data=\DB::select('select avg(AttendancePercentage)*1000 as AtendancePercentage from studentfacttables where CourseID=1;');
-//        return response()->json([
-//            'status' => 200,
-//            'attendancePercentageForCourse' => $data,
-//        ]);
     }
 
     public function getStudentsCount(){
-        $data=\DB::select(' select count(distinct (StudentID)) as Students from students');
+        $data=\DB::select(' select count(distinct (id)) as Students from students');
         return response()->json([
             'status' => 200,
             'Students' => $data,
@@ -319,7 +293,7 @@ class DashboardController extends Controller
 
     }
     public function getDoctorsCount(){
-        $data=\DB::select('select count(distinct (DrID)) as Doctors from doctors;');
+        $data=\DB::select('select count(distinct (id)) as Doctors from doctors;');
         return response()->json([
             'status' => 200,
             'Doctors' => $data,
@@ -327,7 +301,7 @@ class DashboardController extends Controller
 
     }
     public function getTAsCount(){
-        $data=\DB::select('select count(distinct (TaID)) as TAs  from teacherassistants;');
+        $data=\DB::select('select count(distinct (id)) as TAs  from teacher_assistants;');
         return response()->json([
             'status' => 200,
             'TAs' => $data,
@@ -335,90 +309,26 @@ class DashboardController extends Controller
 
     }
     public function getDepartmentsCount(){
-        $data=\DB::select('select count(distinct (Dep_code)) as Departments  from departments;');
+        $data=\DB::select('select count(distinct (code)) as Departments  from departments;');
         return response()->json([
             'status' => 200,
             'Departments' => $data,
         ]);
     }
 
-
-
-    //    public function studentPerformanceForCourse(Request $request){
-//        $course=Course::select('CID')->where('CourseName',$request->course1)->get();
-//        $sum=StudentFactTable::select(\DB::raw('SUM(YearWork + FinalWork) as StudentPerformanceForCourse')->where('CourseID',$course0->CID)->get();
-//        $result= StudentFactTable::
-//            select(DB::raw('SUM(YearWork + FinalWork) as StudentPerformanceForCourse'))
-//                ->where('CourseID',$course0->CID)->avg('StudentPerformanceForCourse')*1000;
-//        session(['Studentper' => $result]);
-//        return response()->json([
-//            'status'=> 200,
-//            'Studentper'=>$result,
-//        ]);
-////        $data=\DB::select('select avg(YearWork+FinalWork)*10 as StudentPerformanceForCourse from studentfacttables where CourseID=1;');
-////        return response()->json([
-////            'status' => 200,
-////            'studentPerformanceForCourse' => $data,
-////        ]);
-//    }
-////    public function TAPerformanceForCourse(){
-////        $data=\DB::select('select avg(TaScore)*1000 as TAPerformanceForCourse from studentfacttables where CourseID=1;');
-////        return response()->json([
-////            'status' => 200,
-////            'TAPerformanceForCourse' => $data,
-////        ]);
-////    }
-//for doctor
-//
-//Ta Performnce
-//select avg(TaScore)*100 as TAPerformance from studentfacttable where CourseID=1;
-//
-//STudent Performce
-//select avg(YearWork+FinalWork) as StudentPerformance from studentfacttable where CourseID=1;
-//
-//Atendance
-//
-//select avg(AttendancePercentage)*100 as AtendancePercentage from studentfacttable where CourseID=1;
-//
-//
-//QA:
-//
-//-Doctor Performance: Avg of (year work +final work)
-//
-//-TA performance: Tascore OR avg of year work
-//
-//-Students performance: avg of gpas
-//
-//
-//——- Doctors ——-
-//
-//Ta Performance : msh 3rfa bsra7a lesa mmkn n5leh 3la asas el Tascore wla 3la asas el yearwork bt3 el mada eli darsha
-//
-//-Attendance percentage performance: Avg of attendance percentage lel talba fel mada el dr darseha
-//
-//Students performance el yearwork + finalwork bt3 el mada eli el dr drsha
-//
-//——- Dean ——
-//Nfs el Qa lel students w el doctors bs
 }
 
-//select count(distinct StudentID) as CSStudents
-//from studentfacttable
-//where DeptCode=1
-//------------------------------------
-//select count(distinct StudentID) as ISStudents
-//from studentfacttable
-//where DeptCode=2
-//-------------------------------------
-//select count(distinct StudentID) as ITStudents
-//from studentfacttable
-//where DeptCode=3
-//-------------------------------------
-//select count(distinct StudentID) as DSStudents
-//from studentfacttable
-//where DeptCode=4
-//-------------------------------------
-//select count(distinct StudentID) as AIStudents
-//from studentfacttable
-//where DeptCode=5
-
+// What each dashboard figure means, as the team wrote it down:
+//
+// QA:
+// - Doctor performance: avg of (year work + final work)
+// - TA performance: ta_score, or the average of the year work
+// - Students performance: avg of GPAs
+//
+// Doctors:
+// - TA performance: not settled; ta_score, or the year work of the course they teach
+// - Attendance percentage: avg of the students' attendance in the course they teach
+// - Students performance: year work + final work of the course they teach
+//
+// Dean:
+// - the same as QA, for students and doctors

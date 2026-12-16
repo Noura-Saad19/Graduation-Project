@@ -86,7 +86,7 @@ export default class FailedStudent extends Component {
                                     rows.map((item) =>
                                         <>
                                             <tr>
-                                                <td> {item.CourseName}</td>
+                                                <td> {item.course_name}</td>
                                                 <td className="text-end">{item.NoStudentsFailed}</td>
 
                                             </tr>

@@ -30,8 +30,8 @@ class LoginThrottleTest extends TestCase
     private function makeDoctor(string $email = self::EMAIL): void
     {
         DB::table('doctors')->insert([
-            'DrID' => $this->nextDoctorId++,
-            'DrName' => 'Doctor Test',
+            'id' => $this->nextDoctorId++,
+            'name' => 'Doctor Test',
             'email' => $email,
             'password' => Hash::make(self::PASSWORD),
         ]);

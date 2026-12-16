@@ -16,7 +16,7 @@ function answerFor(year) {
                 status: 200,
                 data: {
                     [`Year${year}`]: [{
-                        CourseName: `Course ${year}`,
+                        course_name: `Course ${year}`,
                         [`StudentPerformanceIn${year}`]: 61.5,
                         [`TAPerformanceIn${year}`]: 72,
                         [`DRPerformanceIn${year}`]: 80,

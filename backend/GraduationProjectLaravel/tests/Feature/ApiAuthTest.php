@@ -38,14 +38,14 @@ class ApiAuthTest extends TestCase
     private const ORIGIN = 'http://localhost:3000';
 
     /**
-     * One doctor row, written the way the warehouse data arrives: DrID is a
-     * double and the table has no timestamps.
+     * One doctor row, written the way the warehouse data arrives: the table
+     * has no timestamps, and the id is the database's to assign.
      */
     private function makeDoctor(): Doctor
     {
         DB::table('doctors')->insert([
-            'DrID' => 120,
-            'DrName' => 'Doctor Test',
+            'id' => 120,
+            'name' => 'Doctor Test',
             'email' => self::EMAIL,
             'password' => Hash::make(self::PASSWORD),
         ]);

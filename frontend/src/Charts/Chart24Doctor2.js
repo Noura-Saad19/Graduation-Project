@@ -82,7 +82,7 @@ export default class Chart24Doctor2 extends Component {
         const courses = doctorCourses();
 
         if (courses.length === 1) {
-            this.handleClick(courses[0].CourseName);
+            this.handleClick(courses[0].course_name);
         }
     }
 
@@ -180,12 +180,12 @@ export default class Chart24Doctor2 extends Component {
                                 </thead>
                                 <tbody>
                                 {courses.map((course) => (
-                                    <tr key={course.CourseName}>
+                                    <tr key={course.course_name}>
                                         <td>
                                             <a name="course"
-                                               onClick={this.handleClick.bind(this, course.CourseName)}
+                                               onClick={this.handleClick.bind(this, course.course_name)}
                                             >
-                                                {course.CourseName}
+                                                {course.course_name}
                                             </a>
                                         </td>
                                     </tr>
