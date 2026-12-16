@@ -85,28 +85,63 @@ svg {
 
 /* ---- tables ---------------------------------------------------------------
    A wide report table scrolls sideways inside its own frame and keeps the first
-   column (the name) in view, so a row stays identifiable while it is read. */
+   column (the name) in view, so a row stays identifiable while it is read.
+
+   The markup is react-bootstrap's <Table responsive="sm">, which renders
+   <div class="table-responsive-sm"><table class="table">, and PagedTable's
+   <div class="table-scroll"> around the same thing. Both are covered here: the
+   frame is the element that scrolls, and the table inside it is given a minimum
+   width so it is actually wider than the frame. */
 .table-scroll,
-.table-responsive {
+.table-responsive,
+.table-responsive-sm,
+.table-responsive-md,
+.table-responsive-lg,
+.table-responsive-xl {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 }
 
-.table-scroll > .table,
-.table-responsive > .table {
+.table-scroll table,
+.table-responsive table,
+.table-responsive-sm table,
+.table-responsive-md table,
+.table-responsive-lg table,
+.table-responsive-xl table {
     margin-bottom: 0;
 }
 
 @media screen and (max-width: 900px) {
-    .table-scroll > .table,
-    .table-responsive > .table {
-        min-width: 620px;
+    .table-scroll,
+    .table-responsive,
+    .table-responsive-sm,
+    .table-responsive-md,
+    .table-responsive-lg,
+    .table-responsive-xl {
+        display: block;
+        width: 100%;
+    }
+
+    /* Wide enough to need the scroll, narrow enough that five columns still
+       fit on a phone. */
+    .table-scroll table,
+    .table-responsive table,
+    .table-responsive-sm table,
+    .table-responsive-md table,
+    .table-responsive-lg table,
+    .table-responsive-xl table {
+        min-width: 640px;
+        width: 100%;
     }
 
     .table-scroll th:first-child,
     .table-scroll td:first-child,
     .table-responsive th:first-child,
-    .table-responsive td:first-child {
+    .table-responsive td:first-child,
+    .table-responsive-sm th:first-child,
+    .table-responsive-sm td:first-child,
+    .table-responsive-md th:first-child,
+    .table-responsive-md td:first-child {
         position: sticky;
         left: 0;
         z-index: 2;
@@ -114,8 +149,24 @@ svg {
     }
 
     .table-scroll thead th:first-child,
-    .table-responsive thead th:first-child {
+    .table-responsive thead th:first-child,
+    .table-responsive-sm thead th:first-child,
+    .table-responsive-md thead th:first-child {
         background: #5c66d0;
+        z-index: 3;
+    }
+
+    /* A sticky cell only holds still when the table's borders are separate:
+       with collapsed borders the cell is positioned by the collapsed grid and
+       scrolls with it. The spacing is zero, so it looks the same. */
+    .table-scroll table,
+    .table-responsive table,
+    .table-responsive-sm table,
+    .table-responsive-md table,
+    .table-responsive-lg table,
+    .table-responsive-xl table {
+        border-collapse: separate;
+        border-spacing: 0;
     }
 
     .table {
