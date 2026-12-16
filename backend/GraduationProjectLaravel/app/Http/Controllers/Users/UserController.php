@@ -56,12 +56,21 @@ class UserController extends Controller
 
     public function demoLogin(Request $request)
     {
-        abort_unless(app()->environment('local') && config('auth.local_demo_login'), 404);
-        abort_unless(in_array($request->server('REMOTE_ADDR'), ['127.0.0.1', '::1'], true), 404);
+        // The switch, not the environment: a hosted demo sets DEMO_LOGIN so a
+        // visitor from a CV can try the dashboards without a password, and the
+        // flag is off unless a deployment turns it on.
+        abort_unless(config('auth.local_demo_login'), 404);
 
-        $data = $request->validate(['demo' => 'required|in:qa,dean']);
-        $email = array_search($data['demo'], Roles::BY_EMAIL, true);
-        $doctor = Doctor::where('email', $email)->where('role', $data['demo'])->firstOrFail();
+        $data = $request->validate(['demo' => 'required|in:qa,dean,doctor']);
+
+        if ($data['demo'] === 'doctor') {
+            // Any doctor works for the demo; the first by id is the one the
+            // seeders write, so the account is stable across a re-import.
+            $doctor = Doctor::where('role', Roles::DOCTOR)->orderBy('id')->firstOrFail();
+        } else {
+            $email = array_search($data['demo'], Roles::BY_EMAIL, true);
+            $doctor = Doctor::where('email', $email)->where('role', $data['demo'])->firstOrFail();
+        }
 
         return $this->startSession($request, $doctor);
     }
