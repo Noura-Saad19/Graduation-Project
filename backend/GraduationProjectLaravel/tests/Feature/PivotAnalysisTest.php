@@ -120,8 +120,10 @@ class PivotAnalysisTest extends TestCase
             'measure' => 'average_final_mark',
         ])->assertOk()->json()['pivot'];
 
+        // Both axes are ordered by the measure, highest first: IS averages 60
+        // across its two rows and CS 45, so IS comes first.
         $this->assertSame(['Algorithms', 'Databases'], $pivot['rows']);
-        $this->assertSame(['CS', 'IS'], $pivot['columns']);
+        $this->assertSame(['IS', 'CS'], $pivot['columns']);
         $this->assertSame(4, $pivot['records']);
         $this->assertSame(4, $pivot['grand_total']['records']);
 

@@ -119,9 +119,19 @@
     border-top: 2px solid #d9dcef;
 }
 
-.pivot-table .pivot-table__total {
+/* The totals column and the totals row, which are cells and not the header:
+   a rule that also matched the header cell painted it near-white under white
+   text, so the column looked unlabelled. */
+.pivot-table td.pivot-table__total,
+.pivot-table tfoot th.pivot-table__total,
+.pivot-table tfoot td.pivot-table__total {
     border-left: 1px solid #e2e4ee;
     background: #fbfbfe;
+}
+
+.pivot-table thead th.pivot-table__total {
+    background: #4a54bd;
+    border-left: 1px solid #7d85d8;
 }
 
 .pivot-cell__value {
@@ -169,4 +179,14 @@
     .pivot-table td {
         padding: 0.45rem 0.5rem;
     }
+}
+
+/* When a dimension holds more values than the table shows, it says so here. */
+.pivot-cut {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.7rem;
+    border-left: 3px solid #b4632f;
+    background: #fdf6f1;
+    color: #6b4227;
+    font-size: 0.85rem;
 }
