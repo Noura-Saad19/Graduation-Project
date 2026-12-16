@@ -38,6 +38,35 @@ class Doctor extends Model
     protected $fillable = [
 
         'DrID','DrName','Gender','email','BirthYear','MasterDegree','GraduationYear','old'
-        ,'password','Description'
+        ,'password','Description','DepartmentID'
     ];
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'DepartmentID', 'Dep_code');
+    }
+
+    // The rows of the fact table that name this doctor. They are what the
+    // reports count, so they are the honest link between a doctor and their work.
+    public function facts()
+    {
+        return $this->hasMany(studentfacttable::class, 'DoctorID', 'DrID');
+    }
+
+    // The courses the doctor teaches, taken from those rows. The relation asks
+    // for distinct rows, because the fact table holds one row per student per
+    // course.
+    // One row per student per course in the fact table, so a plain count() here
+    // counts join rows, not courses: count with ->distinct()->count('courses.CID').
+    public function courses()
+    {
+        return $this->belongsToMany(course::class, 'studentfacttables', 'DoctorID', 'CourseID')
+            ->distinct();
+    }
+
+    public function students()
+    {
+        return $this->belongsToMany(Student::class, 'studentfacttables', 'DoctorID', 'StudentID')
+            ->distinct();
+    }
 }
