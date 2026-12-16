@@ -48,7 +48,7 @@ export default class FailedStudent2021 extends Component {
                                 <thead>
                                 <tr  style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>FUll Name</th>
+                                    <th>Full Name</th>
                                     <th>Failed Course</th>
                                     <th className="text-end">Final Grade</th>
                                     {/*<th className="text-end">Year</th>*/}
