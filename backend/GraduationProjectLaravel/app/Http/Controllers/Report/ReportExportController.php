@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Report;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Mpdf\Mpdf;
+use Mpdf\Output\Destination;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -18,6 +22,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ReportExportController extends Controller
 {
+    /**
+     * How many rows a PDF holds. dompdf is slow with a long table, and a printed
+     * report nobody can read past the tenth page is not worth the wait.
+     */
+    public const PDF_ROWS = 300;
+
     public function __construct(private Reports $reports)
     {
     }
@@ -85,8 +95,122 @@ class ReportExportController extends Controller
         ]);
     }
 
-    private function fileName(string $report, $year): string
+    /**
+     * The report as a real .xlsx workbook.
+     *
+     * One sheet, the same rows and the same column order as the CSV, a frozen
+     * header row and a column width wide enough for a name: the file is meant to
+     * be opened and worked in, not just read.
+     */
+    public function xlsx(Request $request, string $report, $year = null)
     {
-        return trim($report . '-' . ($year ?? 'all'), '-') . '.csv';
+        $payload = $this->reports->exportPayload($report, $year, $request);
+
+        if ($payload === null) {
+            abort(404, 'There is no such report.');
+        }
+
+        $book = new Spreadsheet();
+        $sheet = $book->getActiveSheet();
+        $sheet->setTitle(mb_substr($payload['title'], 0, 31));
+
+        $column = 1;
+        foreach ($payload['columns'] as $label) {
+            $sheet->setCellValueByColumnAndRow($column, 1, $label);
+            $sheet->getColumnDimensionByColumn($column)->setWidth(max(12, mb_strlen($label) + 4));
+            $column++;
+        }
+
+        $sheet->getStyle('A1:'.$sheet->getHighestColumn().'1')->getFont()->setBold(true);
+
+        $row = 2;
+        foreach ($payload['rows'] as $item) {
+            $column = 1;
+            foreach (array_keys($payload['columns']) as $key) {
+                $value = is_object($item) ? ($item->{$key} ?? null) : ($item[$key] ?? null);
+                $sheet->setCellValueByColumnAndRow($column, $row, is_numeric($value) ? 0 + $value : $value);
+                $column++;
+            }
+            $row++;
+        }
+
+        $sheet->freezePane('A2');
+
+        return response()->streamDownload(function () use ($book) {
+            (new Xlsx($book))->save('php://output');
+        }, $this->fileName($report, $year, 'xlsx'),
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    }
+
+    /**
+     * The report as a PDF the server makes, not the browser.
+     *
+     * It is here for the case a file has to exist without a reader pressing
+     * print: an attachment, a scheduled job, a download link.
+     *
+     * mPDF, not dompdf: dompdf has no Arabic shaping and no per-glyph font
+     * fallback, so an Arabic heading came out with its letters unjoined and
+     * reversed, and Latin text in the same document came out as empty boxes. It
+     * was rendered and looked at before it was replaced. mPDF joins the Arabic,
+     * keeps the right-to-left order, and draws Latin in the same line, which is
+     * what a bilingual report needs.
+     */
+    public function pdf(Request $request, string $report, $year = null)
+    {
+        $payload = $this->reports->exportPayload($report, $year, $request);
+
+        if ($payload === null) {
+            abort(404, 'There is no such report.');
+        }
+
+        $locale = in_array($request->query('lang'), ['ar', 'en'], true)
+            ? $request->query('lang')
+            : app()->getLocale();
+
+        // The labels a file carries are read in the language it was asked for,
+        // so a PDF can be handed to someone who reads Arabic.
+        app()->setLocale($locale);
+
+        // A PDF is a readable summary, not the whole table: the first PDF_ROWS
+        // rows and a line that says how many the workbook holds. The CSV and the
+        // workbook are the complete files.
+        $rows = array_slice($payload['rows'], 0, self::PDF_ROWS);
+
+        $html = view('reports.pdf', [
+            'title' => trans('reports.title.' . $report, ['year' => $year]),
+            'columns' => $payload['columns'],
+            'rows' => $rows,
+            'shown' => count($rows),
+            'total' => count($payload['rows']),
+            'printedAt' => now(),
+            'locale' => $locale,
+        ])->render();
+
+        // mPDF writes its working files somewhere; a fresh checkout has no such
+        // directory, and a missing one is a 500 rather than a message.
+        $tempDir = storage_path('app/mpdf');
+        if (! is_dir($tempDir)) {
+            mkdir($tempDir, 0775, true);
+        }
+
+        $pdf = new Mpdf([
+            'format' => 'A4-L',
+            'directionality' => $locale === 'ar' ? 'rtl' : 'ltr',
+            'tempDir' => $tempDir,
+            'margin_top' => 12,
+            'margin_bottom' => 12,
+        ]);
+
+        $pdf->WriteHTML($html);
+
+        return response($pdf->Output($this->fileName($report, $year, 'pdf'), Destination::STRING_RETURN), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $this->fileName($report, $year, 'pdf') . '"',
+        ]);
+    }
+
+    private function fileName(string $report, $year, string $extension = 'csv'): string
+    {
+        return trim($report . '-' . ($year ?? 'all'), '-') . '.' . $extension;
     }
 }
