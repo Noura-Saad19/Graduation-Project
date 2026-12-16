@@ -99,6 +99,20 @@ Route::middleware('auth:sanctum')->group(function () {
             ->where('report', 'year|failed-students|average-year')
             ->where('year', '[0-9]{4}');
 
+        // The same two files, made on the server instead of by the browser: a
+        // real workbook and a real PDF, for when a file has to exist without a
+        // reader pressing anything.
+        Route::get('/Reports/{report}/export.xlsx',[\App\Http\Controllers\Report\ReportExportController::class,'xlsx'])
+            ->where('report', 'qa|dean');
+        Route::get('/Reports/{report}/{year}/export.xlsx',[\App\Http\Controllers\Report\ReportExportController::class,'xlsx'])
+            ->where('report', 'year|failed-students|average-year')
+            ->where('year', '[0-9]{4}');
+        Route::get('/Reports/{report}/export.pdf',[\App\Http\Controllers\Report\ReportExportController::class,'pdf'])
+            ->where('report', 'qa|dean');
+        Route::get('/Reports/{report}/{year}/export.pdf',[\App\Http\Controllers\Report\ReportExportController::class,'pdf'])
+            ->where('report', 'year|failed-students|average-year')
+            ->where('year', '[0-9]{4}');
+
         //Route::post('/Reports/examRelation',[\App\Http\Controllers\Report\Reports::class,'examRelation']);
 
         Route::get('/Dashboard/getStudentsCount',[\App\Http\Controllers\Dashboards\DashboardController::class,'getStudentsCount']);

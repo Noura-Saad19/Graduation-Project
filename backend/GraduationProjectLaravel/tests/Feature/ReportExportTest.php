@@ -136,6 +136,57 @@ class ReportExportTest extends TestCase
         $this->get('/api/Reports/year/2019/print')->assertUnauthorized();
     }
 
+    public function test_a_report_leaves_as_a_workbook(): void
+    {
+        $this->seedReport();
+        $qa = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
+
+        $response = $this->actingAs($qa, 'doctor')->get('/api/Reports/year/2019/export.xlsx');
+
+        $response->assertOk();
+        $this->assertStringContainsString('spreadsheetml', $response->headers->get('Content-Type'));
+
+        // An .xlsx is a zip, so the file starts with its signature and the rows
+        // are inside it rather than in the bytes as plain text.
+        $body = $response->streamedContent();
+        $this->assertSame('PK', substr($body, 0, 2));
+
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $body);
+
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($path) === true);
+        $strings = $zip->getFromName('xl/sharedStrings.xml');
+        $zip->close();
+        unlink($path);
+
+        $this->assertStringContainsString('Algorithms', (string) $strings);
+        $this->assertStringContainsString('Student performance', (string) $strings);
+    }
+
+    public function test_a_report_leaves_as_a_pdf_the_server_made(): void
+    {
+        $this->seedReport();
+        $qa = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
+
+        foreach (['en', 'ar'] as $locale) {
+            $response = $this->actingAs($qa, 'doctor')->get('/api/Reports/year/2019/export.pdf?lang='.$locale);
+
+            $response->assertOk();
+            $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
+            $this->assertSame('%PDF', substr($response->getContent(), 0, 4));
+        }
+    }
+
+    public function test_a_doctor_is_refused_the_workbook_and_the_pdf_too(): void
+    {
+        $this->seedReport();
+        $doctor = $this->signIn('doctor@graduation.test', 'doctor');
+
+        $this->actingAs($doctor, 'doctor')->get('/api/Reports/qa/export.xlsx')->assertForbidden();
+        $this->actingAs($doctor, 'doctor')->get('/api/Reports/qa/export.pdf')->assertForbidden();
+    }
+
     public function test_the_print_page_carries_the_rows_and_a_table(): void
     {
         $this->seedReport();

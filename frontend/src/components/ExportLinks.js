@@ -16,11 +16,17 @@ export default function ExportLinks({report, year}) {
 
     return (
         <p className="export-links ms-5 mb-2">
-            <a className="btn btn-sm btn-outline-primary me-2" href={`${path}/export.csv`}>
-                Download CSV
+            <a className="btn btn-sm btn-outline-primary me-2" href={`${path}/export.xlsx`}>
+                Excel (.xlsx)
+            </a>
+            <a className="btn btn-sm btn-outline-primary me-2" href={`${path}/export.pdf`}>
+                PDF
+            </a>
+            <a className="btn btn-sm btn-outline-secondary me-2" href={`${path}/export.csv`}>
+                CSV
             </a>
             <a className="btn btn-sm btn-outline-secondary" href={`${path}/print`} target="_blank" rel="noopener noreferrer">
-                Print or save as PDF
+                Print
             </a>
         </p>
     );
