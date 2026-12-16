@@ -1,5 +1,3 @@
-import type {AreaChartState} from "./chartTypes";
-import type {NoProps, ReportNumber} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import {
@@ -14,9 +12,9 @@ import {
 } from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
-export default class Chart1Dean extends Component<NoProps, AreaChartState> {
+export default class Chart1Dean extends Component {
 // /Dashboard/averageGPA
-    state: AreaChartState = {
+    state = {
         error: false,
         data: [],
         loading: true
@@ -25,7 +23,7 @@ export default class Chart1Dean extends Component<NoProps, AreaChartState> {
         // One point per row the API returns, in year order. The API decides how
         // many years there are; nothing here assumes a fixed set of five.
         try {
-            const res = await axios.get<{chart1: {Years: ReportNumber; countFailed: ReportNumber}[]}>(`${API_BASE}/api/Dashboard/relationBetSuccessYears`);
+            const res = await axios.get(`${API_BASE}/api/Dashboard/relationBetSuccessYears`);
             const rows = (res.data && res.data.chart1) || [];
 
             this.setState({
@@ -59,7 +57,7 @@ export default class Chart1Dean extends Component<NoProps, AreaChartState> {
                         <h4>Failed course results, by year</h4>
                     </div>
 
-                    <div className="dash"></div>
+                    <div class="dash"></div>
                 </div>
 
                 <ResponsiveContainer width="100%" height={400}><AreaChart

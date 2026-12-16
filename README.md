@@ -236,8 +236,7 @@ npm run build
 
 The front end migrates to TypeScript in stages. Shared API and report modules,
 the application routes, sign-in and password screens, navigation, and the report
-and account pages, dashboards, and charts are typed. Only the test harness
-and existing test files still use JavaScript.
+and account pages are typed. Dashboards and individual charts are still JavaScript.
 
 The bundled warehouse and feedback files contain synthetic data. To regenerate
 them locally, run `python Dataset/generate.py --out Dataset/generated` from the

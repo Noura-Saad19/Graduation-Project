@@ -1,5 +1,3 @@
-import type {AreaChartState} from "./chartTypes";
-import type {NoProps, ReportNumber} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import {
@@ -15,8 +13,8 @@ import {
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 
-export default class Chart1 extends Component<NoProps, AreaChartState> {
-    state: AreaChartState = {
+export default class Chart1 extends Component {
+    state = {
         error: false,
         data: [],
         loading: true
@@ -26,7 +24,7 @@ export default class Chart1 extends Component<NoProps, AreaChartState> {
         // One point per row the API returns, in year order. The API decides how
         // many years there are; nothing here assumes a fixed set, and the
         // average is plotted as it comes back rather than cut to a whole number.
-        await axios.get<{chart1: {StudentYears: ReportNumber; StudentGPAs: ReportNumber}[]}>(`${API_BASE}/api/Dashboard/averageGPA`).then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/averageGPA`).then(res =>
         {
             const rows = (res.data && res.data.chart1) || [];
 
@@ -59,7 +57,7 @@ export default class Chart1 extends Component<NoProps, AreaChartState> {
             <div className="column-1 ps-5 ">
               <h4>Average of GPAs over years </h4>
             </div>
-            <div className="dash"></div>
+            <div class="dash"></div>
         </div>
         
         <ResponsiveContainer width="100%" height={400}><AreaChart

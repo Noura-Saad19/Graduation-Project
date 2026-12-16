@@ -1,9 +1,6 @@
-import type {ChartStatus, MetricsPayload} from "./chartTypes";
-import type {NoProps, ReportNumber} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
-import axios from "axios";
-
+import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 import {FiUsers} from "react-icons/fi";
 import {FaChalkboardTeacher} from "react-icons/fa";
@@ -12,10 +9,8 @@ import {FcDepartment} from "react-icons/fc";
 
 // function Chart3(){
 
-type Chart3State = ChartStatus & {Students: {Students: ReportNumber}[]; Doctors: {Doctors: ReportNumber}[]; TAs: {TAs: ReportNumber}[]; Departments: {Departments: ReportNumber}[]};
-
-export default class Chart3 extends Component<NoProps, Chart3State> {
-    state: Chart3State = {
+export default class Chart3 extends Component {
+    state = {
         error: false,
         Students: [],
         Doctors: [],
@@ -32,10 +27,10 @@ export default class Chart3 extends Component<NoProps, Chart3State> {
         // below it never ran.
         try {
             const [students, doctors, tas, departments] = await Promise.all([
-                axios.get<MetricsPayload<"Students">>(`${API_BASE}/api/Dashboard/getStudentsCount`),
-                axios.get<MetricsPayload<"Doctors">>(`${API_BASE}/api/Dashboard/getDoctorsCount`),
-                axios.get<MetricsPayload<"TAs">>(`${API_BASE}/api/Dashboard/getTAsCount`),
-                axios.get<MetricsPayload<"Departments">>(`${API_BASE}/api/Dashboard/getDepartmentsCount`),
+                axios.get(`${API_BASE}/api/Dashboard/getStudentsCount`),
+                axios.get(`${API_BASE}/api/Dashboard/getDoctorsCount`),
+                axios.get(`${API_BASE}/api/Dashboard/getTAsCount`),
+                axios.get(`${API_BASE}/api/Dashboard/getDepartmentsCount`),
             ]);
 
             this.setState({

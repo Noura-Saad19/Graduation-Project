@@ -1,5 +1,3 @@
-import type {AreaChartState} from "./chartTypes";
-import type {ExamTypeRow} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import PropTypes from "prop-types";
@@ -15,14 +13,14 @@ import {
 } from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
-export default class Chart1Doctor extends Component<{course?: string}, AreaChartState> {
+export default class Chart1Doctor extends Component {
 // /Dashboard/averageGPA
     static propTypes = {
         // The course to count. No course means an empty chart, not a request.
         course: PropTypes.string,
     };
 
-    state: AreaChartState = {
+    state = {
         error: false,
         data: [],
         loading: true
@@ -30,19 +28,19 @@ export default class Chart1Doctor extends Component<{course?: string}, AreaChart
     async componentDidMount(){
         await this.load(this.props.course);
     }
-    async componentDidUpdate(prevProps: {course?: string}){
+    async componentDidUpdate(prevProps){
         if (prevProps.course !== this.props.course) {
             await this.load(this.props.course);
         }
     }
-    async load(course?: string){
+    async load(course){
         // No course chosen yet: nothing to count, and no request worth making.
         if (!course) {
             this.setState({ data: [], loading: false });
             return;
         }
 
-        await axios.post<{chart1: ExamTypeRow[]}>(`${API_BASE}/api/Dashboard/relationExamType`, { course1: course }).then(res => {
+        await axios.post(`${API_BASE}/api/Dashboard/relationExamType`, { course1: course }).then(res => {
             const rows = (res.data && res.data.chart1) || [];
 
             this.setState({
@@ -74,7 +72,7 @@ export default class Chart1Doctor extends Component<{course?: string}, AreaChart
                         <h4> Relation between passed students and examType</h4>
                     </div>
 
-                    <div className="dash"></div>
+                    <div class="dash"></div>
                 </div>
 
                 <ResponsiveContainer width="100%" height={400}><AreaChart

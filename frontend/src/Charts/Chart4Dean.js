@@ -1,5 +1,3 @@
-import type {ChartStatus, MetricsPayload, MetricValue} from "./chartTypes";
-import type {NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import {
@@ -16,11 +14,9 @@ import {
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 
-type Chart4DeanState = ChartStatus & Record<"CSDept" | "ISDept" | "ITDept" | "DSDept" | "AIDept", MetricValue>;
+export default class Chart4Dean extends Component {
 
-export default class Chart4Dean extends Component<NoProps, Chart4DeanState> {
-
-    state: Chart4DeanState = {
+    state ={
         error: false,
         CSDept: [],
         ISDept: [],
@@ -30,38 +26,38 @@ export default class Chart4Dean extends Component<NoProps, Chart4DeanState> {
         loading: true
     }
     async componentDidMount(){
-        await axios.get<MetricsPayload<"CSCount", "CSStudents">>(`${API_BASE}/api/Dashboard/getCSCount`).then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getCSCount`).then(res =>
         {
             console.log(res);
             this.setState(
                 {
-                    CSDept: Number.parseInt(String(res.data.CSCount[0].CSStudents), 10)
+                    CSDept: Number.parseInt(res.data.CSCount[0].CSStudents,10)
                 }
             );
 
             console.log(this.state.CSDept);
         }).catch(() => this.setState({ error: true, loading: false }))
 
-        await axios.get<MetricsPayload<"ISCount", "ISStudents">>(`${API_BASE}/api/Dashboard/getISCount`).then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getISCount`).then(res =>
         {
             // console.log(res);
-            this.setState({ISDept: Number.parseInt(String(res.data.ISCount[0].ISStudents), 10)});
+            this.setState({ISDept: Number.parseInt(res.data.ISCount[0].ISStudents, 10)});
             console.log(this.state.ISDept);
         });
 
-        await axios.get<MetricsPayload<"ITCount", "ITStudents">>(`${API_BASE}/api/Dashboard/getITCount`).then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getITCount`).then(res =>
         {
-            this.setState({ITDept: Number.parseInt(String(res.data.ITCount[0].ITStudents), 10)});
+            this.setState({ITDept: Number.parseInt(res.data.ITCount[0].ITStudents, 10)});
             console.log(this.state.ITDept);
         });
-        await axios.get<MetricsPayload<"DSCount", "DSStudents">>(`${API_BASE}/api/Dashboard/getDSCount`).then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getDSCount`).then(res =>
         {
-            this.setState({DSDept: Number.parseInt(String(res.data.DSCount[0].DSStudents), 10)});
+            this.setState({DSDept: Number.parseInt(res.data.DSCount[0].DSStudents, 10)});
             console.log(this.state.DSDept);
         });
-        await axios.get<MetricsPayload<"AICount", "AIStudents">>(`${API_BASE}/api/Dashboard/getAICount`).then(res =>
+        await axios.get(`${API_BASE}/api/Dashboard/getAICount`).then(res =>
         {
-            this.setState({AIDept: Number.parseInt(String(res.data.AICount[0].AIStudents), 10), loading: false});
+            this.setState({AIDept: Number.parseInt(res.data.AICount[0].AIStudents, 10), loading: false});
             console.log(this.state.AIDept);
         });
 
