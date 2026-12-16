@@ -77,6 +77,12 @@ export default function PivotAnalysis() {
         return () => { live = false; };
     }, [options, row, column, measure]);
 
+    // 'Department' -> 'departments', for the label on the totals row.
+    const plural = (label) => {
+        const lower = label.toLowerCase();
+        return lower.endsWith('s') ? lower : lower + 's';
+    };
+
     const number = (cell) => {
         if (!cell || cell.value === null || cell.value === undefined) return null;
 
@@ -171,6 +177,19 @@ export default function PivotAnalysis() {
                             {' '}{pivot.records.toLocaleString()} rows behind the whole table.
                         </p>
 
+                        {pivot.rows_total > pivot.rows.length || pivot.columns_total > pivot.columns.length ? (
+                            <p className="pivot-cut">
+                                {pivot.rows_total > pivot.rows.length
+                                    ? `Showing the ${pivot.rows.length} ${plural(pivot.row.label)} with the highest ${pivot.measure.label.toLowerCase()} of ${pivot.rows_total}. `
+                                    : ''}
+                                {pivot.columns_total > pivot.columns.length
+                                    ? `Showing the ${pivot.columns.length} ${plural(pivot.column.label)} with the highest ${pivot.measure.label.toLowerCase()} of ${pivot.columns_total}. `
+                                    : ''}
+                                The All column and the All {plural(pivot.row.label)} row still cover every one of them, so the
+                                cells no longer add up to the totals.
+                            </p>
+                        ) : null}
+
                         <div className={loading ? 'pivot-frame pivot-frame--loading' : 'pivot-frame'}>
                             <table className="pivot-table">
                                 <thead>
@@ -179,7 +198,9 @@ export default function PivotAnalysis() {
                                     {pivot.columns.map((label) => (
                                         <th key={label} className="text-end">{label}</th>
                                     ))}
-                                    <th className="text-end pivot-table__total">All</th>
+                                    <th className="text-end pivot-table__total" title={'Every ' + pivot.row.label.toLowerCase()}>
+                                        All
+                                    </th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -199,7 +220,9 @@ export default function PivotAnalysis() {
                                 </tbody>
                                 <tfoot>
                                 <tr>
-                                    <th scope="row">All</th>
+                                    <th scope="row" title={'Every ' + pivot.column.label.toLowerCase()}>
+                                        All {plural(pivot.row.label)}
+                                    </th>
                                     {pivot.columns.map((columnLabel) => (
                                         <td key={columnLabel} className="text-end">
                                             {cellView(pivot.column_totals[columnLabel])}
