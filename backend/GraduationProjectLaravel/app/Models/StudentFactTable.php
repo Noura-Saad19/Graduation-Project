@@ -6,10 +6,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
 
-class studentfacttable extends Model
+class StudentFactTable extends Model
 {
     use HasFactory,Notifiable;
-//    protected $table='studentfacttables';
+    // Named here because the class name no longer spells it: Eloquent would take
+    // StudentFactTable apart into student_fact_tables, and every report reads
+    // this table.
+    protected $table = 'studentfacttables';
     protected $fillable = [
         'DoctorID','CourseID','TaScore'
     ];
@@ -21,7 +24,7 @@ class studentfacttable extends Model
 
     public function course()
     {
-        return $this->belongsTo(course::class, 'CourseID', 'CID');
+        return $this->belongsTo(Course::class, 'CourseID', 'CID');
     }
 
     public function doctor()

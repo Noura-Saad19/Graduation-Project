@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Report;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportCourseRequest;
-use App\Models\course;
-use App\Models\exam;
-use App\Models\studentfacttable;
+use App\Models\Course;
+use App\Models\Exam;
+use App\Models\StudentFactTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Resources\AverageYearRowResource;
@@ -393,7 +393,7 @@ group by courses.CourseName');
 
     public function getScoreBySpecificCourse(ReportCourseRequest $request)
     {
-        $course = course::select('CID')->where('CourseName', $request->course)->first();
+        $course = Course::select('CID')->where('CourseName', $request->course)->first();
 
         if (! $request->user()->mayReadCourse($request->course)) {
             return $this->refuseForeignCourse();
@@ -406,7 +406,7 @@ group by courses.CourseName');
             ]);
         }
 
-//        $data=studentfacttable::where("courses.CourseName", $request->course)
+//        $data=StudentFactTable::where("courses.CourseName", $request->course)
 ////        sum(\DB::raw('studentfacttables.YearWork + studentfacttables.FinalWork As StudentScore'))->
 ////        avg('dbo.TaScore As TAScore','dbo.DrScore AS DRScore')
 //            ->
@@ -422,14 +422,14 @@ group by courses.CourseName');
 ////            'dbo.TaScore','dbo.DrScore')
 //            ->avg('dbo.TaScore As TAScore','dbo.DrScore AS DRScore')
 //            ->get();
-//        $data=studentfacttable::where("courses.CourseName", $request->course)
+//        $data=StudentFactTable::where("courses.CourseName", $request->course)
 //            ->avg('dbo.TaScore As TAScore','dbo.DrScore AS DRScore')
 //            ->select(array('courses.CID','dbo.DoctorID' ,'doctors.DrName'))
 //            ->join("courses", "dbo.CourseID", "=", "courses.CID")
 //            ->join("doctors","dbo.DoctorID", "=", "doctors.DrID")
 //            ->get();
 
-        $data=studentfacttable::
+        $data=StudentFactTable::
             selectRaw('courses.CID,studentfacttables.DoctorID ,doctors.DrName ,
             round(avg(YearWork + FinalWork),2) as StudentScore,
             round(avg(studentfacttables.TaScore)*100,2) as TAScore,round(avg(studentfacttables.DrScore)*100,2) as DRScore')
@@ -442,26 +442,26 @@ group by courses.CourseName');
 
 
 
-//        $course = course::select('CID')->where('CourseName', $request->course)->get();
-//        $dr = studentfacttable::select('DoctorID')->distinct()->where('CourseID', $course[0]->CID)->get();
+//        $course = Course::select('CID')->where('CourseName', $request->course)->get();
+//        $dr = StudentFactTable::select('DoctorID')->distinct()->where('CourseID', $course[0]->CID)->get();
 //
 //        //hna el moskla eny rag3 5 doctors fa hna msh h3rf amsy 3lehom ell static
-//        $result = studentfacttable::selectRaw("SUM( YearWork + FinalWork ) as SUM")
+//        $result = StudentFactTable::selectRaw("SUM( YearWork + FinalWork ) as SUM")
 //            ->where('CourseID', $course[0]->CID)->where('DoctorID', $dr[0]->DoctorID)->get("SUM");
-//        $result2 = studentfacttable::selectRaw("CAST(count(StudentID) AS INT) as countt")->
+//        $result2 = StudentFactTable::selectRaw("CAST(count(StudentID) AS INT) as countt")->
 //        where('CourseID', $course[0]->CID)->where('DoctorID', $dr[0]->DoctorID)
 //            ->get();
 //        $avg = ($result->sum("SUM") / $result2[0]->countt) * 10;
 //        session(['Studentperforcourse' => $avg]);
-//        $result1= studentfacttable::selectRaw( "studentfacttables.DrScore as Avg" )
+//        $result1= StudentFactTable::selectRaw( "studentfacttables.DrScore as Avg" )
 //            ->where('CourseID',$course[0]->CID)->get("Avg");
-//        $result3=studentfacttable::selectRaw("CAST(count(DoctorID) AS INT) as countt")->where('CourseID',$course[0]->CID)->get();
+//        $result3=StudentFactTable::selectRaw("CAST(count(DoctorID) AS INT) as countt")->where('CourseID',$course[0]->CID)->get();
 //        $avg1=($result1->AVG("Avg")/$result3[0]->countt)*100000;
 //        session(['Doctorperforcourse' => $avg1]);
 //
-//        $result2= studentfacttable::selectRaw( "studentfacttables.TaScore as Avg" )
+//        $result2= StudentFactTable::selectRaw( "studentfacttables.TaScore as Avg" )
 //            ->where('CourseID',$course[0]->CID)->get("Avg");
-//        $result4=studentfacttable::selectRaw("CAST(count(TAID) AS INT) as countt")->where('CourseID',$course[0]->CID)->get();
+//        $result4=StudentFactTable::selectRaw("CAST(count(TAID) AS INT) as countt")->where('CourseID',$course[0]->CID)->get();
 //        $avg2=($result2->AVG("Avg")/$result4[0]->countt)*100000;
 //        session(['TAperforcourse' => $avg2]);
 
@@ -474,7 +474,7 @@ group by courses.CourseName');
 
     public function DoctorReport(ReportCourseRequest $request){
 
-        $course = course::select('CID')->where('CourseName', $request->course)->first();
+        $course = Course::select('CID')->where('CourseName', $request->course)->first();
 
         if (! $request->user()->mayReadCourse($request->course)) {
             return $this->refuseForeignCourse();
@@ -486,7 +486,7 @@ group by courses.CourseName');
                 'data' => [],
             ]);
         }
-        $data=studentfacttable::
+        $data=StudentFactTable::
         selectRaw('studentfacttables.CourseID,teacherassistants.TAName,
             round(avg(studentfacttables.TaScore)*100,2) as TaFeedback,
             round(avg(studentfacttables.YearWork + studentfacttables.FinalWork),2) as StudentsPerformance'
@@ -503,7 +503,7 @@ group by courses.CourseName');
 
     public function DoctorReport2(ReportCourseRequest $request){
 
-        $course = course::select('CID')->where('CourseName', $request->course)->first();
+        $course = Course::select('CID')->where('CourseName', $request->course)->first();
 
         if (! $request->user()->mayReadCourse($request->course)) {
             return $this->refuseForeignCourse();
@@ -515,7 +515,7 @@ group by courses.CourseName');
                 'data' => [],
             ]);
         }
-        $data=studentfacttable::
+        $data=StudentFactTable::
         // Attendance is stored as a fraction (0.47 for 47%), because that is how
         // the data is generated. The report speaks percent everywhere else - the
         // dashboard chart multiplies by 100 - so this multiplies too, instead of
@@ -533,7 +533,7 @@ group by courses.CourseName');
 
     public function DoctorReport3(ReportCourseRequest $request){
 
-        $course = course::select('CID')->where('CourseName', $request->course)->first();
+        $course = Course::select('CID')->where('CourseName', $request->course)->first();
 
         if (! $request->user()->mayReadCourse($request->course)) {
             return $this->refuseForeignCourse();
@@ -545,7 +545,7 @@ group by courses.CourseName');
                 'data' => [],
             ]);
         }
-        $data=studentfacttable::
+        $data=StudentFactTable::
         // The department by name: the page printed the code, so a reader had to
         // know that 5 meant AI.
         selectRaw('studentfacttables.DeptCode,
@@ -563,9 +563,9 @@ group by courses.CourseName');
 
 //    public function examRelation(Request $request)
 //    {
-//        $course = course::select('CID')->where('CourseName', $request->course)->get();
-//        $exam=  studentfacttable::select('examID')->distinct()->where('CourseID',$course[0]->CID)->get();
-//        $exam2=exam::select('ExamLevel')->where('examID',$exam[0]->examID)->get();
+//        $course = Course::select('CID')->where('CourseName', $request->course)->get();
+//        $exam=  StudentFactTable::select('examID')->distinct()->where('CourseID',$course[0]->CID)->get();
+//        $exam2=Exam::select('ExamLevel')->where('examID',$exam[0]->examID)->get();
 //        return response()->json([
 //            'status' => 200,
 //            'course' => $exam2,
