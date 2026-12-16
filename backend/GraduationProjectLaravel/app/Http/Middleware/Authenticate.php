@@ -14,8 +14,14 @@ class Authenticate extends Middleware
      */
     protected function redirectTo($request)
     {
-        if (! $request->expectsJson()) {
-            return route('login');
-        }
+        // This backend has no login page of its own: the React app is the only
+        // client and it signs in through POST /api/login. A browser that opens a
+        // protected route without a token used to be redirected to a "login"
+        // route that does not exist, which turned a 401 into a 500 with a stack
+        // trace on it. It now gets the same 401 the app gets.
+        abort(response()->json([
+            'status' => 401,
+            'message' => 'Unauthenticated.',
+        ], 401));
     }
 }
