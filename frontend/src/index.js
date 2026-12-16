@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client';
 // the app's own rules win where they overlap, instead of the other way round.
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
+// Responsive rules last: they have to win over the page stylesheets.
+import './responsive.css';
 import App from './App';
 import {APP_BASE_PATH} from './appPaths';
 import reportWebVitals from './reportWebVitals';
