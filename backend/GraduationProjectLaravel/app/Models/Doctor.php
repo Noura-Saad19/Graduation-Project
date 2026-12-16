@@ -10,6 +10,18 @@ class Doctor extends Model
 {
     use HasFactory, Notifiable;
 
+    // The doctors table is keyed by DrID, which is an auto-incrementing integer
+    // since the migration that changed it from a double the data load had to
+    // assign by hand. It also has no created_at or updated_at columns, so
+    // Eloquent must not write them.
+    protected $primaryKey = 'DrID';
+
+    public $incrementing = true;
+
+    protected $keyType = 'int';
+
+    public $timestamps = false;
+
 //    protected $connection = 'sqlsrv2';
 //    protected $table='doctors';
     protected $fillable = [
