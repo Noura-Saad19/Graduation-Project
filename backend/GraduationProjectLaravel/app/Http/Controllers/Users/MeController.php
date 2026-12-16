@@ -21,8 +21,8 @@ class MeController extends Controller
         return response()->json([
             'status' => 200,
             'role' => $user->roleName(),
-            'id' => $user->DrID,
-            'name' => $user->DrName,
+            'id' => $user->id,
+            'name' => $user->name,
             'email' => $user->email,
         ]);
     }

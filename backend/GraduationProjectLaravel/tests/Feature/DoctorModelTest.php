@@ -8,10 +8,11 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * The Doctor model is keyed by DrID and the doctors table has no created_at or
- * updated_at, but the model declared neither. Eloquent therefore assumed an
- * "id" column and timestamps: reading a doctor worked, and writing one updated
- * "where id = null", which matched no row, so a change was silently lost.
+ * The Doctor model is keyed by id and the doctors table has no created_at or
+ * updated_at, and the model used to declare neither. Eloquent therefore read
+ * the right column by luck and the wrong timestamps: reading a doctor worked,
+ * and writing one tried to set two columns that are not there, so the change
+ * was lost.
  *
  * A Sanctum token hangs off this model's key, so the key is tested here on its
  * own before anything depends on it.
@@ -23,20 +24,20 @@ class DoctorModelTest extends TestCase
     private function insertDoctor(): void
     {
         DB::table('doctors')->insert([
-            'DrID' => 42,
-            'DrName' => 'Original Name',
+            'id' => 42,
+            'name' => 'Original Name',
             'email' => 'doctor@graduation.test',
-            'Description' => 'Original description',
+            'description' => 'Original description',
         ]);
     }
 
-    public function test_the_model_is_keyed_by_drid(): void
+    public function test_the_model_is_keyed_by_id(): void
     {
         $this->insertDoctor();
 
         $doctor = Doctor::firstOrFail();
 
-        $this->assertSame('DrID', $doctor->getKeyName());
+        $this->assertSame('id', $doctor->getKeyName());
         $this->assertEquals(42, $doctor->getKey());
         // the key is an auto-incrementing integer since the column changed from
         // a double, so this is true and the key type is int
@@ -50,10 +51,10 @@ class DoctorModelTest extends TestCase
         $this->insertDoctor();
 
         $doctor = Doctor::firstOrFail();
-        $doctor->DrName = 'Changed Name';
+        $doctor->name = 'Changed Name';
         $doctor->save();
 
-        $this->assertSame('Changed Name', DB::table('doctors')->where('DrID', 42)->value('DrName'));
+        $this->assertSame('Changed Name', DB::table('doctors')->where('id', 42)->value('name'));
     }
 
     public function test_saving_a_fetched_doctor_creates_no_second_row(): void
@@ -61,10 +62,10 @@ class DoctorModelTest extends TestCase
         $this->insertDoctor();
 
         $doctor = Doctor::firstOrFail();
-        $doctor->Description = 'A new description';
+        $doctor->description = 'A new description';
         $doctor->save();
 
         $this->assertSame(1, DB::table('doctors')->count());
-        $this->assertSame('A new description', DB::table('doctors')->where('DrID', 42)->value('Description'));
+        $this->assertSame('A new description', DB::table('doctors')->where('id', 42)->value('description'));
     }
 }

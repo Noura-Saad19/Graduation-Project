@@ -34,7 +34,7 @@ export default class RelationExam extends Component {
 
             this.setState({
                 rows: rows.map(row => ({
-                    examType: row.ExamType,
+                    examType: row.exam_type,
                     // avgFinalWork is the number of students who sat the type with a
                     // final mark above 18, whatever its name says; the average is
                     // the field beside it.
@@ -79,7 +79,7 @@ export default class RelationExam extends Component {
                                     >
                                         <option value="">Choose a course</option>
                                         {courses.map(course => (
-                                            <option key={course.CourseName} value={course.CourseName}>{course.CourseName}</option>
+                                            <option key={course.course_name} value={course.course_name}>{course.course_name}</option>
                                         ))}
                                     </select>
                                 </div>

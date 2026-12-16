@@ -6,6 +6,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The single average row behind a year's dashboard (Reports::AverageYear20xx).
+ *
+ * The keys are the schema's words: times.year is a year, and the two averages
+ * keep the names the charts were drawn against.
  */
 class AverageYearRowResource extends JsonResource
 {
@@ -14,7 +17,7 @@ class AverageYearRowResource extends JsonResource
         return [
             'DRScore' => $this->DRScore,
             'TAScore' => $this->TAScore,
-            'Year' => $this->Year,
+            'year' => $this->year,
         ];
     }
 }

@@ -10,9 +10,7 @@ class Exam extends Model
 {
     use HasFactory, Notifiable;
 
-//    protected $connection = 'sqlsrv2';
-//    protected $table='doctors';
     protected $fillable = [
-        'examID','ExamLevel','ExamType'
+        'id','exam_level','exam_type'
     ];
 }

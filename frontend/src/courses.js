@@ -16,7 +16,7 @@ export function doctorCourses() {
 
         const list = Array.isArray(stored[0]) ? stored[0] : stored;
 
-        return list.filter((course) => course && typeof course.CourseName === 'string');
+        return list.filter((course) => course && typeof course.course_name === 'string');
     } catch (error) {
         return [];
     }

@@ -11,8 +11,16 @@ use Illuminate\Support\Facades\Schema;
  * faculty already had, and every report in App\Http\Controllers\Report and
  * App\Http\Controllers\Dashboards is a raw query against them. The definitions
  * here are derived from the .bacpac in Dataset/ (its model.xml), not written by
- * hand, and the identifiers are kept exactly as they were there - DrID, CID,
- * examID, E-mail, mounth and the rest - because the queries name them.
+ * hand.
+ *
+ * The names are Laravel's, not the source's. The warehouse was exported with
+ * the identifiers the exporter saw fit to write - a DrID-style key on every
+ * table, a column literally called "E-mail", a "mounth" that is a month, and
+ * singular table names - so every query and every model in this application had
+ * to spell the exporter's mistakes. A table is now named for its rows and a
+ * column for what it holds: the same words in the migration, the model, the
+ * relation and the query. The values did not change: every key kept its number,
+ * and a row that pointed at doctor 120 still points at doctor 120.
  *
  * Everything in the source was a float or an nvarchar, which is what a
  * warehousing tool writes when it is not asked for anything better. They are
@@ -25,116 +33,111 @@ class CreateWarehouseTables extends Migration
     public function up()
     {
         Schema::create('departments', function (Blueprint $table) {
-            $table->double('Dep_code')->primary();
-            $table->string('DepartementName')->nullable();
+            $table->double('code')->primary();
+            $table->string('department_name')->nullable();
         });
 
         Schema::create('courses', function (Blueprint $table) {
-            $table->double('CID')->primary();
-            $table->string('CourseName')->nullable();
-            $table->double('CreditHours')->nullable();
-            $table->double('isRecorded')->nullable();
-            $table->string('HoursNeaded')->nullable();
-            $table->string('isElective')->nullable();
+            $table->double('id')->primary();
+            $table->string('name')->nullable();
+            $table->double('credit_hours')->nullable();
+            $table->double('is_recorded')->nullable();
+            $table->string('hours_needed')->nullable();
+            $table->string('is_elective')->nullable();
         });
 
         Schema::create('students', function (Blueprint $table) {
-            $table->double('StudentID')->primary();
-            $table->string('FirstName')->nullable();
-            $table->string('LastName')->nullable();
-            $table->string('FullName')->nullable();
-            $table->string('Gender')->nullable();
-            $table->double('GPA')->nullable();
-            // The source column is literally called "E-mail", and the dashboards
-            // select it by that name.
-            $table->string('E-mail')->nullable();
+            $table->double('id')->primary();
+            $table->string('first_name')->nullable();
+            $table->string('last_name')->nullable();
+            $table->string('full_name')->nullable();
+            $table->string('gender')->nullable();
+            $table->double('gpa')->nullable();
+            $table->string('email')->nullable();
         });
 
         Schema::create('doctors', function (Blueprint $table) {
-            $table->double('DrID')->primary();
-            $table->string('DrName')->nullable();
-            $table->string('Gender')->nullable();
+            $table->double('id')->primary();
+            $table->string('name')->nullable();
+            $table->string('gender')->nullable();
             $table->string('email')->nullable();
-            $table->double('BirthYear')->nullable();
-            $table->string('MasterDegree')->nullable();
-            $table->double('GraduationYear')->nullable();
+            $table->double('birth_year')->nullable();
+            $table->string('master_degree')->nullable();
+            $table->double('graduation_year')->nullable();
             $table->string('old')->nullable();
             $table->string('password')->nullable();
-            $table->text('Description')->nullable();
+            $table->text('description')->nullable();
         });
 
-        Schema::create('teacherassistants', function (Blueprint $table) {
-            $table->double('TAID')->primary();
-            $table->string('TAName')->nullable();
-            $table->string('Gender')->nullable();
-            $table->string('Email')->nullable();
-            $table->double('BirthYear')->nullable();
-            $table->double('GraduationYear')->nullable();
-            $table->double('OfficeHours')->nullable();
+        Schema::create('teacher_assistants', function (Blueprint $table) {
+            $table->double('id')->primary();
+            $table->string('name')->nullable();
+            $table->string('gender')->nullable();
+            $table->string('email')->nullable();
+            $table->double('birth_year')->nullable();
+            $table->double('graduation_year')->nullable();
+            $table->double('office_hours')->nullable();
         });
 
         Schema::create('exams', function (Blueprint $table) {
-            $table->double('examID')->primary();
-            $table->string('ExamLevel')->nullable();
-            $table->string('ExamType')->nullable();
+            $table->double('id')->primary();
+            $table->string('exam_level')->nullable();
+            $table->string('exam_type')->nullable();
         });
 
-        Schema::create('labgroups', function (Blueprint $table) {
-            $table->double('GID')->primary();
-            $table->string('GroupName')->nullable();
-            $table->double('numberOfAttendees')->nullable();
+        Schema::create('lab_groups', function (Blueprint $table) {
+            $table->double('id')->primary();
+            $table->string('group_name')->nullable();
+            $table->double('number_of_attendees')->nullable();
         });
 
         Schema::create('locations', function (Blueprint $table) {
-            $table->double('LocationID')->primary();
-            $table->string('LocationName')->nullable();
+            $table->double('id')->primary();
+            $table->string('location_name')->nullable();
         });
 
-        Schema::create('time', function (Blueprint $table) {
-            $table->double('TimeID')->primary();
-            $table->dateTime('FullTime')->nullable();
-            $table->double('Year')->nullable();
-            $table->double('mounth')->nullable();
+        Schema::create('times', function (Blueprint $table) {
+            $table->double('id')->primary();
+            $table->dateTime('full_time')->nullable();
+            $table->double('year')->nullable();
+            $table->double('month')->nullable();
         });
 
         // The fact table: one row per student, course, doctor, exam and term. It
         // has no primary key in the source either; the grain is the whole row.
         //
-        // The .bacpac calls this table "studentfacttable". It is created here as
-        // "studentfacttables" because that is the name the application asks for:
-        // the model class is App\Models\StudentFactTable, Laravel pluralises it,
-        // and 226 lines of the existing queries spell it that way. Naming it the
-        // other way round would have meant editing every one of them to satisfy
-        // the exporter's spelling.
-        Schema::create('studentfacttables', function (Blueprint $table) {
-            $table->double('StudentID')->nullable();
-            $table->double('CourseID')->nullable();
-            $table->double('DeptCode')->nullable();
-            $table->double('DoctorID')->nullable();
-            $table->double('examID')->nullable();
-            $table->double('TimeID')->nullable();
-            $table->double('GID')->nullable();
-            $table->double('TAID')->nullable();
-            $table->double('LocationID')->nullable();
-            $table->double('TaScore')->nullable();
-            $table->double('DrScore')->nullable();
-            $table->double('YearWork')->nullable();
-            $table->double('FinalWork')->nullable();
-            $table->double('CourseSuccess')->nullable();
-            $table->double('AttendancePercentage')->nullable();
+        // The .bacpac calls this table "studentfacttable", and the model class
+        // is still App\Models\StudentFactTable, which names the table explicitly
+        // because Eloquent would take that class apart into student_fact_tables.
+        Schema::create('student_facts', function (Blueprint $table) {
+            $table->double('student_id')->nullable();
+            $table->double('course_id')->nullable();
+            $table->double('department_code')->nullable();
+            $table->double('doctor_id')->nullable();
+            $table->double('exam_id')->nullable();
+            $table->double('time_id')->nullable();
+            $table->double('group_id')->nullable();
+            $table->double('ta_id')->nullable();
+            $table->double('location_id')->nullable();
+            $table->double('ta_score')->nullable();
+            $table->double('doctor_score')->nullable();
+            $table->double('year_work')->nullable();
+            $table->double('final_work')->nullable();
+            $table->double('course_success')->nullable();
+            $table->double('attendance_percentage')->nullable();
 
-            $table->index('StudentID');
-            $table->index('CourseID');
-            $table->index('DoctorID');
-            $table->index('TimeID');
+            $table->index('student_id');
+            $table->index('course_id');
+            $table->index('doctor_id');
+            $table->index('time_id');
         });
     }
 
     public function down()
     {
         foreach ([
-            'studentfacttables', 'time', 'locations', 'labgroups', 'exams',
-            'teacherassistants', 'doctors', 'students', 'courses', 'departments',
+            'student_facts', 'times', 'locations', 'lab_groups', 'exams',
+            'teacher_assistants', 'doctors', 'students', 'courses', 'departments',
         ] as $table) {
             Schema::dropIfExists($table);
         }

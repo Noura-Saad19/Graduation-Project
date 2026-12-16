@@ -140,9 +140,9 @@ export default class YearReport extends Component {
 
                                 {
                                     this.state.rows.map((item) =>
-                                        <React.Fragment key={item.CourseName}>
+                                        <React.Fragment key={item.course_name}>
                                             <tr>
-                                                <td>{item.CourseName}</td>
+                                                <td>{item.course_name}</td>
                                                 <td className="text-end">{num(item[this.key('StudentPerformanceIn')])}</td>
                                                 <td className="text-end">{num(item[this.key('TAPerformanceIn')])}</td>
                                                 <td className="text-end">{num(item[this.key('DRPerformanceIn')])}</td>

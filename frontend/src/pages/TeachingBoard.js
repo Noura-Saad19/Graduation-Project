@@ -61,9 +61,9 @@ export default class TeachingBoard extends Component {
 
         const inDepartment = item => !this.state.department || item.Department === this.state.department;
         const doctors = this.state.doctors
-            .filter(item => this.matches(item, item.DrName, item.email) && inDepartment(item));
+            .filter(item => this.matches(item, item.name, item.email) && inDepartment(item));
         const assistants = this.state.assistants
-            .filter(item => this.matches(item, item.TAName, item.Email) && inDepartment(item));
+            .filter(item => this.matches(item, item.name, item.email) && inDepartment(item));
         const departments = [...new Set(this.state.doctors
             .concat(this.state.assistants)
             .map(item => item.Department)
@@ -114,10 +114,10 @@ export default class TeachingBoard extends Component {
                                     </thead>
                                     <tbody>
                                     {rows.map(item => (
-                                        <tr key={`dr-${item.DrID}`}>
-                                            <td>{item.DrName}</td>
+                                        <tr key={`dr-${item.id}`}>
+                                            <td>{item.name}</td>
                                             <td>{item.Department || "Not recorded"}</td>
-                                            <td>{item.MasterDegree || "Not recorded"}</td>
+                                            <td>{item.master_degree || "Not recorded"}</td>
                                             <td>{item.email}</td>
                                         </tr>
                                     ))}
@@ -138,11 +138,11 @@ export default class TeachingBoard extends Component {
                                     </thead>
                                     <tbody>
                                     {rows.map(item => (
-                                        <tr key={`ta-${item.TAID}`}>
-                                            <td>{item.TAName}</td>
+                                        <tr key={`ta-${item.id}`}>
+                                            <td>{item.name}</td>
                                             <td>{item.Department || "Not recorded"}</td>
-                                            <td className="text-end">{item.OfficeHours}</td>
-                                            <td>{item.Email}</td>
+                                            <td className="text-end">{item.office_hours}</td>
+                                            <td>{item.email}</td>
                                         </tr>
                                     ))}
                                     </tbody>

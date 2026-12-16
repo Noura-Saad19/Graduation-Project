@@ -20,11 +20,11 @@ class TeachingBoardController extends Controller
     public function members()
     {
         $doctors = Doctor::with('department')
-            ->orderBy('DrName')
+            ->orderBy('name')
             ->get();
 
         $assistants = TeachingAssistant::with('department')
-            ->orderBy('TAName')
+            ->orderBy('name')
             ->get();
 
         // Each row's shape is stated in its resource class rather than built by

@@ -12,28 +12,28 @@ class StudentFactTable extends Model
     // Named here because the class name no longer spells it: Eloquent would take
     // StudentFactTable apart into student_fact_tables, and every report reads
     // this table.
-    protected $table = 'studentfacttables';
+    protected $table = 'student_facts';
     protected $fillable = [
-        'DoctorID','CourseID','TaScore'
+        'doctor_id','course_id','ta_score'
     ];
 
     public function student()
     {
-        return $this->belongsTo(Student::class, 'StudentID', 'StudentID');
+        return $this->belongsTo(Student::class, 'student_id', 'id');
     }
 
     public function course()
     {
-        return $this->belongsTo(Course::class, 'CourseID', 'CID');
+        return $this->belongsTo(Course::class, 'course_id', 'id');
     }
 
     public function doctor()
     {
-        return $this->belongsTo(Doctor::class, 'DoctorID', 'DrID');
+        return $this->belongsTo(Doctor::class, 'doctor_id', 'id');
     }
 
     public function assistant()
     {
-        return $this->belongsTo(TeachingAssistant::class, 'TAID', 'TAID');
+        return $this->belongsTo(TeachingAssistant::class, 'ta_id', 'id');
     }
 }
