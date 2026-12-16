@@ -1,21 +1,17 @@
 <?php
 
-/*
-| The addresses a page may call this API from.
-|
-| The front end is a static build served from wherever it was uploaded, so its
-| address is not the API's address and has to be named here. It comes from
-| FRONTEND_URL, a comma-separated list; with nothing set, the list is the
-| development server and the demo build, which is what worked before this
-| setting existed.
-|
-| Origins are compared exactly, so a trailing slash would never match - it is
-| taken off here rather than left for a deployment to get wrong.
-*/
-$frontendUrls = trim((string) env('FRONTEND_URL'));
+// The origins the browser is allowed to call the API from with a cookie.
+//
+// A wildcard cannot be used here: the browser refuses credentials from '*', and
+// echoing any origin back would let every site read this API with the visitor's
+// session. FRONTEND_URL is the SPA's address, or a comma-separated list of
+// them. With it unset the app's own address (APP_URL) and the development
+// server are allowed, which covers a deployment that serves the built front end
+// from the same host as the API.
+$frontendUrl = trim((string) env('FRONTEND_URL', ''));
 
-if ($frontendUrls === '') {
-    $frontendUrls = 'http://localhost:3000,http://127.0.0.1:3000,https://project-demo.alwaysdata.net,http://project-demo.alwaysdata.net';
+if ($frontendUrl === '') {
+    $frontendUrl = rtrim((string) env('APP_URL', ''), '/').',http://localhost:3000';
 }
 
 return [
@@ -27,13 +23,16 @@ return [
     |
     | Here you may configure your settings for cross-origin resource sharing
     | or "CORS". This determines what cross-origin operations may execute
-    | in web browsers. You are free to adjust these settings as needed.
+    | in web browsers. You are free to adjust your settings as needed.
     |
     | To learn more: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
     |
     */
 
-    'paths' => ['api/*'],
+    // sanctum/csrf-cookie is here too: the SPA reads that answer's cookie
+    // before it posts anything, and a cross-origin GET for it needs the same
+    // allowance as the API itself.
+    'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
     /*
     | The API reads with GET and writes with POST; OPTIONS is the preflight a
@@ -41,9 +40,12 @@ return [
     */
     'allowed_methods' => ['GET', 'POST', 'OPTIONS'],
 
-    'allowed_origins' => array_values(array_filter(array_map(function ($origin) {
-        return rtrim(trim($origin), '/');
-    }, explode(',', $frontendUrls)))),
+    'allowed_origins' => array_values(array_unique(array_filter(array_map(
+        function ($origin) {
+            return rtrim(trim($origin), '/');
+        },
+        explode(',', $frontendUrl)
+    )))),
 
     'allowed_origins_patterns' => [],
 
@@ -65,6 +67,8 @@ return [
 
     'max_age' => 0,
 
-    'supports_credentials' => false,
+    // The browser only sends the session cookie when this is true, and the
+    // server only accepts the cookie when it is true on both sides.
+    'supports_credentials' => true,
 
 ];

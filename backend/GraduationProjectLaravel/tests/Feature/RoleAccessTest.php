@@ -22,10 +22,11 @@ class RoleAccessTest extends TestCase
     private const PASSWORD = 'secret-password';
 
     /**
-     * One doctor row, written the way the warehouse data arrives, and the token
-     * its sign-in hands out.
+     * One doctor row, written the way the warehouse data arrives, and the row
+     * the test acts as on the doctor guard: the session is what the SPA
+     * carries, so the doctor guard is what the role routes read.
      */
-    private function signIn(string $email, ?string $role = null): string
+    private function signIn(string $email, ?string $role = null): \App\Models\Doctor
     {
         $row = [
             'DrID' => 120 + DB::table('doctors')->count(),
@@ -40,27 +41,24 @@ class RoleAccessTest extends TestCase
 
         DB::table('doctors')->insert($row);
 
-        return $this->postJson('/api/login', [
-            'email' => $email,
-            'password' => self::PASSWORD,
-        ])->assertOk()->json('token');
+        return \App\Models\Doctor::where('email', $email)->firstOrFail();
     }
 
-    private function as(string $token)
+    private function as(\App\Models\Doctor $doctor)
     {
-        return $this->withHeader('Authorization', 'Bearer '.$token);
+        return $this->actingAs($doctor, 'doctor');
     }
 
     public function test_a_doctor_cannot_read_the_qa_report(): void
     {
-        $token = $this->signIn('doctor@graduation.test');
+        $doctor = $this->signIn('doctor@graduation.test');
 
-        $this->as($token)->getJson('/api/Reports/QaReport')->assertStatus(403);
+        $this->as($doctor)->getJson('/api/Reports/QaReport')->assertStatus(403);
     }
 
     public function test_a_doctor_cannot_read_the_college_reports_or_dashboards(): void
     {
-        $token = $this->signIn('doctor@graduation.test');
+        $doctor = $this->signIn('doctor@graduation.test');
 
         foreach ([
             '/api/Reports/DeanReport',
@@ -69,48 +67,48 @@ class RoleAccessTest extends TestCase
             '/api/Dashboard/getStudentsCount',
             '/api/Dashboard/averageGPA',
         ] as $path) {
-            $this->as($token)->getJson($path)->assertStatus(403);
+            $this->as($doctor)->getJson($path)->assertStatus(403);
         }
     }
 
     public function test_a_doctor_still_reaches_the_course_endpoints(): void
     {
-        $token = $this->signIn('doctor@graduation.test');
+        $doctor = $this->signIn('doctor@graduation.test');
 
-        $this->as($token)->getJson('/api/Reports/getAllCourses')->assertOk();
+        $this->as($doctor)->getJson('/api/Reports/getAllCourses')->assertOk();
     }
 
     public function test_the_qa_account_reads_the_reports_and_the_dashboards(): void
     {
-        $token = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
+        $doctor = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
 
-        $this->as($token)->getJson('/api/Reports/QaReport')->assertOk();
-        $this->as($token)->getJson('/api/Dashboard/getStudentsCount')->assertOk();
+        $this->as($doctor)->getJson('/api/Reports/QaReport')->assertOk();
+        $this->as($doctor)->getJson('/api/Dashboard/getStudentsCount')->assertOk();
     }
 
     public function test_the_dean_reads_every_report(): void
     {
-        $token = $this->signIn('dean.demo@fci-cu.edu.eg', 'dean');
+        $doctor = $this->signIn('dean.demo@fci-cu.edu.eg', 'dean');
 
-        $this->as($token)->getJson('/api/Reports/DeanReport')->assertOk();
-        $this->as($token)->getJson('/api/Reports/QaReport')->assertOk();
-        $this->as($token)->getJson('/api/Dashboard/averageGPA')->assertOk();
+        $this->as($doctor)->getJson('/api/Reports/DeanReport')->assertOk();
+        $this->as($doctor)->getJson('/api/Reports/QaReport')->assertOk();
+        $this->as($doctor)->getJson('/api/Dashboard/averageGPA')->assertOk();
     }
 
     public function test_me_answers_with_the_role(): void
     {
-        $token = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
+        $doctor = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
 
-        $this->as($token)->getJson('/api/me')
+        $this->as($doctor)->getJson('/api/me')
             ->assertOk()
             ->assertJson(['role' => 'qa', 'email' => 'qa.demo@fci-cu.edu.eg']);
     }
 
     public function test_a_row_written_without_a_role_is_a_doctor(): void
     {
-        $token = $this->signIn('new.doctor@graduation.test');
+        $doctor = $this->signIn('new.doctor@graduation.test');
 
-        $this->as($token)->getJson('/api/me')->assertOk()->assertJson(['role' => 'doctor']);
-        $this->as($token)->getJson('/api/Reports/QaReport')->assertStatus(403);
+        $this->as($doctor)->getJson('/api/me')->assertOk()->assertJson(['role' => 'doctor']);
+        $this->as($doctor)->getJson('/api/Reports/QaReport')->assertStatus(403);
     }
 }

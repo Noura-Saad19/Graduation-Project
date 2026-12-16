@@ -53,7 +53,7 @@ class CourseAccessTest extends TestCase
         ]);
     }
 
-    private function signIn(string $email, ?string $role = null): string
+    private function signIn(string $email, ?string $role = null): \App\Models\Doctor
     {
         $row = [
             'DrID' => 120,
@@ -68,21 +68,18 @@ class CourseAccessTest extends TestCase
 
         DB::table('doctors')->insert($row);
 
-        return $this->postJson('/api/login', [
-            'email' => $email,
-            'password' => self::PASSWORD,
-        ])->assertOk()->json('token');
+        return \App\Models\Doctor::where('email', $email)->firstOrFail();
     }
 
-    private function as(string $token)
+    private function as(\App\Models\Doctor $doctor)
     {
-        return $this->withHeader('Authorization', 'Bearer '.$token);
+        return $this->actingAs($doctor, 'doctor');
     }
 
     public function test_a_doctor_reads_the_course_they_teach(): void
     {
         $this->seedCourses();
-        $token = $this->signIn('doctor@graduation.test');
+        $doctor = $this->signIn('doctor@graduation.test');
 
         foreach ([
             ['/api/Reports/DoctorReport', 'course'],
@@ -90,14 +87,14 @@ class CourseAccessTest extends TestCase
             ['/api/Reports/DoctorReport3', 'course'],
             ['/api/Reports/getScoreBySpecificCourse', 'course'],
         ] as [$path, $field]) {
-            $this->as($token)->postJson($path, [$field => self::OWN_COURSE])->assertOk();
+            $this->as($doctor)->postJson($path, [$field => self::OWN_COURSE])->assertOk();
         }
     }
 
     public function test_a_doctor_is_refused_another_doctors_course(): void
     {
         $this->seedCourses();
-        $token = $this->signIn('doctor@graduation.test');
+        $doctor = $this->signIn('doctor@graduation.test');
 
         foreach ([
             '/api/Reports/DoctorReport',
@@ -111,7 +108,7 @@ class CourseAccessTest extends TestCase
         ] as $path) {
             $field = strpos($path, '/api/Reports/') === 0 ? 'course' : 'course1';
 
-            $this->as($token)
+            $this->as($doctor)
                 ->postJson($path, [$field => self::OTHER_COURSE])
                 ->assertStatus(403);
         }
@@ -120,9 +117,9 @@ class CourseAccessTest extends TestCase
     public function test_a_course_that_does_not_exist_answers_like_one_that_is_not_theirs(): void
     {
         $this->seedCourses();
-        $token = $this->signIn('doctor@graduation.test');
+        $doctor = $this->signIn('doctor@graduation.test');
 
-        $this->as($token)
+        $this->as($doctor)
             ->postJson('/api/Reports/DoctorReport', ['course' => 'No Such Course'])
             ->assertStatus(403);
     }
@@ -130,13 +127,13 @@ class CourseAccessTest extends TestCase
     public function test_the_qa_account_reads_any_course(): void
     {
         $this->seedCourses();
-        $token = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
+        $doctor = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
 
-        $this->as($token)
+        $this->as($doctor)
             ->postJson('/api/Reports/DoctorReport', ['course' => self::OTHER_COURSE])
             ->assertOk();
 
-        $this->as($token)
+        $this->as($doctor)
             ->postJson('/api/Dashboard/studentPerformanceForCourse', ['course1' => self::OTHER_COURSE])
             ->assertOk();
     }
@@ -144,9 +141,9 @@ class CourseAccessTest extends TestCase
     public function test_the_dean_reads_any_course(): void
     {
         $this->seedCourses();
-        $token = $this->signIn('dean.demo@fci-cu.edu.eg', 'dean');
+        $doctor = $this->signIn('dean.demo@fci-cu.edu.eg', 'dean');
 
-        $this->as($token)
+        $this->as($doctor)
             ->postJson('/api/Reports/DoctorReport3', ['course' => self::OTHER_COURSE])
             ->assertOk();
     }
@@ -154,9 +151,9 @@ class CourseAccessTest extends TestCase
     public function test_a_course_that_does_not_exist_still_answers_qa_with_an_empty_report(): void
     {
         $this->seedCourses();
-        $token = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
+        $doctor = $this->signIn('qa.demo@fci-cu.edu.eg', 'qa');
 
-        $this->as($token)
+        $this->as($doctor)
             ->postJson('/api/Reports/DoctorReport', ['course' => 'No Such Course'])
             ->assertOk()
             ->assertJson(['status' => 200, 'data' => []]);

@@ -1,4 +1,4 @@
-import API_BASE from '../api';
+import API_BASE, {ensureCsrfCookie} from '../api';
 import './LoginForm.css'
 import React, {useState} from 'react'
 import axios from 'axios';
@@ -89,7 +89,9 @@ const LoginForm = () => {
     };
     const navigate = useNavigate();
 
-    const signIn = () => {
+    const [busy, setBusy] = useState(false);
+
+    const signIn = async () => {
         setError('');
 
         if (user.email === '') {
@@ -102,82 +104,50 @@ const LoginForm = () => {
             return;
         }
 
-        axios.post(`${API_BASE}/api/login`, user).then(response => {
-            if (response.data==="Username or Password is not matched"){
-                setError('That email and password do not match an account.');
-            }
-            else{
-                // setMsg(response.data);
-                // localStorage.setItem("Courses", response.data.courses);
-                // localStorage.setItem("Courses", response.data.course[0].CourseName); //we will use it to navigate to dashboard and then use it
-                // localStorage.setItem("Course", response.data.course2[1].CourseName);
-                // The API's only credential: every report and dashboard call
-                // needs it, and the wrapper in api.js attaches it.
-                localStorage.setItem("token", response.data.token);
-                localStorage.setItem("email", response.data.user.email);
-                localStorage.setItem("drName", response.data.user.DrName);
-                localStorage.setItem("drId", response.data.user.DrID);
-                localStorage.setItem("Department", response.data.Department || "");
-                localStorage.setItem("Description", response.data.user.Description);
-                localStorage.setItem("MasterDegree", response.data.user.MasterDegree);
-                localStorage.setItem("GraduationYear", response.data.user.GraduationYear);
-                localStorage.setItem("Gender", response.data.user.Gender);
-                // localStorage.setItem("preformance2", response.data.per2);
+        setBusy(true);
 
-                var c = [response.data.courses];
-                console.log(c);
-                for (let i = 0; i < response.data.courses.length; i++) {
-                    // console.log(c.length);
-                    localStorage.setItem("c", JSON.stringify(c));
-                }
+        try {
+            // The API checks the CSRF cookie on the sign-in post, so it is set
+            // first. The post itself answers with the session cookie, and the
+            // browser keeps it from there on.
+            await ensureCsrfCookie();
 
-                // for (let j = 0; j < i; j++) {
-                //     for(let k=0;k<j;k++){
-                //         var c3 = [response.data.courses[k+1]];
-                //         // let mm=JSON.parse(localStorage.getItem("c"));
-                //         localStorage.setItem("c2", JSON.stringify(c3));
-                //     }
-                // }
-                console.log(JSON.parse(localStorage.getItem("c")));
-                // console.log(JSON.parse(localStorage.getItem("c2")));
+            const response = await axios.post(`${API_BASE}/api/login`, user);
 
-                // var i=0;
-                // for (; ;) {
-                //     if(response.data.courses.length){
-                //         localStorage.setItem('Courses', response.data.courses[i]);
-                //     }
-                //     i++;
-                // }
-                // const usersss = localStorage.getItem('users');
-                // const Email=localStorage.getItem('email');
-                // const drname=localStorage.getItem('drName');
-                // const id=localStorage.getItem('drId');
-                // const Desc=localStorage.getItem('Description');
-                // const MDegree=localStorage.getItem('MasterDegree');
-                // const GradYear=localStorage.getItem('GraduationYear');
-                // const gender=localStorage.getItem('Gender');
+            // Nothing here is a credential. The session cookie is httpOnly, so
+            // this page cannot read it and a script injected into the page has
+            // nothing to take. What is stored is the profile the pages draw.
+            localStorage.setItem("email", response.data.user.email);
+            localStorage.setItem("drName", response.data.user.DrName);
+            localStorage.setItem("drId", response.data.user.DrID);
+            localStorage.setItem("Department", response.data.Department || "");
+            localStorage.setItem("Description", response.data.user.Description);
+            localStorage.setItem("MasterDegree", response.data.user.MasterDegree);
+            localStorage.setItem("GraduationYear", response.data.user.GraduationYear);
+            localStorage.setItem("Gender", response.data.user.Gender);
 
-                navigate("/showProfile");
-                //     {state:{
-                //     email:Email,drName:drname,drID:id,description:Desc,masterDegree:MDegree,graduationYear:GradYear,gend:gender
-                // }}
+            // The courses this doctor teaches, which the doctor pages read.
+            var c = [response.data.courses];
+            for (let i = 0; i < response.data.courses.length; i++) {
+                localStorage.setItem("c", JSON.stringify(c));
             }
 
-        }).catch((error) => {
-            if (error.response && error.response.status === 401) {
+            navigate("/showProfile");
+        } catch (error) {
+            const status = error.response && error.response.status;
+
+            if (status === 401) {
                 setError('That email and password do not match an account.');
+            } else if (status === 419) {
+                setError('The sign-in page went stale. Reload the page and try again.');
+            } else if (status === 400) {
+                setError('The API did not accept this page as its own. Check REACT_APP_API_BASE and SANCTUM_STATEFUL_DOMAINS.');
             } else {
                 setError('The server did not answer. Check that the API is running.');
             }
-        });
-
-
-        // axios.post("http://127.0.0.1:8000/api/getCourse", course).then(response => {
-        //     console.log(response.data);
-        //     // setMsg(response.data);
-        //     // localStorage.setItem("Courses", response.data.CourseID);
-        //
-        // });
+        } finally {
+            setBusy(false);
+        }
     }
 
     return (
@@ -216,8 +186,8 @@ const LoginForm = () => {
 
                 {error !== '' && <p className="form-error" role="alert">{error}</p>}
 
-                <button type="submit" className='form-input-btn'>
-                    Sign in
+                <button type="submit" className='form-input-btn' disabled={busy}>
+                    {busy ? 'Signing in...' : 'Sign in'}
                 </button>
             </form>
         </div>

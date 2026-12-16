@@ -78,9 +78,10 @@ class LoginThrottleTest extends TestCase
 
         $this->guess(self::OTHER_EMAIL, self::PASSWORD)
             ->assertOk()
-            ->assertJsonStructure(['token']);
+            ->assertJsonStructure(['status', 'user']);
 
-        $this->assertSame(1, DB::table('personal_access_tokens')->count());
+        // Signing in hands back a session cookie, not a token row.
+        $this->assertSame(0, DB::table('personal_access_tokens')->count());
     }
 
     public function test_a_sign_in_inside_the_limit_still_works(): void
@@ -91,6 +92,6 @@ class LoginThrottleTest extends TestCase
 
         $this->guess(self::EMAIL, self::PASSWORD)
             ->assertOk()
-            ->assertJsonStructure(['status', 'token', 'user']);
+            ->assertJsonStructure(['status', 'user']);
     }
 }
