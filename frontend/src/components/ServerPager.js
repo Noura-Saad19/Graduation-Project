@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 
 // The pager for a report the server pages. It shows the same controls the
 // in-browser PagedTable does, but asks the API for the next window instead of
@@ -28,3 +29,11 @@ export default function ServerPager({page, lastPage, total, perPage, onGo}) {
         </div>
     );
 }
+
+ServerPager.propTypes = {
+    page: PropTypes.number.isRequired,
+    lastPage: PropTypes.number.isRequired,
+    total: PropTypes.number.isRequired,
+    perPage: PropTypes.number.isRequired,
+    onGo: PropTypes.func.isRequired,
+};

@@ -1,4 +1,5 @@
 import React, {Component} from "react";
+import PropTypes from "prop-types";
 
 export const PAGE_SIZE = 50;
 
@@ -6,6 +7,14 @@ export const PAGE_SIZE = 50;
 // view while the body scrolls, and says how many rows there are in total.
 // Pages keep their own table markup; they just read the rows this hands them.
 export default class PagedTable extends Component {
+    static propTypes = {
+        // The rows to page through. Missing rows read as no rows.
+        rows: PropTypes.array,
+        pageSize: PropTypes.number,
+        // A function that draws the table body for the rows it is handed.
+        children: PropTypes.func.isRequired,
+    };
+
     state = {page: 0}
 
     componentDidUpdate(prevProps) {
