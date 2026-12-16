@@ -1,3 +1,4 @@
+import type {AverageYearRow, PerformanceRow, ReportPage, ReportPageState, YearProp} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
@@ -12,7 +13,6 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {REPORT_YEARS} from "../reports";
 import ExportLinks from '../components/ExportLinks';
 
@@ -26,12 +26,14 @@ import ExportLinks from '../components/ExportLinks';
  *     <YearReport year={2017}/>
  *     /Reports/Year/2017   (YearReportPage, below)
  */
-export default class YearReport extends Component {
+type YearReportState = ReportPageState & {rows: PerformanceRow[]; average: AverageYearRow[]; error: boolean};
+
+export default class YearReport extends Component<YearProp, YearReportState> {
     static propTypes = {
         year: PropTypes.oneOf(REPORT_YEARS).isRequired,
     };
 
-    state = {
+    state: YearReportState = {
         error: false,
         page: 1,
         perPage: 50,
@@ -46,12 +48,12 @@ export default class YearReport extends Component {
         await this.load();
     }
 
-    async load(page) {
+    async load(page?: number) {
         try {
-            const res = await axios.get(`${API_BASE}/api/Reports/year/${this.props.year}`, {
+            const res = await axios.get<ReportPage & {rows: PerformanceRow[]}>(`${API_BASE}/api/Reports/year/${this.props.year}`, {
                 params: {page: page || this.state.page, per_page: this.state.perPage},
             });
-            const res1 = await axios.get(`${API_BASE}/api/Reports/average-year/${this.props.year}`);
+            const res1 = await axios.get<{totals: AverageYearRow[]}>(`${API_BASE}/api/Reports/average-year/${this.props.year}`);
             if (res.status === 200) {
                 this.setState({
                     rows: res.data.rows || [],
@@ -97,7 +99,7 @@ export default class YearReport extends Component {
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
+                    <Route path='/Dashboards/DoctorDashboard' />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
@@ -160,10 +162,10 @@ export default class YearReport extends Component {
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' exact component={< Reports />} />
-                    <Route path='/Reports/Report1' exact component={< Report1 />} />
-                    <Route path='/Reports/Report2' exact component={< Report2 />} />
-                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
+                    <Route path='/Reports' />
+                    <Route path='/Reports/Report1' />
+                    <Route path='/Reports/Report2' />
+                    <Route path='/TechnicalTeam' />
                 </Routes>
             </React.Fragment>
         );

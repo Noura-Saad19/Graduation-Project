@@ -4,7 +4,6 @@ import styled from "styled-components";
 import Navbar from "../Navbar/Horizontal/Navbar";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
@@ -13,15 +12,19 @@ import TechnicalTeam from "../pages/TechnicalTeam";
 // The form posts to the API, which sends the message from the academy's own
 // mailbox. Nothing here needs a key: the address it goes to is a setting on the
 // server, not something a reader of this file can change.
+type ContactResponse = {message?: string; errors?: Record<string, string[]>};
+
 const Contact = () => {
-    const form = useRef();
+    const form = useRef<HTMLFormElement>(null);
     const [status, setStatus] = useState('');
     const [sending, setSending] = useState(false);
 
-    const sendEmail = async (e) => {
+    const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        const fields = new FormData(form.current);
+        const element = form.current;
+        if (!element) return;
+        const fields = new FormData(element);
         setSending(true);
         setStatus('');
 
@@ -36,7 +39,7 @@ const Contact = () => {
                 }),
             });
 
-            const payload = await response.json().catch(() => ({}));
+            const payload: ContactResponse = await response.json().catch(() => ({}));
 
             if (!response.ok) {
                 const firstError = payload.errors
@@ -45,7 +48,7 @@ const Contact = () => {
                 setStatus(firstError || 'The message could not be sent.');
             } else {
                 setStatus(payload.message || 'Thank you - your message is on its way.');
-                form.current.reset();
+                element.reset();
             }
         } catch (error) {
             setStatus('The message could not be sent. Check your connection and try again.');
@@ -60,7 +63,7 @@ const Contact = () => {
             <Navbar/>
             <Routes>
                 <Route path='/sendEmail' element={< Home/>}/>
-                <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard/>}/>
+                <Route path='/Dashboards/DoctorDashboard'/>
                 <Route path='/about' element={< About/>}/>
             </Routes>
             <StyledContactForm>
@@ -80,10 +83,10 @@ const Contact = () => {
             </StyledContactForm>
             <Navbar2/>
             <Routes>
-                <Route path='/Reports' exact component={< Reports/>}/>
-                {/*<Route path='/Reports/Report1' exact component={< Report1/>}/>*/}
-                {/*<Route path='/Reports/Report2' exact component={< Report2/>}/>*/}
-                <Route path='/TechnicalTeam' exact component={< TechnicalTeam/>}/>
+                <Route path='/Reports'/>
+                {/*<Route path='/Reports/Report1'/>*/}
+                {/*<Route path='/Reports/Report2'/>*/}
+                <Route path='/TechnicalTeam'/>
             </Routes>
 
         </React.Fragment>

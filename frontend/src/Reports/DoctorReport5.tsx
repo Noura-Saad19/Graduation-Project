@@ -1,3 +1,4 @@
+import type {DepartmentScoreRow, NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import {doctorCourses} from '../courses';
 import React, {Component} from "react";
@@ -11,11 +12,12 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
-export default class DoctorReport6 extends Component {
+type DoctorReport5State = {error: boolean; course: string; Courses: DepartmentScoreRow[]; loading?: boolean};
 
-    constructor(props) {
+export default class DoctorReport5 extends Component<NoProps, DoctorReport5State> {
+
+    constructor(props: NoProps) {
         super(props);
         this.state = {
         error: false,
@@ -26,14 +28,14 @@ export default class DoctorReport6 extends Component {
     }
 
 
-    async handleClick(value) {
+    async handleClick(value: string) {
         try {
             const Datas = {
                 course: value,
             };
             console.log(Datas);
 
-            const response= await axios.post(`${API_BASE}/api/Reports/DoctorReport3`, Datas);
+            const response= await axios.post<{data: DepartmentScoreRow[]}>(`${API_BASE}/api/Reports/DoctorReport3`, Datas);
             console.log(response);
             this.setState({
                 Courses: response.data.data,
@@ -64,14 +66,14 @@ export default class DoctorReport6 extends Component {
         if (this.state.loading) {
             return <h4>Loading Data...</h4>
         }
-        var k = JSON.parse(localStorage.getItem("c"));
+        var k = JSON.parse(localStorage.getItem("c") ?? "null");
         const courses = doctorCourses();
         return (
             <React.Fragment>
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
+                    <Route path='/Dashboards/DoctorDashboard' />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
@@ -90,7 +92,7 @@ export default class DoctorReport6 extends Component {
                                 {courses.map((course) => (
                                     <tr key={course.course_name}>
                                         <td>
-                                            <a name="course"
+                                            <a
                                                onClick={this.handleClick.bind(this, course.course_name)}
                                             >
                                                 {course.course_name}
@@ -108,8 +110,9 @@ export default class DoctorReport6 extends Component {
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Department Code</th>
+                                    <th>Department</th>
                                     <th className="text-end">Student Performance</th>
+
 
 
                                 </tr>
@@ -120,8 +123,9 @@ export default class DoctorReport6 extends Component {
                                     rows.map((item) =>
                                         <>
                                             <tr>
-                                                <td>{item.department_code}</td>
+                                                <td>{item.department_name || item.department_code}</td>
                                                 <td className="text-end"> {item.StudentsPerformance}</td>
+
 
 
                                             </tr>
@@ -136,8 +140,8 @@ export default class DoctorReport6 extends Component {
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' exact component={< Reports />} />
-                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
+                    <Route path='/Reports' />
+                    <Route path='/TechnicalTeam' />
                 </Routes>
             </React.Fragment>
         );
