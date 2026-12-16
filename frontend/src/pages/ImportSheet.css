@@ -1,0 +1,139 @@
+/* The import page: one card per step, so it is obvious which step you are on. */
+
+.import-page {
+    padding: 0 0 3rem;
+}
+
+.import-card {
+    background: #fff;
+    border: 1px solid #e2e4ef;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem 1.5rem;
+    margin: 1.25rem 2rem 0 max(280px, 20%);
+    max-width: 70rem;
+}
+
+.import-card--done {
+    border-left: 4px solid #2f9e77;
+}
+
+.import-card__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    color: #12121e;
+}
+
+.import-card__subtitle {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1rem;
+    color: #12121e;
+}
+
+.import-card__note {
+    margin: 0 0 0.35rem;
+    color: #4a4f66;
+}
+
+.import-columns {
+    margin: 0 0 1.25rem;
+    padding: 0.6rem 0.8rem;
+    background: #f5f6fb;
+    border-radius: 8px;
+    color: #3d4258;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.import-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.import-form__label {
+    width: 100%;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5c66d0;
+}
+
+.import-form__input {
+    max-width: 26rem;
+}
+
+.import-counts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin: 0.5rem 0 0.25rem;
+}
+
+.import-count {
+    border: 1px solid #e2e4ef;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+}
+
+.import-count--ok {
+    border-color: #bfe3d4;
+    background: #f2fbf7;
+}
+
+.import-count--bad {
+    border-color: #f0d3c6;
+    background: #fdf6f2;
+}
+
+.import-count__value {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #12121e;
+    font-variant-numeric: tabular-nums;
+}
+
+.import-count__label {
+    color: #4a4f66;
+    font-size: 0.9rem;
+}
+
+.import-row {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    color: #4a4f66;
+}
+
+.import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1.25rem;
+}
+
+.import-actions__note {
+    color: #6d7288;
+    font-size: 0.88rem;
+}
+
+.import-error {
+    margin: 1rem 0 0;
+    padding: 0.8rem 1rem;
+    background: #fdf6f2;
+    border-left: 4px solid #b4632f;
+    border-radius: 8px;
+    color: #4a4f66;
+}
+
+@media screen and (max-width: 900px) {
+    .import-card {
+        margin: 1rem;
+    }
+
+    .import-form__input {
+        max-width: 100%;
+    }
+}
