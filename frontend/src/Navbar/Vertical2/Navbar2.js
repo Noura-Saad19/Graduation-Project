@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import * as FaIcons from 'react-icons/fa';
-import {homeForRole, roleLabel} from '../../roles';
+import {homeForRole, roleLabel, roleOf} from '../../roles';
 import {appUrl} from '../../appPaths';
 import './Navbar2.css';
 
@@ -19,13 +19,17 @@ export default function Navbar2() {
     const location = useLocation();
     const role = localStorage.getItem('role');
 
+    // `roles` is optional: a link without it is for everyone. The import is for
+    // the two offices that keep the sheet, so it is the one entry a doctor does
+    // not see.
     const items = [
         {title: 'Home', path: homeForRole(role), icon: <FaIcons.FaHome/>},
         {title: 'Report 1', path: '/Doctor', icon: <FaIcons.FaFileAlt/>},
         {title: 'Report 2', path: '/Doctor2', icon: <FaIcons.FaFileAlt/>},
         {title: 'Teaching Board', path: '/TeachingBoard', icon: <FaIcons.FaUsers/>},
+        {title: 'Import a sheet', path: '/Imports', icon: <FaIcons.FaFileUpload/>, roles: ['qa', 'dean']},
         {title: 'About Us', path: '/about', icon: <FaIcons.FaInfoCircle/>},
-    ];
+    ].filter((item) => !item.roles || item.roles.indexOf(roleOf(role)) !== -1);
 
     return (
         <>
