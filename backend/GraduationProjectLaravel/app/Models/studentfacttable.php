@@ -13,4 +13,24 @@ class studentfacttable extends Model
     protected $fillable = [
         'DoctorID','CourseID','TaScore'
     ];
+
+    public function student()
+    {
+        return $this->belongsTo(Student::class, 'StudentID', 'StudentID');
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(course::class, 'CourseID', 'CID');
+    }
+
+    public function doctor()
+    {
+        return $this->belongsTo(Doctor::class, 'DoctorID', 'DrID');
+    }
+
+    public function assistant()
+    {
+        return $this->belongsTo(TeachingAssistant::class, 'TAID', 'TAID');
+    }
 }
