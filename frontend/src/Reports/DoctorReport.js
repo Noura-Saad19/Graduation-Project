@@ -1,4 +1,3 @@
-import type {DepartmentScoreRow, NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import {doctorCourses} from '../courses';
 import React, {Component} from "react";
@@ -10,14 +9,13 @@ import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Reports} from "../pages/Reports";
+import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
+import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
-type DoctorReport6State = {error: boolean; course: string; Courses: DepartmentScoreRow[]; loading?: boolean};
+export default class DoctorReport extends Component {
 
-export default class DoctorReport6 extends Component<NoProps, DoctorReport6State> {
-
-    constructor(props: NoProps) {
+    constructor(props) {
         super(props);
         this.state = {
         error: false,
@@ -28,20 +26,20 @@ export default class DoctorReport6 extends Component<NoProps, DoctorReport6State
     }
 
 
-    async handleClick(value: string) {
+    async handleClick(value) {
         try {
             const Datas = {
                 course: value,
             };
             console.log(Datas);
 
-            const response= await axios.post<{data: DepartmentScoreRow[]}>(`${API_BASE}/api/Reports/DoctorReport3`, Datas);
+            const response= await axios.post(`${API_BASE}/api/Reports/DoctorReport`, Datas);
             console.log(response);
             this.setState({
-                Courses: response.data.data,
-                loading: false
-            });
-            console.log(response.data.data);
+                    Courses: response.data.data,
+                    loading: false
+                });
+                console.log(response.data.data);
         } catch (e) {
             this.setState({error: true, loading: false});
         }
@@ -66,14 +64,14 @@ export default class DoctorReport6 extends Component<NoProps, DoctorReport6State
         if (this.state.loading) {
             return <h4>Loading Data...</h4>
         }
-        var k = JSON.parse(localStorage.getItem("c") ?? "null");
+        var k = JSON.parse(localStorage.getItem("c"));
         const courses = doctorCourses();
         return (
             <React.Fragment>
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' />
+                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
@@ -92,7 +90,7 @@ export default class DoctorReport6 extends Component<NoProps, DoctorReport6State
                                 {courses.map((course) => (
                                     <tr key={course.course_name}>
                                         <td>
-                                            <a
+                                            <a name="course"
                                                onClick={this.handleClick.bind(this, course.course_name)}
                                             >
                                                 {course.course_name}
@@ -110,7 +108,8 @@ export default class DoctorReport6 extends Component<NoProps, DoctorReport6State
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th>Department Code</th>
+                                    <th>TA Name</th>
+                                    <th>TA FeedBack</th>
                                     <th className="text-end">Student Performance</th>
 
 
@@ -122,9 +121,9 @@ export default class DoctorReport6 extends Component<NoProps, DoctorReport6State
                                     rows.map((item) =>
                                         <>
                                             <tr>
-                                                <td>{item.department_code}</td>
-                                                <td className="text-end"> {item.StudentsPerformance}</td>
-
+                                                <td> {item.ta_name}</td>
+                                                <td>{item.TaFeedback}</td>
+                                                <td className="text-end">{item.StudentsPerformance}</td>
 
                                             </tr>
                                         </>
@@ -138,8 +137,10 @@ export default class DoctorReport6 extends Component<NoProps, DoctorReport6State
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' />
-                    <Route path='/TechnicalTeam' />
+                    <Route path='/Reports' exact component={< Reports />} />
+                    <Route path='/Reports/Report1' exact component={< Report1 />} />
+                    <Route path='/Reports/Report2' exact component={< Report2 />} />
+                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
                 </Routes>
             </React.Fragment>
         );

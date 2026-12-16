@@ -1,4 +1,3 @@
-import type {DeanRow, NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
@@ -11,12 +10,11 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
+import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import ExportLinks from '../components/ExportLinks';
 
-type DeanReportState = {Doctors: DeanRow[]; loading: boolean; error: string};
-
-export default class DeanReport extends Component<NoProps, DeanReportState> {
-    state: DeanReportState = {
+export default class DeanReport extends Component {
+    state = {
         Doctors: [],
         loading: true,
         error: ''
@@ -38,7 +36,7 @@ export default class DeanReport extends Component<NoProps, DeanReportState> {
         this.setState({ loading: true, error: '' });
 
         try {
-            const res = await axios.get<{Doctors: DeanRow[]}>(`${API_BASE}/api/Reports/DeanReport`);
+            const res = await axios.get(`${API_BASE}/api/Reports/DeanReport`);
             this.setState({ Doctors: res.data.Doctors || [], loading: false });
         } catch (error) {
             this.setState({
@@ -70,7 +68,7 @@ export default class DeanReport extends Component<NoProps, DeanReportState> {
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' />
+                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
                     <Route path='/about' element={< About />} />
                 </Routes>
             <div className="container">
@@ -98,7 +96,7 @@ export default class DeanReport extends Component<NoProps, DeanReportState> {
                                             <td> {item.course_name}</td>
                                             <td>{item.doctor_name}</td>
                                             <td className="text-end">{item.year}</td>
-                                            <td className="text-end">{isNaN(Number(item.AverageOfGrades)) ? item.AverageOfGrades : Number(item.AverageOfGrades).toFixed(2)}</td>
+                                            <td className="text-end">{isNaN(item.AverageOfGrades) ? item.AverageOfGrades : Number(item.AverageOfGrades).toFixed(2)}</td>
                                         </tr>
                                     </>
                                 )
@@ -112,10 +110,10 @@ export default class DeanReport extends Component<NoProps, DeanReportState> {
             </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' />
-                    <Route path='/Reports/Report1' />
-                    <Route path='/Reports/Report2' />
-                    <Route path='/TechnicalTeam' />
+                    <Route path='/Reports' exact component={< Reports />} />
+                    <Route path='/Reports/Report1' exact component={< Report1 />} />
+                    <Route path='/Reports/Report2' exact component={< Report2 />} />
+                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
                 </Routes>
             </React.Fragment>
         );

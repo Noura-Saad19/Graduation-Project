@@ -1,5 +1,3 @@
-import type {DoctorCourse} from "../courses";
-import type {CourseScoreRow, NoProps} from "../reportTypes";
 import API_BASE from '../api';
 
 
@@ -18,14 +16,13 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
+import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import Doctor from "./Doctor";
 import axios from "axios";
 import Button from "react-bootstrap/Button";
-type CourseByManyDoctorsState = {error: boolean; course: string; Courses: CourseScoreRow[]; Courses2: DoctorCourse[]; loading?: boolean; search?: string};
+export default class CourseByManyDoctors extends Component {
 
-export default class CourseByManyDoctors extends Component<NoProps, CourseByManyDoctorsState> {
-
-    constructor(props: NoProps) {
+    constructor(props) {
         super(props);
         this.state = {
         error: false,
@@ -39,7 +36,7 @@ export default class CourseByManyDoctors extends Component<NoProps, CourseByMany
 
     async componentDidMount() {
         try {
-            const res = await axios.get<{Courses: DoctorCourse[]}>(`${API_BASE}/api/Reports/getAllCourses`);
+            const res = await axios.get(`${API_BASE}/api/Reports/getAllCourses`);
             console.log(res);
             if (res.status === 200) {
                 this.setState({
@@ -56,13 +53,13 @@ export default class CourseByManyDoctors extends Component<NoProps, CourseByMany
 
     }
 
-    async handleClick(value: string) {
+    async handleClick(value) {
         const Datas = {
             course: value,
 
         };
         console.log(Datas);
-       const response= await axios.post<{data: CourseScoreRow[]}>(`${API_BASE}/api/Reports/getScoreBySpecificCourse`, Datas);
+       const response= await axios.post(`${API_BASE}/api/Reports/getScoreBySpecificCourse`, Datas);
        console.log(response);
        this.setState({
                 Courses: response.data.data,
@@ -91,7 +88,7 @@ export default class CourseByManyDoctors extends Component<NoProps, CourseByMany
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home/>}/>
-                    <Route path='/Dashboards/DoctorDashboard'/>
+                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard/>}/>
                     <Route path='/about' element={< About/>}/>
                 </Routes>
                 <div className="container">
@@ -172,10 +169,10 @@ export default class CourseByManyDoctors extends Component<NoProps, CourseByMany
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Doctor'/>
-                    <Route path='/Reports/Report1'/>
-                    <Route path='/Reports/Report2'/>
-                    <Route path='/TechnicalTeam'/>
+                    <Route path='/Doctor' exact component={< Doctor/>}/>
+                    <Route path='/Reports/Report1' exact component={< Report1/>}/>
+                    <Route path='/Reports/Report2' exact component={< Report2/>}/>
+                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam/>}/>
                 </Routes>
             </React.Fragment>
         );

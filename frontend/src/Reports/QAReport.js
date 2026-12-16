@@ -1,4 +1,3 @@
-import type {FailedStudentRow, NoProps, ReportNumber, ReportPage, ReportPageState} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
@@ -10,19 +9,18 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
+import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import ExportLinks from '../components/ExportLinks';
 
 // final_grade is final_work + year_work, a sum of two numeric columns, so it can
 // come back with a decimal part. Show whole marks as whole numbers.
-const formatGrade = (grade: ReportNumber) => {
+const formatGrade = (grade) => {
     const value = Number(grade);
     return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
-type QAReportState = ReportPageState & {Students: FailedStudentRow[]; error: string};
-
-export default class QAReport extends Component<NoProps, QAReportState> {
-    state: QAReportState = {
+export default class QAReport extends Component {
+    state = {
         Students: [],
         loading: true,
         error: '',
@@ -44,13 +42,13 @@ export default class QAReport extends Component<NoProps, QAReportState> {
      * loading flag never cleared, and the page sat on "Loading QA Report Data..." for ever with
      * nothing to click. Now a failure ends the loading state and offers a retry.
      */
-    async load(page?: number) {
+    async load(page) {
         const wanted = page || this.state.page;
 
         this.setState({ loading: true, error: '' });
 
         try {
-            const res = await axios.get<ReportPage & {Students: FailedStudentRow[]}>(`${API_BASE}/api/Reports/QaReport`, {
+            const res = await axios.get(`${API_BASE}/api/Reports/QaReport`, {
                 params: { page: wanted, per_page: this.state.perPage },
             });
 
@@ -89,7 +87,7 @@ export default class QAReport extends Component<NoProps, QAReportState> {
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' />
+                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
                     <Route path='/about' element={< About />} />
                 </Routes>
             <div className="container">
@@ -150,10 +148,10 @@ export default class QAReport extends Component<NoProps, QAReportState> {
             </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' />
-                    <Route path='/Reports/Report1' />
-                    <Route path='/Reports/Report2' />
-                    <Route path='/TechnicalTeam' />
+                    <Route path='/Reports' exact component={< Reports />} />
+                    <Route path='/Reports/Report1' exact component={< Report1 />} />
+                    <Route path='/Reports/Report2' exact component={< Report2 />} />
+                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
                 </Routes>
             </React.Fragment>
         );

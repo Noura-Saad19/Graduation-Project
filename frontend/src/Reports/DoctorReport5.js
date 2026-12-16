@@ -1,4 +1,3 @@
-import type {AttendanceRow, NoProps} from "../reportTypes";
 import API_BASE from '../api';
 import {doctorCourses} from '../courses';
 import React, {Component} from "react";
@@ -12,12 +11,11 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
+import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
-type DoctorReport4State = {error: boolean; course: string; Courses: AttendanceRow[]; loading?: boolean};
+export default class DoctorReport5 extends Component {
 
-export default class DoctorReport4 extends Component<NoProps, DoctorReport4State> {
-
-    constructor(props: NoProps) {
+    constructor(props) {
         super(props);
         this.state = {
         error: false,
@@ -28,14 +26,14 @@ export default class DoctorReport4 extends Component<NoProps, DoctorReport4State
     }
 
 
-    async handleClick(value: string) {
+    async handleClick(value) {
         try {
             const Datas = {
                 course: value,
             };
             console.log(Datas);
 
-            const response= await axios.post<{data: AttendanceRow[]}>(`${API_BASE}/api/Reports/DoctorReport2`, Datas);
+            const response= await axios.post(`${API_BASE}/api/Reports/DoctorReport3`, Datas);
             console.log(response);
             this.setState({
                 Courses: response.data.data,
@@ -66,14 +64,14 @@ export default class DoctorReport4 extends Component<NoProps, DoctorReport4State
         if (this.state.loading) {
             return <h4>Loading Data...</h4>
         }
-        var k = JSON.parse(localStorage.getItem("c") ?? "null");
+        var k = JSON.parse(localStorage.getItem("c"));
         const courses = doctorCourses();
         return (
             <React.Fragment>
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' />
+                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
@@ -92,7 +90,7 @@ export default class DoctorReport4 extends Component<NoProps, DoctorReport4State
                                 {courses.map((course) => (
                                     <tr key={course.course_name}>
                                         <td>
-                                            <a
+                                            <a name="course"
                                                onClick={this.handleClick.bind(this, course.course_name)}
                                             >
                                                 {course.course_name}
@@ -110,8 +108,9 @@ export default class DoctorReport4 extends Component<NoProps, DoctorReport4State
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
+                                    <th>Department</th>
                                     <th className="text-end">Student Performance</th>
-                                    <th className="text-end">Attendance Percentage</th>
+
 
 
                                 </tr>
@@ -122,8 +121,9 @@ export default class DoctorReport4 extends Component<NoProps, DoctorReport4State
                                     rows.map((item) =>
                                         <>
                                             <tr>
+                                                <td>{item.department_name || item.department_code}</td>
                                                 <td className="text-end"> {item.StudentsPerformance}</td>
-                                                <td className="text-end">{item.attendance_percentage}%</td>
+
 
 
                                             </tr>
@@ -138,8 +138,8 @@ export default class DoctorReport4 extends Component<NoProps, DoctorReport4State
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' />
-                    <Route path='/TechnicalTeam' />
+                    <Route path='/Reports' exact component={< Reports />} />
+                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
                 </Routes>
             </React.Fragment>
         );

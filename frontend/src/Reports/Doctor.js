@@ -9,17 +9,17 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
+import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import { Card} from "react-bootstrap";
-import Doctor from "./Doctor";
 // import images from "../images/doctor.jpg"
-export default class Doctor2 extends Component {
+export default class Doctor extends Component {
     render(){
         return (
             <React.Fragment>
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' />
+                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container">
@@ -32,7 +32,7 @@ export default class Doctor2 extends Component {
                                     <Card.Text>
                                         This Report will show you the Performance of TA And Student In Specific Course
                                     </Card.Text>
-                                    <a href={appUrl("/Reports/DoctorReport2")} className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/DoctorReport")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
@@ -44,7 +44,7 @@ export default class Doctor2 extends Component {
                                     <Card.Text>
                                         This Report will show you the Performance of Student Based On Attendance Percentage In Specific Course
                                     </Card.Text>
-                                    <a href={appUrl("/Reports/DoctorReport3")} className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/DoctorReport4")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
@@ -56,7 +56,7 @@ export default class Doctor2 extends Component {
                                     <Card.Text>
                                         This Report will show you the Performance of Student In Specific Course And Department
                                     </Card.Text>
-                                    <a href={appUrl("/Reports/DoctorReport5")} className="btn btn-primary stretched-link">Show</a>
+                                    <a href={appUrl("/Reports/DoctorReport6")} className="btn btn-primary stretched-link">Show</a>
                                 </Card.Body>
                             </Card>
                         </div>
@@ -65,10 +65,10 @@ export default class Doctor2 extends Component {
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Doctor' />
-                    <Route path='/Reports/Report1' />
-                    <Route path='/Reports/Report2' />
-                    <Route path='/TechnicalTeam' />
+                    <Route path='/Doctor' exact component={< Doctor />} />
+                    <Route path='/Reports/Report1' exact component={< Report1 />} />
+                    <Route path='/Reports/Report2' exact component={< Report2 />} />
+                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
                 </Routes>
             </React.Fragment>
         );

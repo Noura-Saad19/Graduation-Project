@@ -1,4 +1,3 @@
-import type {FailedStudentRow, ReportPage, ReportPageState, YearProp} from "../reportTypes";
 import API_BASE from '../api';
 import React, {Component} from "react";
 import axios from "axios";
@@ -12,6 +11,7 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
+import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {REPORT_YEARS} from "../reports";
 import ExportLinks from '../components/ExportLinks';
 
@@ -26,14 +26,12 @@ import ExportLinks from '../components/ExportLinks';
  *     <FailedStudentsReport year={2019}/>
  *     /Reports/FailedStudents/2019   (FailedStudentsReportPage, below)
  */
-type FailedStudentsReportState = ReportPageState & {students: FailedStudentRow[]; error: boolean};
-
-export default class FailedStudentsReport extends Component<YearProp, FailedStudentsReportState> {
+export default class FailedStudentsReport extends Component {
     static propTypes = {
         year: PropTypes.oneOf(REPORT_YEARS).isRequired,
     };
 
-    state: FailedStudentsReportState = {
+    state = {
         error: false,
         page: 1,
         perPage: 50,
@@ -47,9 +45,9 @@ export default class FailedStudentsReport extends Component<YearProp, FailedStud
         await this.load();
     }
 
-    async load(page?: number) {
+    async load(page) {
         try {
-            const res = await axios.get<ReportPage & {students: FailedStudentRow[]}>(`${API_BASE}/api/Reports/failed-students/${this.props.year}`, {
+            const res = await axios.get(`${API_BASE}/api/Reports/failed-students/${this.props.year}`, {
                 params: {page: page || this.state.page, per_page: this.state.perPage},
             });
             if (res.status === 200) {
@@ -91,7 +89,7 @@ export default class FailedStudentsReport extends Component<YearProp, FailedStud
                 <Navbar/>
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
-                    <Route path='/Dashboards/DoctorDashboard' />
+                    <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
                     <Route path='/about' element={< About />} />
                 </Routes>
                 <div className="container pt-5">
@@ -135,10 +133,10 @@ export default class FailedStudentsReport extends Component<YearProp, FailedStud
                 </div>
                 <Navbar2/>
                 <Routes>
-                    <Route path='/Reports' />
-                    <Route path='/Reports/Report1' />
-                    <Route path='/Reports/Report2' />
-                    <Route path='/TechnicalTeam' />
+                    <Route path='/Reports' exact component={< Reports />} />
+                    <Route path='/Reports/Report1' exact component={< Report1 />} />
+                    <Route path='/Reports/Report2' exact component={< Report2 />} />
+                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam />} />
                 </Routes>
             </React.Fragment>
         );
