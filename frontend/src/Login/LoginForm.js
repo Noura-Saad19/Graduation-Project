@@ -17,11 +17,6 @@ const {users} = useParams();
     }
 
 /*
-    // A hosted demo turns the buttons on with the build; the dev server always has
-// them because the API refuses the call unless the server's flag is on too.
-const DEMO_LOGIN = process.env.REACT_APP_DEMO_LOGIN === 'true'
-    || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-
 const LoginForm = () => {
       const [email, setEmail] = React.useState('');
       const [password, setPassword] = React.useState('');
@@ -68,6 +63,12 @@ const LoginForm = () => {
   }
 */
 //<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+// A hosted demo turns the buttons on with the build; the dev server always has
+// them because the API refuses the call unless the server's flag is on too.
+const DEMO_LOGIN = process.env.REACT_APP_DEMO_LOGIN === 'true'
+    || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+
 const LoginForm = () => {
 
     const [user, setUser] = useState({
