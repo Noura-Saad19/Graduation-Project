@@ -53,6 +53,10 @@ class CorsTest extends TestCase
 
     public function test_the_demo_build_is_still_answered(): void
     {
+        // The demo build's own address is not in FRONTEND_URL by default any
+        // more: an origin has to be named to be answered, and a deployment
+        // names its own. This one is named here the way a deployment would.
+        config(['cors.allowed_origins' => ['https://project-demo.alwaysdata.net']]);
         $this->makeDoctor();
 
         $response = $this->withHeader('Origin', 'https://project-demo.alwaysdata.net')
