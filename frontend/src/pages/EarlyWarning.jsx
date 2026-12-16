@@ -5,6 +5,7 @@ import Navbar from '../Navbar/Horizontal/Navbar';
 import Navbar2 from '../Navbar/Vertical2/Navbar2';
 import PageIntro from '../components/PageIntro';
 import './EarlyWarning.css';
+import {translate as tr} from '../i18n';
 
 /**
  * The students whose term is going wrong in more than one course at once.
@@ -145,7 +146,7 @@ export default function EarlyWarning() {
                             <thead>
                             <tr>
                                 <th>Student</th>
-                                <th className="text-end">Courses</th>
+                                <th className="text-end">{tr('hdr.courses', 'Courses')}</th>
                                 <th className="text-end">Below the pass mark</th>
                                 <th className="text-end">Average mark</th>
                                 <th className="text-end">Attendance</th>

@@ -5,6 +5,7 @@ import Navbar from '../Navbar/Horizontal/Navbar';
 import Navbar2 from '../Navbar/Vertical2/Navbar2';
 import PageIntro from '../components/PageIntro';
 import './ExamDifficulty.css';
+import {translate as tr} from '../i18n';
 
 /**
  * Which kinds of exam end in lower marks.
@@ -84,7 +85,7 @@ export default function ExamDifficulty() {
                                 <tr>
                                     <th>Exam type</th>
                                     <th>Level</th>
-                                    <th className="text-end">Students</th>
+                                    <th className="text-end">{tr('hdr.students', 'Students')}</th>
                                     <th>Average mark</th>
                                     <th className="text-end">Pass rate</th>
                                     <th className="text-end">Against the average</th>

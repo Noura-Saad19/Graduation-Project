@@ -13,6 +13,7 @@ import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import ExportLinks from '../components/ExportLinks';
+import {translate as tr} from '../i18n';
 
 export default class DeanReport extends Component {
     state = {
@@ -88,9 +89,9 @@ export default class DeanReport extends Component {
                             <thead>
                             <tr style={{
                                 backgroundColor: '#5C66D0'}}>
-                                <th>Course Name</th>
-                                <th>Doctor Name</th>
-                                <th className="text-end">Year</th>
+                                <th>{tr('hdr.course_name', 'Course Name')}</th>
+                                <th>{tr('hdr.doctor_name', 'Doctor Name')}</th>
+                                <th className="text-end">{tr('hdr.year', 'Year')}</th>
                                 <th className="text-end">Average Of Grades</th>
 
                             </tr>

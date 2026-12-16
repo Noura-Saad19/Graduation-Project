@@ -40,6 +40,27 @@ const ar = {
 
     'intro.label': 'ما ينبغي أخذه من هذا',
 
+
+    // Table headings, so a column above an Arabic page is Arabic too.
+    'hdr.attendance_percentage': 'نسبة الحضور',
+    'hdr.course_name': 'اسم المقرر',
+    'hdr.courses': 'المقررات',
+    'hdr.department': 'القسم',
+    'hdr.doctor_name': 'اسم عضو هيئة التدريس',
+    'hdr.failed_course': 'المقرر الراسب',
+    'hdr.full_name': 'اسم الطالب',
+    'hdr.grade': 'الدرجة',
+    'hdr.hours': 'الساعات',
+    'hdr.student_performance': 'أداء الطلاب',
+    'hdr.students': 'الطلاب',
+    'hdr.ta_feedback': 'تقييم المعيد',
+    'hdr.ta_name': 'اسم المعيد',
+    'hdr.year': 'العام',
+    // The pager under every long table.
+    'pager.previous': 'السابق',
+    'pager.next': 'التالي',
+    'pager.page': 'صفحة',
+    'pager.of': 'من',
     'nav.home': 'الرئيسية',
     'nav.courseReports': 'تقارير المقررات',
     'nav.crossTab': 'الجدول التبادلي',
