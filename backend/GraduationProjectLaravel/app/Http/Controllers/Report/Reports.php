@@ -3,16 +3,18 @@
 namespace App\Http\Controllers\Report;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\QaReportRequest;
 use App\Http\Requests\ReportCourseRequest;
-use App\Models\Course;
-use App\Models\StudentFactTable;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Http\Resources\AverageYearRowResource;
 use App\Http\Resources\DeanReportRowResource;
 use App\Http\Resources\FailedStudentRowResource;
-use App\Http\Resources\QaReportRowResource;
+use App\Http\Resources\QaReportResource;
 use App\Http\Resources\YearPerformanceRowResource;
+use App\Models\Course;
+use App\Models\StudentFactTable;
+use App\Queries\QaReportQuery;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class Reports extends Controller
 {
@@ -31,41 +33,14 @@ class Reports extends Controller
     /**
      * The failing student records, a page at a time.
      *
-     * The whole set is about 25,000 rows and 2.6 MB, which is a long wait on a
-     * slow connection and more than a browser needs at once. The page size and
-     * the page number come from the query string; the answer carries the total so
-     * the page can say where it is and how far it goes.
+     * The SQL and the paging are in App\Queries\QaReportQuery, the shape of the
+     * answer is in App\Http\Resources\QaReportResource, and what the request may
+     * carry is in App\Http\Requests\QaReportRequest. This says which report was
+     * asked for and hands back what it answered; there is no SQL here.
      */
-    public function QaReport(Request $request)
+    public function QaReport(QaReportRequest $request, QaReportQuery $query)
     {
-        $perPage = (int) $request->input('per_page', 50);
-        $perPage = max(1, min(200, $perPage));
-        $page = max(1, (int) $request->input('page', 1));
-
-        $from = 'from student_facts, students, times, courses, exams
-                 where student_facts.student_id = students.id
-                   and student_facts.course_id = courses.id
-                   and student_facts.exam_id = exams.id
-                   and student_facts.time_id = times.id
-                   and student_facts.final_work + student_facts.year_work < 50';
-
-        $total = (int) DB::selectOne('select count(*) as total '.$from)->total;
-
-        $data = DB::select('select students.full_name,
-                                   student_facts.final_work + student_facts.year_work AS final_grade,
-                                   courses.name AS course_name, times.year, courses.credit_hours
-                            '.$from.'
-                            order by courses.name, students.full_name
-                            limit ? offset ?', [$perPage, ($page - 1) * $perPage]);
-
-        return response()->json([
-            'status' => 200,
-            'Students' => QaReportRowResource::collection($data),
-            'total' => $total,
-            'page' => $page,
-            'per_page' => $perPage,
-            'last_page' => max(1, (int) ceil($total / $perPage)),
-        ]);
+        return new QaReportResource($query->paginate($request->page(), $request->perPage()));
     }
 
     // The page window every paged report takes from the query string.
