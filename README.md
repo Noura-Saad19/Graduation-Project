@@ -202,6 +202,14 @@ On this machine: MariaDB 10.11 and PHP 8.2.32.
   login screen against real users, and any SQL Server connection - the app no
   longer opens one.
 
+### Backend report tests
+
+From `backend/GraduationProjectLaravel`, run `php artisan test`. The default
+suite uses SQLite in memory. The two dashboard charts that group by the year
+of a timestamp use SQLite's date syntax in tests and retain `YEAR()` on
+MySQL and MariaDB. `CollegeReportTest` checks both charts, the dean and failed
+student summaries, and the course list.
+
 ### Dependencies
 
 The lock file dated from 2022 and would not install on PHP 8.1 or newer:
