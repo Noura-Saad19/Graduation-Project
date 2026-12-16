@@ -137,4 +137,49 @@ class DoctorPasswordTest extends TestCase
         $this->assertNull(Doctor::findOrFail(100)->password);
         Bus::assertDispatched(WarmReportCache::class);
     }
+
+    public function test_every_password_sentence_travels_with_a_key_the_page_can_translate(): void
+    {
+        $doctor = $this->doctor('keyed@example.test', self::CURRENT);
+
+        // A sentence this controller writes itself carries its key beside it.
+        $this->postJson('/api/forgot-password', ['email' => $doctor->email])
+            ->assertStatus(202)
+            ->assertJsonPath('message_key', 'api.password.reset_sent')
+            ->assertJsonPath('message', 'If that account can be reset, a reset link will be sent.');
+
+        $this->actingAs($doctor, 'doctor');
+
+        $this->postJson('/api/password', ['current_password' => 'incorrect', 'password' => self::NEW_PASSWORD,
+            'password_confirmation' => self::NEW_PASSWORD])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('current_password')
+            ->assertJsonPath('errors.message_key.0', 'api.password.current_wrong');
+
+        $this->postJson('/api/password', ['current_password' => self::CURRENT, 'password' => self::NEW_PASSWORD,
+            'password_confirmation' => self::NEW_PASSWORD])
+            ->assertOk()
+            ->assertJsonPath('message_key', 'api.password.changed')
+            ->assertJsonPath('message', 'Password changed. Sign in with your new password.');
+
+        $this->postJson('/api/reset-password', ['email' => $doctor->email, 'token' => 'not-a-real-token',
+            'password' => self::NEW_PASSWORD, 'password_confirmation' => self::NEW_PASSWORD])
+            ->assertStatus(422)
+            ->assertJsonPath('message_key', 'api.password.invalid_link')
+            ->assertJsonPath('message', 'This reset link is invalid or expired.');
+    }
+
+    public function test_a_malformed_request_still_answers_in_the_sentence_a_script_reads(): void
+    {
+        $doctor = $this->doctor('malformed@example.test', self::CURRENT);
+        $this->actingAs($doctor, 'doctor');
+
+        // No key here: this is Laravel's own validation text, and the page replaces
+        // it with its own sentence rather than printing English.
+        $response = $this->postJson('/api/password', ['current_password' => self::CURRENT, 'password' => 'short']);
+
+        $response->assertStatus(422)->assertJsonValidationErrors('password');
+        $this->assertNull($response->json('message_key'));
+        $this->assertNotEmpty($response->json('errors.password.0'));
+    }
 }

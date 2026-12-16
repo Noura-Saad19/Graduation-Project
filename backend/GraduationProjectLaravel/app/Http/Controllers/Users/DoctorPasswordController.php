@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class DoctorPasswordController extends Controller
@@ -25,7 +26,10 @@ class DoctorPasswordController extends Controller
         }
 
         // Match the response for real, unknown, demo and throttled addresses.
-        return response()->json(['message' => 'If that account can be reset, a reset link will be sent.'], 202);
+        return response()->json([
+            'message' => 'If that account can be reset, a reset link will be sent.',
+            'message_key' => 'api.password.reset_sent',
+        ], 202);
     }
 
     public function reset(Request $request)
@@ -47,16 +51,24 @@ class DoctorPasswordController extends Controller
         });
 
         if ($result !== Password::PASSWORD_RESET) {
-            throw ValidationException::withMessages(['token' => 'This reset link is invalid or expired.']);
+            return $this->refusal('token', 'api.password.invalid_link', 'This reset link is invalid or expired.');
         }
 
-        return response()->json(['message' => 'Password reset. Sign in with your new password.']);
+        return response()->json([
+            'message' => 'Password reset. Sign in with your new password.',
+            'message_key' => 'api.password.reset_done',
+        ]);
     }
 
     public function change(Request $request)
     {
         $doctor = $request->user();
-        abort_if(Doctor::isDemoEmail((string) $doctor->email), 403, 'Demo accounts cannot change passwords.');
+        if (Doctor::isDemoEmail((string) $doctor->email)) {
+            return response()->json([
+                'message' => 'Demo accounts cannot change passwords.',
+                'message_key' => 'api.password.demo',
+            ], 403);
+        }
 
         $data = $request->validate([
             'current_password' => 'required|string|max:255',
@@ -68,7 +80,10 @@ class DoctorPasswordController extends Controller
             $account = Doctor::query()->lockForUpdate()->findOrFail($doctor->getKey());
 
             if (! Hash::check($data['current_password'], $account->getAuthPassword())) {
-                throw ValidationException::withMessages(['current_password' => 'The current password does not match.']);
+                throw ValidationException::withMessages([
+                    'current_password' => 'The current password does not match.',
+                    'message_key' => 'api.password.current_wrong',
+                ]);
             }
 
             $this->savePassword($account, $data['password']);
@@ -81,7 +96,26 @@ class DoctorPasswordController extends Controller
             $request->session()->regenerateToken();
         }
 
-        return response()->json(['message' => 'Password changed. Sign in with your new password.']);
+        return response()->json([
+            'message' => 'Password changed. Sign in with your new password.',
+            'message_key' => 'api.password.changed',
+        ]);
+    }
+
+
+    /**
+     * A refusal the page can read in its own language.
+     *
+     * The sentence stays, because a test or a script reading this does not have a
+     * catalogue; the key travels beside it, and the page uses the key.
+     */
+    private function refusal(string $field, string $key, string $message)
+    {
+        return response()->json([
+            'message' => $message,
+            'message_key' => $key,
+            'errors' => [$field => [$message]],
+        ], 422);
     }
 
     private function savePassword(Doctor $doctor, string $password): void
@@ -93,7 +127,10 @@ class DoctorPasswordController extends Controller
     private function checkPasswordBytes(string $password): void
     {
         if (strlen($password) > 72 || strpos($password, "\0") !== false) {
-            throw ValidationException::withMessages(['password' => 'Use a password of at most 72 bytes without null characters.']);
+            throw ValidationException::withMessages([
+                'password' => 'Use a password of at most 72 bytes without null characters.',
+                'message_key' => 'api.password.bytes',
+            ]);
         }
     }
 }
