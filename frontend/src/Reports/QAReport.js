@@ -12,6 +12,13 @@ import {Report1, Report2, Reports} from "../pages2/Reports";
 import TechnicalTeam from "../pages2/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 
+// FinalGrade is FinalWork + YearWork, a sum of two numeric columns, so it can
+// come back with a decimal part. Show whole marks as whole numbers.
+const formatGrade = (grade) => {
+    const value = Number(grade);
+    return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}
+
 export default class QAreport extends Component {
     state = {
         Students: [],
@@ -76,8 +83,9 @@ export default class QAreport extends Component {
                     <thead>
                     <tr  style={{
                             backgroundColor: '#5C66D0'}}>
-                        <th>FUll Name</th>
+                        <th>Full Name</th>
                         <th>Failed Course</th>
+                        <th className="text-end">Grade</th>
                         <th className="text-end">Year</th>
                         <th className="text-end">Hours</th>
                     </tr>
@@ -90,6 +98,7 @@ export default class QAreport extends Component {
                                 <tr>
                                     <td>{item.FullName}</td>
                                     <td>{item.CourseName}</td>
+                                    <td className="text-end">{formatGrade(item.FinalGrade)}</td>
                                     <td className="text-end">{item.Year}</td>
                                     <td className="text-end">{item.CreditHours}</td>
                                 </tr>
