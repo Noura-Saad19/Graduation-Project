@@ -54,6 +54,16 @@ return [
             'driver' => 'sanctum',
             'provider' => 'doctors',
         ],
+
+        // The guard the SPA signs in with: a session, not a token. Sanctum
+        // checks this guard first for a request that came from a stateful
+        // domain (config/sanctum.php), so the report routes see the doctor the
+        // session cookie belongs to. The provider is the doctors table, not
+        // users: whoever signs in to this dashboard is a doctor row.
+        'doctor' => [
+            'driver' => 'session',
+            'provider' => 'doctors',
+        ],
     ],
 
     /*

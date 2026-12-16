@@ -19,14 +19,15 @@ export default class AppWrapper extends Component {
     state = {role: null, failed: false};
 
     componentDidMount() {
-        // The dashboard follows the role the API gives this token, not the
+        // The dashboard follows the role the API gives this session, not the
         // address the browser kept: the page used to compare the address in
         // localStorage against two demo addresses, and anything able to write
-        // there could pick its own dashboard.
+        // there could pick its own dashboard. The session cookie travels with
+        // this call by itself (see api.js).
         fetch(`${API_BASE}/api/me`)
             .then((response) => {
                 if (response.status === 401) {
-                    // No token, or one the server has stopped accepting.
+                    // No session, or one the server has ended.
                     window.location.assign('/');
                     return null;
                 }

@@ -15,11 +15,27 @@ return [
     |
     */
 
-    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
-        Sanctum::currentApplicationUrlWithPort()
-    ))),
+    // The hosts the browser is allowed to call the API from as a first-party
+    // client. A request whose Origin or Referer is on this list gets a session
+    // and the CSRF check; anything else is answered as an anonymous API caller.
+    //
+    // SANCTUM_STATEFUL_DOMAINS adds to the list instead of replacing it, which
+    // is where this differs from the framework's default. Replacing is a silent
+    // trap: a server that names only its own host stops the development page
+    // from signing in, an empty value stops every client, and the symptom is a
+    // 401 with nothing in it to say why. Host[:port], no scheme:
+    //   SANCTUM_STATEFUL_DOMAINS=app.example.com,api.example.com
+    'stateful' => array_values(array_unique(array_filter(array_merge(
+        array_map('trim', explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', ''))),
+        [
+            'localhost',
+            'localhost:3000',
+            '127.0.0.1',
+            '127.0.0.1:8000',
+            '::1',
+            Sanctum::currentApplicationUrlWithPort(),
+        ]
+    )))),
 
     /*
     |--------------------------------------------------------------------------
@@ -33,7 +49,11 @@ return [
     |
     */
 
-    'guard' => ['web'],
+    // Which session guard holds the signed-in doctor. The framework's default
+    // is 'web', and this app's web guard reads the users table; the doctors who
+    // sign in to the dashboard are rows of the doctors table, so the guard
+    // here is the one defined for them in config/auth.php.
+    'guard' => ['doctor'],
 
     /*
     |--------------------------------------------------------------------------

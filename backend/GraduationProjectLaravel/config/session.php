@@ -155,6 +155,8 @@ return [
     |
     */
 
+    // Blank/null means the host that served the API. Set it when the SPA is on
+    // a subdomain and the cookie has to be shared with it, e.g. .example.com.
     'domain' => env('SESSION_DOMAIN', null),
 
     /*
@@ -168,6 +170,8 @@ return [
     |
     */
 
+    // null/false on http for local development; true wherever the API is
+    // served over https, and required when same_site is 'none'.
     'secure' => env('SESSION_SECURE_COOKIE'),
 
     /*
@@ -196,6 +200,9 @@ return [
     |
     */
 
-    'same_site' => 'lax',
+    // 'lax' is right when the SPA and the API share a host (localhost:3000 and
+    // localhost:8000 do). A SPA on a different site entirely needs 'none', and
+    // 'none' is only honoured over https with 'secure' set.
+    'same_site' => env('SESSION_SAME_SITE', 'lax'),
 
 ];

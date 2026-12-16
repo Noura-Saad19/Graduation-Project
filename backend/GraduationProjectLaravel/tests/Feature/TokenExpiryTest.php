@@ -23,6 +23,11 @@ class TokenExpiryTest extends TestCase
 
     private const PASSWORD = 'secret-password';
 
+    /**
+     * A bearer token, issued the way a script or an older client still gets
+     * one. The SPA signs in with a session cookie and is covered by
+     * ApiAuthTest; what is tested here is that a token still has a lifetime.
+     */
     private function signIn(): string
     {
         DB::table('doctors')->insert([
@@ -32,10 +37,9 @@ class TokenExpiryTest extends TestCase
             'password' => Hash::make(self::PASSWORD),
         ]);
 
-        return $this->postJson('/api/login', [
-            'email' => self::EMAIL,
-            'password' => self::PASSWORD,
-        ])->assertOk()->json('token');
+        $doctor = \App\Models\Doctor::where('email', self::EMAIL)->firstOrFail();
+
+        return $doctor->createToken('script')->plainTextToken;
     }
 
     private function as(string $token)
