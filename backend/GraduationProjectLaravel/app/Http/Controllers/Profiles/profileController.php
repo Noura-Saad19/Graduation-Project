@@ -72,8 +72,4 @@ class profileController extends Controller
 //        $email="JeroenOerlemans @fci-cu.edu.eg";
 //        $data=DB::connection('sqlsrv2')->table('UpdateDoctors');
 //    }
-//INSERT INTO UpdatedDoctors(DrID, DrName, Gender, BirthYear, MasterDegree, GraduationYear,old,password,Description,Department,created_at,updated_at)
-//VALUES ('1','AliRisan','Male','AliRisan@fci-cu.edu.eg','1969','Assistant professor degree','1993','L5mDSSc','$2y$10$GwOTsKZm4dwpXusEmOV/JuTi8e3oKNbdNPaqOV3pgahPNEB7N5k2K',
-//'Exemplary skills in reading, analysis, research, critical thinking, and writing, giving me the optimal tools to make further advances in the field.'
-//,'1','22/5/2021','15/8/2031');
 }
