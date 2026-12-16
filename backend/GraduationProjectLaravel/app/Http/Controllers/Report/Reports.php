@@ -176,8 +176,12 @@ class Reports extends Controller
     public function AverageYear2017()
     {
 
+        // The doctors table used to sit in this FROM list with nothing joining it
+        // to the rows, so the database multiplied every fact row by the 250
+        // doctors before averaging: the same answer, 250 times the work. The
+        // query never reads it, so it is gone.
         $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables , doctors,time
+from studentfacttables, time
 where  studentfacttables.TimeID=time.TimeID and
 time.Year=2017
 group by time.Year');
@@ -192,7 +196,7 @@ group by time.Year');
     {
 
         $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables , doctors,time
+from studentfacttables, time
 where  studentfacttables.TimeID=time.TimeID and
 time.Year=2018
 group by time.Year');
@@ -208,7 +212,7 @@ group by time.Year');
     {
 
         $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables , doctors,time
+from studentfacttables, time
 where  studentfacttables.TimeID=time.TimeID and
 time.Year=2019
 group by time.Year');
@@ -224,7 +228,7 @@ group by time.Year');
     {
 
         $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables , doctors,time
+from studentfacttables, time
 where  studentfacttables.TimeID=time.TimeID and
 time.Year=2020
 group by time.Year');
@@ -240,7 +244,7 @@ group by time.Year');
     {
 
         $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables , doctors,time
+from studentfacttables, time
 where  studentfacttables.TimeID=time.TimeID and
 time.Year=2021
 group by time.Year');
@@ -256,7 +260,7 @@ group by time.Year');
     {
 
         $data = \DB::select('select AVG(DrScore)*100 AS DRScore ,AVG(TaScore)*100 AS TAScore ,time.Year
-from studentfacttables , doctors,time
+from studentfacttables, time
 where  studentfacttables.TimeID=time.TimeID and
 time.Year=2022
 group by time.Year');
