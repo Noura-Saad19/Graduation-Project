@@ -13,6 +13,7 @@ import {Report1, Report2, Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {REPORT_YEARS} from "../reports";
+import ExportLinks from '../components/ExportLinks';
 
 /**
  * One year of the failing-students report.
@@ -94,6 +95,7 @@ export default class FailedStudentsReport extends Component {
                 <div className="container pt-5">
                     <div className="row">
                         <div className="col-sm-12">
+                            <ExportLinks report="failed-students" year={this.props.year} />
                             <React.Fragment>
 <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
