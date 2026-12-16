@@ -46,6 +46,14 @@ return [
             'provider' => 'users',
             'hash' => false,
         ],
+
+        // The API's own guard: a token issued by POST /api/login, checked
+        // against the personal_access_tokens table. The web guard stays on the
+        // users table for the framework's own screens.
+        'sanctum' => [
+            'driver' => 'sanctum',
+            'provider' => 'doctors',
+        ],
     ],
 
     /*
@@ -69,6 +77,12 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => App\Models\User::class,
+        ],
+
+        // Whoever signs in to the dashboard is a doctor, not a user row.
+        'doctors' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Doctor::class,
         ],
 
         // 'users' => [
