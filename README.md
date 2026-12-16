@@ -234,8 +234,9 @@ npm test -- --watchAll=false
 npm run build
 ```
 
-The front end migrates to TypeScript in stages. Shared API and report modules
-are typed; most pages, routes and charts are still JavaScript.
+The front end migrates to TypeScript in stages. Shared API and report modules,
+the application routes, sign-in and password screens, and navigation are typed.
+Report pages, dashboards, and individual charts are still JavaScript.
 
 The bundled warehouse and feedback files contain synthetic data. To regenerate
 them locally, run `python Dataset/generate.py --out Dataset/generated` from the
