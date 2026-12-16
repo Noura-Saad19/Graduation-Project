@@ -54,7 +54,7 @@ export const SidebarData = [
 
   {
     title: 'Teaching Board',
-    path: '/TechnicalTeam',
+    path: '/TeachingBoard',
     icon: <IoIcons.IoMdPeople style={{fontSize: '20px'}} />,
     cName: 'nav-text'
   },
