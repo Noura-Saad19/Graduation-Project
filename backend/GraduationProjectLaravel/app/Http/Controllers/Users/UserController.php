@@ -75,7 +75,13 @@ class UserController extends Controller
 //        $course2=course::select('CourseName')->where('CID',$data[1]->CourseID)->get();
         if(!$user || !Hash::check($req->password,$user->password))
         {
-            return "Username or Password is not matched";
+            // A refused sign-in is a 401 and a JSON body, like every other
+            // answer this API gives. It used to be a bare string, which a
+            // client cannot tell apart from a successful response.
+            return response()->json([
+                'status'=> 401,
+                'message'=> 'Username or Password is not matched',
+            ], 401);
         }
         else{
 //            for($i=0;count($data)<=count($data);$i++){
@@ -87,9 +93,15 @@ class UserController extends Controller
 //                }
 //            }
             session(['doctor' => $user]);
-//            session(['data' => $data]);
+
+            // The API's only credential. Every report and dashboard route asks
+            // for it, so it is issued here and returned once: the client keeps
+            // it and sends it as "Authorization: Bearer <token>".
+            $token = $user->createToken('dashboard')->plainTextToken;
+
             return response()->json([
                 'status'=> 200,
+                'token'=>$token,
                 'user'=>$user,
                 'courses'=>$data,
 //                'getType'=>gettype($userID2),
@@ -99,6 +111,26 @@ class UserController extends Controller
 //                'course2'=>$course2
             ]);
         }
+    }
+
+    /**
+     * Sign out: the token the request arrived with stops working.
+     *
+     * Only that one token is deleted, so signing out on one machine does not
+     * sign the same doctor out everywhere.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function logout(Request $request)
+    {
+        $token = $request->user()->currentAccessToken();
+
+        if ($token) {
+            $token->delete();
+        }
+
+        return response()->json(['status' => 200, 'loggedOut' => true]);
     }
 
 }
