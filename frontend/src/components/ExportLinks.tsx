@@ -2,16 +2,15 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import API_BASE from '../api';
 
-/**
- * The two ways a report leaves the page: a CSV a spreadsheet opens, and a page
- * laid out for paper that the browser saves as a PDF.
- *
- * They are plain links, not fetches: the API answers a file with a
- * Content-Disposition, and the browser's own download is the thing that works
- * on every machine. Both carry the same query the page is reading, so the file
- * matches what is on screen.
- */
-export default function ExportLinks({report, year}) {
+const REPORTS = ['qa', 'dean', 'year', 'failed-students', 'average-year'] as const;
+
+type ExportLinksProps = {
+    report: typeof REPORTS[number];
+    year?: number | null;
+};
+
+// Plain links keep downloads in the browser and carry the report on screen.
+export default function ExportLinks({report, year}: ExportLinksProps) {
     const path = year ? `${API_BASE}/api/Reports/${report}/${year}` : `${API_BASE}/api/Reports/${report}`;
 
     return (
@@ -35,7 +34,7 @@ export default function ExportLinks({report, year}) {
 ExportLinks.propTypes = {
     // The report the API knows it by: qa, dean, year, failed-students or
     // average-year.
-    report: PropTypes.oneOf(['qa', 'dean', 'year', 'failed-students', 'average-year']).isRequired,
+    report: PropTypes.oneOf([...REPORTS]).isRequired,
     // Only the per-year reports take one.
     year: PropTypes.number,
 };

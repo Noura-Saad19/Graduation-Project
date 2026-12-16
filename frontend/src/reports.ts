@@ -9,14 +9,14 @@ export const FIRST_REPORT_YEAR = 2017;
 
 export const LAST_REPORT_YEAR = 2022;
 
-export const REPORT_YEARS = [];
+export const REPORT_YEARS: number[] = [];
 
 for (let year = FIRST_REPORT_YEAR; year <= LAST_REPORT_YEAR; year++) {
     REPORT_YEARS.push(year);
 }
 
 // A year is only worth asking the API for when it is one of these.
-export function isReportYear(year) {
+export function isReportYear(year: unknown) {
     return REPORT_YEARS.indexOf(Number(year)) !== -1;
 }
 

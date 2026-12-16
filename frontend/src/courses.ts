@@ -6,17 +6,23 @@
 // TypeError on the second read and a blank page, and a doctor with three courses
 // never saw the third. This returns whatever is actually there, and nothing at
 // all rather than a crash when the session has no courses in it.
-export function doctorCourses() {
+export type DoctorCourse = {course_name: string};
+
+function isDoctorCourse(course: unknown): course is DoctorCourse {
+    return Boolean(course) && typeof (course as Partial<DoctorCourse>).course_name === 'string';
+}
+
+export function doctorCourses(): DoctorCourse[] {
     try {
-        const stored = JSON.parse(localStorage.getItem('c'));
+        const stored: unknown = JSON.parse(localStorage.getItem('c') ?? 'null');
 
         if (!Array.isArray(stored)) {
             return [];
         }
 
-        const list = Array.isArray(stored[0]) ? stored[0] : stored;
+        const list: unknown[] = Array.isArray(stored[0]) ? stored[0] : stored;
 
-        return list.filter((course) => course && typeof course.course_name === 'string');
+        return list.filter(isDoctorCourse);
     } catch (error) {
         return [];
     }

@@ -202,6 +202,15 @@ On this machine: MariaDB 10.11 and PHP 8.2.32.
   login screen against real users, and any SQL Server connection - the app no
   longer opens one.
 
+### Front-end TypeScript
+
+The API client, course and report helpers, number formatting, report controls,
+and shared chart states are typed. Existing routes, pages, dashboards, and
+charts can stay in JavaScript while they are migrated in smaller steps. From
+`frontend`, run `npm ci`, `npm run typecheck`, `npm test -- --watchAll=false`,
+and `npm run build`. The app still uses React Scripts 5, so the compiler is
+pinned to TypeScript 4.9.
+
 ### Dependencies
 
 The lock file dated from 2022 and would not install on PHP 8.1 or newer:
