@@ -177,18 +177,22 @@ export default function PivotAnalysis() {
                             {' '}{pivot.records.toLocaleString()} rows behind the whole table.
                         </p>
 
-                        {pivot.rows_total > pivot.rows.length || pivot.columns_total > pivot.columns.length ? (
+                        {(pivot.row_cut || pivot.column_cut) && (
                             <p className="pivot-cut">
-                                {pivot.rows_total > pivot.rows.length
-                                    ? `Showing the ${pivot.rows.length} ${plural(pivot.row.label)} with the highest ${pivot.measure.label.toLowerCase()} of ${pivot.rows_total}. `
-                                    : ''}
-                                {pivot.columns_total > pivot.columns.length
-                                    ? `Showing the ${pivot.columns.length} ${plural(pivot.column.label)} with the highest ${pivot.measure.label.toLowerCase()} of ${pivot.columns_total}. `
-                                    : ''}
+                                {[['row', pivot.row_cut, pivot.row], ['column', pivot.column_cut, pivot.column]]
+                                    .filter(([, cut]) => cut)
+                                    .map(([axis, cut, dimension]) => (
+                                        <React.Fragment key={axis}>
+                                            {axis === 'row' ? 'Rows: ' : 'Columns: '}
+                                            {cut.by === 'recency'
+                                                ? `the most recent ${cut.shown} ${plural(dimension.label)} of ${cut.total}. `
+                                                : `the ${cut.shown} ${plural(dimension.label)} with the highest ${pivot.measure.label.toLowerCase()} of ${cut.total}. `}
+                                        </React.Fragment>
+                                    ))}
                                 The All column and the All {plural(pivot.row.label)} row still cover every one of them, so the
                                 cells no longer add up to the totals.
                             </p>
-                        ) : null}
+                        )}
 
                         <div className={loading ? 'pivot-frame pivot-frame--loading' : 'pivot-frame'}>
                             <table className="pivot-table">
