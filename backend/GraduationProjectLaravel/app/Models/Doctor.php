@@ -86,4 +86,32 @@ class Doctor extends Model
     {
         return $this->role ?: Roles::DOCTOR;
     }
+
+    /**
+     * Whether this doctor teaches the course with that name.
+     *
+     * The relation is the fact table's own link between a doctor and a course.
+     * It is asked with exists() so the answer is one row rather than the 91,099
+     * the table holds.
+     */
+    public function teachesCourse(string $courseName): bool
+    {
+        return $this->courses()->where('courses.CourseName', $courseName)->exists();
+    }
+
+    /**
+     * Whether this account may read the course with that name.
+     *
+     * qa and dean read any course. A doctor reads the courses they teach, and a
+     * name that does not exist is refused to them the same way as one they do
+     * not teach: a different answer would tell them which names exist.
+     */
+    public function mayReadCourse($courseName): bool
+    {
+        if (in_array($this->roleName(), [Roles::QA, Roles::DEAN], true)) {
+            return true;
+        }
+
+        return is_string($courseName) && $courseName !== '' && $this->teachesCourse($courseName);
+    }
 }
