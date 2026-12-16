@@ -1,18 +1,9 @@
 import API_BASE from '../api';
 import React, {Component} from "react";
-import {
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend
-  ,
-  ResponsiveContainer
-} from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
+import ChartFrame from '../components/ChartFrame';
+import BarList from '../components/BarList';
 
 export default class Chart4 extends Component {
 
@@ -31,7 +22,7 @@ export default class Chart4 extends Component {
             console.log(res);
             this.setState(
                 {
-                    CSDept: Number.parseInt(res.data.CSPerformance[0].CSStudents,10)
+                    CSDept: Number.parseFloat(res.data.CSPerformance[0].CSStudents)
                 }
                 );
 
@@ -41,23 +32,23 @@ export default class Chart4 extends Component {
         await axios.get(`${API_BASE}/api/Dashboard/getISPerformance`).then(res =>
         {
             // console.log(res);
-            this.setState({ISDept: Number.parseInt(res.data.ISPerformance[0].ISStudents, 10)});
+            this.setState({ISDept: Number.parseFloat(res.data.ISPerformance[0].ISStudents)});
             console.log(this.state.ISDept);
         });
 
         await axios.get(`${API_BASE}/api/Dashboard/getITPerformance`).then(res =>
         {
-            this.setState({ITDept: Number.parseInt(res.data.ITPerformance[0].ITStudents, 10)});
+            this.setState({ITDept: Number.parseFloat(res.data.ITPerformance[0].ITStudents)});
             console.log(this.state.ITDept);
         });
         await axios.get(`${API_BASE}/api/Dashboard/getDSPerformance`).then(res =>
         {
-            this.setState({DSDept: Number.parseInt(res.data.DSPerformance[0].DSStudents, 10)});
+            this.setState({DSDept: Number.parseFloat(res.data.DSPerformance[0].DSStudents)});
             console.log(this.state.DSDept);
         });
         await axios.get(`${API_BASE}/api/Dashboard/getAIPerformance`).then(res =>
         {
-            this.setState({AIDept: Number.parseInt(res.data.AIPerformance[0].AIStudents, 10), loading: false});
+            this.setState({AIDept: Number.parseFloat(res.data.AIPerformance[0].AIStudents), loading: false});
             console.log(this.state.AIDept);
         });
 
@@ -73,56 +64,25 @@ export default class Chart4 extends Component {
         if (this.state.error) {
             return <ChartFailed />;
         }
-// function Chart4(){
-    const data = [
-        {
-          name: "IS",
-          IS: this.state.ISDept
-        },
-        {
-          name: "IT",
-          IT: this.state.ITDept
-        },
-        {
-          name: "CS",
-          CS: this.state.CSDept
-        },
-        {
-          name: "DS",
-          DS: this.state.DSDept
-        },
-        {
-          name: "AI",
-          AI: this.state.AIDept
-        }
-      ];   
-    return (
-      <div className="chart4 pb-4">
-        <ResponsiveContainer width="100%" height={400}><BarChart
-        height={300}
-        data={data}
-        margin={{
-        top: 20,
-        right: 30,
-        left: 20,
-        bottom:5 
-      }}
-    >
-      <CartesianGrid strokeDasharray="3 3" />
-      <XAxis dataKey="name" />
-      <YAxis />
-      <Tooltip />
-      <Legend />
-      <Bar dataKey="IS" stackId="a" fill="#165146" />
-      <Bar dataKey="IT" stackId="a" fill="#365068" />
-      <Bar dataKey="CS" stackId="a" fill="#622727" />
-      <Bar dataKey="DS" stackId="a" fill="#1E174E" />
-      <Bar dataKey="AI" stackId="a" fill="#694568" />
-    </BarChart>
-      </ResponsiveContainer>
-    </div>
-    );
-}
-}
-// export default Chart4;
 
+        const rows = [
+            {label: 'CS', value: this.state.CSDept},
+            {label: 'IS', value: this.state.ISDept},
+            {label: 'IT', value: this.state.ITDept},
+            {label: 'DS', value: this.state.DSDept},
+            {label: 'AI', value: this.state.AIDept},
+        ];
+
+        return (
+            <div className="chart4 pb-4">
+                <ChartFrame
+                    title="Average GPA by department"
+                    description="The average grade point average of the students in each department."
+                    unit="Each bar runs from 0 to 4, the GPA scale."
+                >
+                    <BarList rows={rows} max={4} unitLabel="Average GPA, 0 to 4." />
+                </ChartFrame>
+            </div>
+        );
+    }
+}

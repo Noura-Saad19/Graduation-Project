@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
+import ChartFrame from '../components/ChartFrame';
 export default class Chart1Doctor extends Component {
 // /Dashboard/averageGPA
     static propTypes = {
@@ -67,15 +68,12 @@ export default class Chart1Doctor extends Component {
 
         return (
             <div className="chart1 pt-4">
-                <div className="container1">
-                    <div className="column-1 ps-5 ">
-                        <h4> Relation between passed students and examType</h4>
-                    </div>
-
-                    <div class="dash"></div>
-                </div>
-
-                <ResponsiveContainer width="100%" height={400}><AreaChart
+                <ChartFrame
+                    title="Average final mark by exam type"
+                    description="For the course chosen above: the average final mark of the students who sat each exam type."
+                    unit="Vertical axis: average final mark out of 100. Horizontal axis: exam type."
+                >
+                <ResponsiveContainer width="100%" height={380}><AreaChart
                     height={400}
                     data={data}
                     margin={{
@@ -86,12 +84,13 @@ export default class Chart1Doctor extends Component {
                     }}
                 >
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
+                    <XAxis dataKey="name" label={{value: 'Exam type', position: 'insideBottom', offset: -6}} />
+                    <YAxis domain={[0, 100]} label={{value: 'Average final mark (0-100)', angle: -90, position: 'insideLeft'}} />
                     <Tooltip />
                     <Area type="monotone" dataKey="uv" stroke="#8787FF" fill="rgba(135, 135, 255, 1)" />
                 </AreaChart>
       </ResponsiveContainer>
+                </ChartFrame>
             </div>
         );
     }
