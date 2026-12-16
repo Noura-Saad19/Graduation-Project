@@ -4,6 +4,7 @@ import axios from "axios";
 import Table from 'react-bootstrap/Table'
 import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal/Navbar";
+import PageIntro from "../components/PageIntro";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
@@ -61,6 +62,12 @@ export default class FailedStudent extends Component {
         return (
             <React.Fragment>
                 <Navbar/>
+                <PageIntro
+                    title="How many students failed each course"
+                    summary="A count per course of the students who failed it, across the whole warehouse. It is the shortest way to see which courses carry the failures."
+                    columns={[['Course Name', "The course."], ['NoStudentsFailed', "How many students failed that course in total."]]}
+                    takeaway="The top of this list is where the quality office should spend its time; a course with a handful of failures is not the same problem as one with hundreds."
+                />
                 <Routes>
                     <Route path='/sendEmail' element={< Home/>}/>
                     <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard/>}/>

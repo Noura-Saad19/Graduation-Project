@@ -25,26 +25,12 @@ export default class QADashboard extends Component {
                     <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
                     <Route path='/about' element={< About />} />
                 </Routes>
-            <div className="container1 dashboard-page">
-                <div class="row ">
-                    <div className="col-sm-12 ">
-                    <div class="col1 bg-white mb-5 ">
-                        <Chart1/>
-                    </div>
-                    <div class="col11 bg-white">
-                        <Chart2/>
-                    </div>
-                </div>
-                </div>
-                <div class="row ">
-                    <div className="col-sm-12 ">
-                    <div class="col2 bg-white mb-5 w-100">
-                        <Chart3/>
-                    </div>
-                    <div class="col22 bg-white  w-100">
-                        <Chart4/>
-                    </div>
-                </div>
+            <div className="dashboard-page">
+                <div className="dashboard-grid">
+                    <section className="dashboard-card"><Chart1/></section>
+                    <section className="dashboard-card"><Chart2/></section>
+                    <section className="dashboard-card"><Chart3/></section>
+                    <section className="dashboard-card"><Chart4/></section>
                 </div>
             </div>
 

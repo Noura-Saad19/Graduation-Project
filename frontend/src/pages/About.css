@@ -1,0 +1,102 @@
+/* The About page. It shares the report pages' left margin so it lines up with
+   the rest of the app, and keeps its own type scale because it is prose, not a
+   table. */
+
+.about-page {
+    margin: 2rem 12% 3rem 20%;
+    max-width: 78ch;
+    color: #2f3450;
+    line-height: 1.6;
+}
+
+.about-hero__eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5c66d0;
+}
+
+.about-hero__title {
+    margin: 0 0 0.75rem;
+    font-size: 2rem;
+    color: #12121e;
+}
+
+.about-hero__lead {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #3d4258;
+}
+
+.about-section {
+    margin-top: 2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid #eceef6;
+}
+
+.about-section h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.25rem;
+    color: #12121e;
+}
+
+.about-list {
+    margin: 0.6rem 0 0;
+    padding-left: 1.1rem;
+}
+
+.about-list li {
+    margin-bottom: 0.4rem;
+}
+
+.about-note {
+    margin: 0.9rem 0 0;
+    padding: 0.7rem 0.9rem;
+    background: #f5f6fb;
+    border-radius: 8px;
+    color: #4a4f66;
+    font-size: 0.92rem;
+}
+
+.about-roles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 0.8rem;
+}
+
+.about-role {
+    padding: 1rem 1.1rem;
+    background: #fff;
+    border: 1px solid #e2e4ef;
+    border-top: 3px solid #5c66d0;
+    border-radius: 10px;
+}
+
+.about-role h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    color: #12121e;
+}
+
+.about-role p {
+    margin: 0;
+    font-size: 0.93rem;
+    color: #4a4f66;
+}
+
+.about-foot {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eceef6;
+    color: #6d7288;
+    font-size: 0.92rem;
+}
+
+@media screen and (max-width: 900px) {
+    .about-page {
+        margin: 1.25rem 1rem 2rem;
+    }
+}

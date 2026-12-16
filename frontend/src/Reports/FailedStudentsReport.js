@@ -5,6 +5,7 @@ import PropTypes from "prop-types";
 import Table from 'react-bootstrap/Table'
 import ServerPager from "../components/ServerPager";
 import Navbar from "../Navbar/Horizontal/Navbar";
+import PageIntro from "../components/PageIntro";
 import {Route, Routes, useParams} from "react-router-dom";
 import Home from "../pages/Home";
 import About from "../pages/About";
@@ -87,6 +88,12 @@ export default class FailedStudentsReport extends Component {
         return (
             <React.Fragment>
                 <Navbar/>
+                <PageIntro
+                    title="Failed students, one year"
+                    summary="The students who failed a course in the year in the address, with the course and the mark they finished with."
+                    columns={[['Full Name', "The student."], ['Failed Course', "The course they failed that year."], ['Final Grade', "Year work plus final exam, out of 100."], ['Hours', "Credit hours of the course, so a heavy failure weighs more than a light one."]]}
+                    takeaway="Sort by course to see which course accounts for most of the year’s failures, and by grade to see how far below the pass mark they fell."
+                />
                 <Routes>
                     <Route path='/sendEmail' element={< Home />} />
                     <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard />} />
