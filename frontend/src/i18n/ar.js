@@ -210,7 +210,6 @@ const ar = {
     'import.error.badfile': 'الخدمة لم تقبل هذا الملف. يجب أن يكون ‎.xlsx أو ‎.xls أو ‎.csv وأقل من 10 ميغابايت.',
     'import.error.check': 'تعذّر فحص الملف. تأكد أن الخدمة تعمل ثم حاول مرة أخرى.',
     'import.error.write': 'لم تُكتب الصفوف. الخدمة رفضت الدفعة ولم يتغير شيء.',
-d86aa2e (The import page in Arabic)
 
     'nav.home': 'الرئيسية',
     'nav.courseReports': 'تقارير المقررات',
