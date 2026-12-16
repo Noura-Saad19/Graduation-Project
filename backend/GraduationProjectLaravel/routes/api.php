@@ -70,6 +70,12 @@ Route::middleware(['auth:sanctum', VerifyDoctorPasswordSession::class])->group(f
         Route::post('/Dashboard/TAPerformanceForCourse',[\App\Http\Controllers\Dashboards\DashboardController::class,'TAPerformanceForCourse']);
         Route::post('/Dashboard/attendancePercentageForCourse',[\App\Http\Controllers\Dashboards\DashboardController::class,'attendancePercentageForCourse']);
         Route::post('/Dashboard/relationExamType',[\App\Http\Controllers\Dashboards\DashboardController::class,'relationExamType']);
+
+        // The cross-tab: the reader picks two dimensions and a measure. The keys
+        // are checked against a list in the controller, and a doctor is narrowed
+        // to their own rows the same way the reports are.
+        Route::get('/Analysis/options',[\App\Http\Controllers\Analysis\PivotController::class,'options']);
+        Route::post('/Analysis/pivot',[\App\Http\Controllers\Analysis\PivotController::class,'pivot']);
     });
 
     // The whole college: every report, and the dashboards that count across all

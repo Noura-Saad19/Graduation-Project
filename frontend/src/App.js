@@ -26,6 +26,8 @@ import TeachingBoard from "./pages/TeachingBoard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
 import ImportSheet from "./pages/ImportSheet";
+import PivotAnalysis from "./pages/PivotAnalysis";
+import OnlyForRoles from "./components/OnlyForRoles";
 import DoctorReport from "./Reports/DoctorReport";
 import Chart24Doctor from "./Charts/Chart24Doctor";
 import DoctorReport4 from "./Reports/DoctorReport4";
@@ -74,7 +76,8 @@ class App extends Component {
             <Route path="/Dashboards/ExecutiveDashboard" element={ <EDashboard/> } />
             <Route path="/SendEmail/contact" element={ <Contact/> } />
             <Route path="/about" element={ <About/> } />
-            <Route path="/Imports" element={ <ImportSheet/> } />
+            <Route path="/Imports" element={ <OnlyForRoles roles={['qa', 'dean']}><ImportSheet/></OnlyForRoles> } />
+            <Route path="/Analysis" element={ <PivotAnalysis/> } />
             <Route path="/TeachingBoard" element={ <TeachingBoard/> } />
             <Route path="/Dean" element={ <Dean/> } />
             <Route path="/Doctor" element={ <Doctor/> } />

@@ -126,40 +126,43 @@ svg {
        fit on a phone. Scoped to the tables that are data tables: the one-column
        course list beside a report is a picker, not a table, and stays a normal
        box that fits the screen. */
-    .col-sm-9 .table-scroll table,
-    .col-sm-9 .table-responsive table,
-    .col-sm-9 .table-responsive-sm table,
-    .col-sm-12 .table-scroll table,
-    .col-sm-12 .table-responsive table,
-    .col-sm-12 .table-responsive-sm table,
-    .col-sm-12 .table-responsive-md table {
+    /* Only a table with three or more columns needs the sideways travel: a
+       two-column table fits a phone, and forcing it wide scrolls for nothing.
+       The first column of a wide table stays pinned below. */
+    .col-sm-9 .table-scroll table:has(thead th:nth-child(3)),
+    .col-sm-9 .table-responsive table:has(thead th:nth-child(3)),
+    .col-sm-9 .table-responsive-sm table:has(thead th:nth-child(3)),
+    .col-sm-12 .table-scroll table:has(thead th:nth-child(3)),
+    .col-sm-12 .table-responsive table:has(thead th:nth-child(3)),
+    .col-sm-12 .table-responsive-sm table:has(thead th:nth-child(3)),
+    .col-sm-12 .table-responsive-md table:has(thead th:nth-child(3)) {
         min-width: 640px;
         width: 100%;
     }
 
-    .col-sm-9 .table-scroll th:first-child,
-    .col-sm-9 .table-scroll td:first-child,
-    .col-sm-9 .table-responsive th:first-child,
-    .col-sm-9 .table-responsive-sm th:first-child,
-    .col-sm-9 .table-responsive-sm td:first-child,
-    .col-sm-12 .table-scroll th:first-child,
-    .col-sm-12 .table-scroll td:first-child,
-    .col-sm-12 .table-responsive th:first-child,
-    .col-sm-12 .table-responsive-sm th:first-child,
-    .col-sm-12 .table-responsive-sm td:first-child,
-    .col-sm-12 .table-responsive-md th:first-child,
-    .col-sm-12 .table-responsive-md td:first-child {
+    .col-sm-9 .table-scroll table:has(thead th:nth-child(3)) th:first-child,
+    .col-sm-9 .table-scroll table:has(thead th:nth-child(3)) td:first-child,
+    .col-sm-9 .table-responsive table:has(thead th:nth-child(3)) th:first-child,
+    .col-sm-9 .table-responsive-sm table:has(thead th:nth-child(3)) th:first-child,
+    .col-sm-9 .table-responsive-sm table:has(thead th:nth-child(3)) td:first-child,
+    .col-sm-12 .table-scroll table:has(thead th:nth-child(3)) th:first-child,
+    .col-sm-12 .table-scroll table:has(thead th:nth-child(3)) td:first-child,
+    .col-sm-12 .table-responsive table:has(thead th:nth-child(3)) th:first-child,
+    .col-sm-12 .table-responsive-sm table:has(thead th:nth-child(3)) th:first-child,
+    .col-sm-12 .table-responsive-sm table:has(thead th:nth-child(3)) td:first-child,
+    .col-sm-12 .table-responsive-md table:has(thead th:nth-child(3)) th:first-child,
+    .col-sm-12 .table-responsive-md table:has(thead th:nth-child(3)) td:first-child {
         position: sticky;
         left: 0;
         z-index: 2;
         background: #fff;
     }
 
-    .col-sm-9 .table-scroll thead th:first-child,
-    .col-sm-9 .table-responsive-sm thead th:first-child,
-    .col-sm-12 .table-scroll thead th:first-child,
-    .col-sm-12 .table-responsive-sm thead th:first-child,
-    .col-sm-12 .table-responsive-md thead th:first-child {
+    .col-sm-9 .table-scroll table:has(thead th:nth-child(3)) thead th:first-child,
+    .col-sm-9 .table-responsive-sm table:has(thead th:nth-child(3)) thead th:first-child,
+    .col-sm-12 .table-scroll table:has(thead th:nth-child(3)) thead th:first-child,
+    .col-sm-12 .table-responsive-sm table:has(thead th:nth-child(3)) thead th:first-child,
+    .col-sm-12 .table-responsive-md table:has(thead th:nth-child(3)) thead th:first-child {
         background: #5c66d0;
         z-index: 3;
     }
@@ -167,8 +170,8 @@ svg {
     /* A sticky cell only holds still when the table's borders are separate:
        with collapsed borders the cell is positioned by the collapsed grid and
        scrolls with it. The spacing is zero, so it looks the same. */
-    .col-sm-9 table,
-    .col-sm-12 table {
+    .col-sm-9 table:has(thead th:nth-child(3)),
+    .col-sm-12 table:has(thead th:nth-child(3)) {
         border-collapse: separate;
         border-spacing: 0;
     }
@@ -328,9 +331,8 @@ svg {
         padding: 1.25rem 1.25rem 2rem 270px;
     }
 
+    /* The offset belongs to .page-shell; this only narrows the cards. */
     .report-cards {
-        margin-left: 270px;
-        margin-right: 1.25rem;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     }
 
