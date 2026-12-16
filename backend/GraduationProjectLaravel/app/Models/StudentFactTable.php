@@ -13,8 +13,14 @@ class StudentFactTable extends Model
     // StudentFactTable apart into student_fact_tables, and every report reads
     // this table.
     protected $table = 'student_facts';
+
+    // The table has no created_at or updated_at columns.
+    public $timestamps = false;
+    // The import writes whole rows, so every column it fills has to be here.
     protected $fillable = [
-        'doctor_id','course_id','ta_score'
+        'student_id','course_id','department_code','doctor_id','exam_id','time_id',
+        'group_id','ta_id','location_id','ta_score','doctor_score','year_work',
+        'final_work','course_success','attendance_percentage',
     ];
 
     public function student()

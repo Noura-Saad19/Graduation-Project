@@ -107,6 +107,11 @@ Route::middleware(['auth:sanctum', VerifyDoctorPasswordSession::class])->group(f
             ->where('report', 'year|failed-students|average-year')
             ->where('year', '[0-9]{4}');
 
+        // The faculty's own sheet, in: a preview that writes nothing, then a
+        // commit of the batch the preview produced. Both are qa and dean only.
+        Route::post('/Imports/preview', [\App\Http\Controllers\Imports\ImportController::class, 'preview']);
+        Route::post('/Imports/{batch}/commit', [\App\Http\Controllers\Imports\ImportController::class, 'commit']);
+
         // The same two files, made on the server instead of by the browser: a
         // real workbook and a real PDF, for when a file has to exist without a
         // reader pressing anything.
