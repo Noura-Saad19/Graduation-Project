@@ -72,7 +72,18 @@ export default class CourseByManyDoctors extends Component {
                 <div className="container">
                     <div className="row pt-5">
                         <div className="col-sm-3">
-                            <PagedTable rows={this.state.Courses2}>{rows => (
+                            <input
+                                type="search"
+                                className="form-control mb-3"
+                                placeholder="Search courses"
+                                value={this.state.search || ''}
+                                onChange={e => this.setState({search: e.target.value})}
+                            />
+                            <PagedTable rows={this.state.Courses2.filter(item => {
+                                const term = (this.state.search || '').trim().toLowerCase();
+
+                                return term === '' || String(item.CourseName).toLowerCase().includes(term);
+                            })}>{rows => (
 <Table className="w-75 ms-5" striped bordered hover responsive="sm">
                                 <thead>
                                 <tr  style={{

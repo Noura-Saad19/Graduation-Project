@@ -31,6 +31,7 @@ import AppWrapper from "./Login/AppWrapper";
 import CourseByManyDoctors from "./Reports/CourseByManyDoctors";
 import RelationExam from "./Reports/RelationExam";
 import TeachingBoard from "./pages2/TeachingBoard";
+import NotFound from "./pages2/NotFound";
 import DoctorReport from "./Reports/DoctorReport";
 import Doctor2 from "./Reports/Doctor2";
 import DoctorReport2 from "./Reports/DoctorReport2";
@@ -88,6 +89,7 @@ class App extends Component {
             <Route path="/Doctor" element={ <Doctor/> } />
             <Route path="/Doctor2" element={ <Doctor2/> } />
             <Route path="/QA" element={ <QA/> } />
+            <Route path="*" element={ <NotFound/> } />
 
         </Routes>
 
