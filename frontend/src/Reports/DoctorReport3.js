@@ -102,7 +102,7 @@ export default class DoctorReport3 extends Component {
                                         <>
                                             <tr>
                                                 <td className="text-end"> {item.StudentsPerformance}</td>
-                                                <td className="text-end">{item.AttendancePercentage}</td>
+                                                <td className="text-end">{item.AttendancePercentage}%</td>
 
 
                                             </tr>

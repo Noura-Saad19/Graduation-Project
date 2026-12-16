@@ -421,8 +421,13 @@ group by courses.CourseName');
 
         $course = course::select('CID')->where('CourseName', $request->course)->get();
         $data=studentfacttable::
+        // Attendance is stored as a fraction (0.47 for 47%), because that is how
+        // the data is generated. The report speaks percent everywhere else - the
+        // dashboard chart multiplies by 100 - so this multiplies too, instead of
+        // handing the page a number that reads as 0.47 under a heading that says
+        // "Attendance Percentage".
         selectRaw('studentfacttables.YearWork+studentfacttables.FinalWork AS StudentsPerformance ,
-         studentfacttables.AttendancePercentage')
+         round(studentfacttables.AttendancePercentage * 100, 0) AS AttendancePercentage')
             ->where("studentfacttables.CourseID", $course[0]->CID)
             ->get();
         return response()->json([
