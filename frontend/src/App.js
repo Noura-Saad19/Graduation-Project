@@ -28,6 +28,7 @@ import About from "./pages/About";
 import ImportSheet from "./pages/ImportSheet";
 import PivotAnalysis from "./pages/PivotAnalysis";
 import EarlyWarning from "./pages/EarlyWarning";
+import ExamDifficulty from "./pages/ExamDifficulty";
 import OnlyForRoles from "./components/OnlyForRoles";
 import DoctorReport from "./Reports/DoctorReport";
 import Chart24Doctor from "./Charts/Chart24Doctor";
@@ -80,6 +81,7 @@ class App extends Component {
             <Route path="/Imports" element={ <OnlyForRoles roles={['qa', 'dean']}><ImportSheet/></OnlyForRoles> } />
             <Route path="/Analysis" element={ <PivotAnalysis/> } />
             <Route path="/EarlyWarning" element={ <EarlyWarning/> } />
+            <Route path="/ExamDifficulty" element={ <ExamDifficulty/> } />
             <Route path="/TeachingBoard" element={ <TeachingBoard/> } />
             <Route path="/Dean" element={ <Dean/> } />
             <Route path="/Doctor" element={ <Doctor/> } />

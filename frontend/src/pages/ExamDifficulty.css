@@ -1,0 +1,126 @@
+/* Which kinds of exam end in lower marks. */
+
+.difficulty-page {
+    padding-bottom: 3rem;
+}
+
+.difficulty-summary {
+    margin: 0 0 1rem;
+    color: #3c4050;
+    font-size: 0.95rem;
+}
+
+.difficulty-frame {
+    border: 1px solid #e2e4ee;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    background: #fff;
+}
+
+.difficulty-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.92rem;
+}
+
+.difficulty-table th,
+.difficulty-table td {
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid #eceef5;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.difficulty-table thead th {
+    background: #5c66d0;
+    color: #fff;
+    font-weight: 600;
+}
+
+.difficulty-table thead th.text-end {
+    text-align: right;
+}
+
+.difficulty-table tbody th[scope="row"] {
+    font-weight: 600;
+    color: #22252f;
+    position: sticky;
+    left: 0;
+    background: #f7f8fc;
+    z-index: 2;
+}
+
+.difficulty-mark {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 12rem;
+}
+
+.difficulty-bar {
+    display: block;
+    width: 7rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: #eceef5;
+    overflow: hidden;
+}
+
+.difficulty-bar span {
+    display: block;
+    height: 100%;
+    background: #5c66d0;
+}
+
+.difficulty-value {
+    font-variant-numeric: tabular-nums;
+    color: #22252f;
+}
+
+.difficulty-thin {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 999px;
+    background: #fdf6f1;
+    border: 1px solid #e6c9b4;
+    color: #8a5330;
+    font-size: 0.7rem;
+    vertical-align: middle;
+}
+
+.difficulty-note {
+    margin: 0.75rem 0 0;
+    color: #5b6070;
+    font-size: 0.85rem;
+}
+
+.difficulty-error {
+    margin: 1rem 0;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid #c0453f;
+    background: #fdf2f1;
+    color: #7c2b27;
+}
+
+@media (max-width: 640px) {
+    .difficulty-table {
+        font-size: 0.85rem;
+    }
+
+    .difficulty-bar {
+        width: 4rem;
+    }
+}
+
+/* When the whole spread is a rounding error, the page says so instead of
+   letting nine rows imply a finding. */
+.difficulty-close {
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.9rem;
+    border-left: 3px solid #b4632f;
+    background: #fdf6f1;
+    color: #6b4227;
+    font-size: 0.9rem;
+}
