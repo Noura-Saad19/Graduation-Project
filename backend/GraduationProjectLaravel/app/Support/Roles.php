@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The roles an account can sign in with.
@@ -35,6 +36,12 @@ class Roles
      */
     public static function restoreKnownAccounts(): void
     {
+        // Before the role migration has run the column is not there yet, and an
+        // import can run first: skip rather than fail.
+        if (! Schema::hasColumn('doctors', 'role')) {
+            return;
+        }
+
         foreach (self::BY_EMAIL as $email => $role) {
             DB::table('doctors')->where('email', $email)->update(['role' => $role]);
         }
