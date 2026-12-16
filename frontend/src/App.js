@@ -28,7 +28,6 @@ import FailedStudent2021 from "./Reports/FailedStudent2021";
 import FailedStudent2022 from "./Reports/FailedStudent2022";
 import Logout from "./Logout";
 import AppWrapper from "./Login/AppWrapper";
-import DoctorDashboard2 from "./Dashboards/DoctorDashboard2";
 import CourseByManyDoctors from "./Reports/CourseByManyDoctors";
 import RelationExam from "./Reports/RelationExam";
 import TeachingBoard from "./pages2/TeachingBoard";
@@ -36,7 +35,6 @@ import DoctorReport from "./Reports/DoctorReport";
 import Doctor2 from "./Reports/Doctor2";
 import DoctorReport2 from "./Reports/DoctorReport2";
 import Chart24Doctor from "./Charts/chart24Doctor";
-import Chart24Doctor2 from "./Charts/chart24Doctor2";
 import DoctorReport3 from "./Reports/DoctorReport3";
 import DoctorReport4 from "./Reports/DoctorReport4";
 import DoctorReport5 from "./Reports/DoctorRepor5";
@@ -82,8 +80,7 @@ class App extends Component {
             {/*<Route path="/Dashboards/DoctorDashboard" element={ <DoctorDashboard/> } />*/}
 
             <Route path="/Dashboards/DoctorDashboard" element={ <Chart24Doctor/> } />
-            <Route path="/Dashboards/DoctorDashboard2" element={ <Chart24Doctor2/> } />
-            <Route path="/Dashboards/DoctorDashboard2" element={ <DoctorDashboard2/> } />
+
             <Route path="/Dashboards/ExecutiveDashboard" element={ <EDashboard/> } />
             <Route path="/SendEmail/contact" element={ <Contact/> } />
             <Route path="/TeachingBoard" element={ <TeachingBoard/> } />
