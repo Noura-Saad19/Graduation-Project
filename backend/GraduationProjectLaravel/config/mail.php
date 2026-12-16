@@ -16,6 +16,13 @@ return [
     'default' => env('MAIL_MAILER', 'smtp'),
 
     /*
+    | Where the contact form's messages are delivered. Unset, they go to the
+    | from address, so a site with one mailbox needs nothing extra.
+    */
+
+    'contact_to' => env('MAIL_CONTACT_TO'),
+
+    /*
     |--------------------------------------------------------------------------
     | Mailer Configurations
     |--------------------------------------------------------------------------
