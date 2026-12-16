@@ -1,44 +1,57 @@
 import API_BASE from '../api';
+import {doctorCourses} from '../courses';
 import React, {Component} from "react";
-
-import Table from 'react-bootstrap/Table'
+import axios from "axios";
+import Table from 'react-bootstrap/Table';
 import Navbar from "../Navbar/Horizontal";
 import {Route, Routes} from "react-router-dom";
 import Home from "../pages";
 import About from "../pages/about";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Report1, Report2} from "../pages2/Reports";
-import TechnicalTeam from "../pages2/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
-import Doctor from "./Doctor";
-import axios from "axios";
-import Button from "react-bootstrap/Button";
+
+// How a course's marks are spread over the exam types: for the chosen course, how
+// many students sat each type and what they averaged.
 export default class RelationExam extends Component {
+    state = {
+        course: "",
+        rows: [],
+        loading: false,
+        error: false,
+        shown: false,
+    }
 
-    constructor(props) {
-        super(props);
-        this.state = {
-            course: "",
-
+    async show(course) {
+        if (!course) {
+            return;
         }
-        this.handleClick = this.handleClick.bind(this);
-        // this.setState=(this.handleClick);
+
+        this.setState({course, loading: true, error: false});
+
+        try {
+            const res = await axios.post(`${API_BASE}/api/Dashboard/relationExamType`, {course1: course});
+            const rows = (res.data && res.data.chart1) || [];
+
+            this.setState({
+                rows: rows.map(row => ({
+                    examType: row.ExamType,
+                    // avgFinalWork is the number of students who sat the type with a
+                    // final mark above 18, whatever its name says; the average is
+                    // the field beside it.
+                    students: Number(row.avgFinalWork),
+                    average: Number(row.avgFinalMark),
+                })),
+                loading: false,
+                shown: true,
+            });
+        } catch (e) {
+            this.setState({error: true, loading: false, shown: true});
+        }
     }
 
-
-    async handleClick(value) {
-        const Datas = {
-            course: value,
-            // course2:value
-        };
-        console.log(Datas);
-        await axios.post(`${API_BASE}/api/Reports/examRelation`, Datas).then(response => {
-            console.log(response.data);
-            // localStorage.setItem("TAper", response.data.TAper);
-        });
-    }
     render() {
-        var k = JSON.parse(localStorage.getItem("c"));
+        const courses = doctorCourses();
+
         return (
             <React.Fragment>
                 <Navbar/>
@@ -49,18 +62,65 @@ export default class RelationExam extends Component {
                 </Routes>
                 <div className="container">
                     <div className="row">
+                        <div className="col-sm-12">
+                            <h3 className="mt-4 mb-2">Exam types and marks</h3>
+                            <p className="text-muted mb-4">
+                                For the course you pick: how many students sat each exam type, and what they averaged.
+                            </p>
 
-                        <Button className="btn-primary" type="submit" onClick={this.handleClick.bind(this,k[0][0].CourseName)}>Show</Button>
+                            {courses.length === 0
+                                ? <div className="chart-state">This account teaches no course yet, so there is nothing to show.</div>
+                                : <div className="d-flex flex-wrap gap-2 mb-4">
+                                    <select
+                                        className="form-select"
+                                        style={{maxWidth: '320px'}}
+                                        value={this.state.course}
+                                        onChange={e => this.show(e.target.value)}
+                                    >
+                                        <option value="">Choose a course</option>
+                                        {courses.map(course => (
+                                            <option key={course.CourseName} value={course.CourseName}>{course.CourseName}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            }
+
+                            {this.state.loading && <p className="text-muted">Loading...</p>}
+
+                            {this.state.error &&
+                                <div className="chart-state chart-state--failed">
+                                    The marks could not be loaded. Check that the API is running and try again.
+                                </div>
+                            }
+
+                            {!this.state.loading && !this.state.error && this.state.shown && this.state.rows.length === 0 &&
+                                <p className="text-muted">No marks are recorded for this course.</p>
+                            }
+
+                            {this.state.rows.length > 0 &&
+                                <Table striped bordered hover responsive="sm">
+                                    <thead>
+                                    <tr style={{backgroundColor: '#5C66D0'}}>
+                                        <th>Exam type</th>
+                                        <th className="text-end">Students</th>
+                                        <th className="text-end">Average final mark</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {this.state.rows.map(row => (
+                                        <tr key={row.examType}>
+                                            <td>{row.examType}</td>
+                                            <td className="text-end">{row.students.toLocaleString()}</td>
+                                            <td className="text-end">{row.average.toFixed(1)}</td>
+                                        </tr>
+                                    ))}
+                                    </tbody>
+                                </Table>
+                            }
+                        </div>
                     </div>
-
                 </div>
                 <Navbar2/>
-                <Routes>
-                    <Route path='/Doctor' exact component={< Doctor/>}/>
-                    <Route path='/Reports/Report1' exact component={< Report1/>}/>
-                    <Route path='/Reports/Report2' exact component={< Report2/>}/>
-                    <Route path='/TechnicalTeam' exact component={< TechnicalTeam/>}/>
-                </Routes>
             </React.Fragment>
         );
     }
