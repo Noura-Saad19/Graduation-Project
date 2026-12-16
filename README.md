@@ -91,26 +91,48 @@ php artisan serve            # http://127.0.0.1:8000
 The warehouse tables start empty: the repository carries no data. Generate it and
 load it as described under [The data](#the-data).
 
-### Sign-in tokens
+### Signing in
 
-`POST /api/login` answers with a token, and the front end sends it back as
-`Authorization: Bearer <token>`. A token lasts a day: `SANCTUM_EXPIRATION` in
-`.env` is its lifetime in minutes, and `null` goes back to tokens that never
-expire. Once a token is past its lifetime the API answers 401, and the front end
-drops it and sends the reader back to the sign-in screen. Signing out drops the
-token of the machine that signed out, not the others.
+`POST /api/login` starts a session and answers with the session cookie, not with
+a token. The cookie is httpOnly (`config/session.php`), so the page cannot read
+it and a script injected into the page has nothing to take. The front end sends
+it by itself (`withCredentials` on axios, `credentials: 'include'` on fetch, both
+set once in `frontend/src/api.js`).
 
-The rows of expired tokens are removed by `sanctum:prune-expired --hours=24`,
-which `app/Console/Kernel.php` schedules daily. A schedule only runs where the
-scheduler does; on a host that is this line in cron:
+A cookie that can act on its own needs a CSRF check, so the front end asks for
+one first: `GET /sanctum/csrf-cookie` sets the `XSRF-TOKEN` cookie, and every
+request that changes something sends it back as `X-XSRF-TOKEN`. That cookie is
+not a credential, and it is the only one JavaScript can see.
+
+Four settings in `.env` decide how this works:
+
+| setting | what it does |
+|---|---|
+| `FRONTEND_URL` | the SPA's origin, or a comma-separated list. The API answers only these origins with cookies. A wildcard cannot be used with credentials. Left unset, `APP_URL` and `http://localhost:3000` are allowed, which covers a deployment that serves the built front end from the API's own host. |
+| `SANCTUM_STATEFUL_DOMAINS` | the hosts the browser may call the API from as a first-party client, `host[:port]`, no scheme. A request whose `Origin` or `Referer` is on this list gets a session and the CSRF check. It adds to the defaults (localhost, the development server, `APP_URL`), so it cannot lock the development page out. |
+| `SESSION_DOMAIN` | blank/`null` for the API's own host; `.example.com` when the SPA is on a subdomain. |
+| `SESSION_SAME_SITE` | `lax` when the SPA and the API share a host (`localhost:3000` and `localhost:8000` do). A SPA on another site needs `none`, which needs `SESSION_SECURE_COOKIE=true` and https. |
+
+The API still accepts `Authorization: Bearer <token>` for scripts, and a token
+still lasts as long as `SANCTUM_EXPIRATION` says. It is no longer issued by
+`/api/login`: a token in the sign-in answer would be a token in JavaScript,
+which is what this changed. A token's expired rows are removed by
+`sanctum:prune-expired --hours=24`, which `app/Console/Kernel.php` schedules
+daily. A schedule only runs where the scheduler does; on a host that is this
+line in cron:
 
 ```sh
 * * * * * cd /path/to/backend/GraduationProjectLaravel && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-`SANCTUM_STATEFUL_DOMAINS` is left at its default, which covers localhost and the
-application's own address. It only matters for cookie-based first-party sessions,
-and this API authenticates with the bearer token.
+Signing in itself does not depend on that list: the route starts a session for
+any caller, so a script or a test that sends no `Origin` is signed in the same
+way, and gets a session cookie it can keep. What the list decides is whether a
+*browser* on that origin is treated as first-party on every later call.
+
+A session ends when it is signed out of (`POST /api/logout` invalidates it),
+when it has been idle for `SESSION_LIFETIME` minutes, or when its cookie is gone.
+A doctor who signs out on one machine stays signed in on the others.
 
 ### Who may call the API from a page
 
@@ -127,13 +149,17 @@ cross-origin request.
 ```sh
 cd frontend
 npm install
-REACT_APP_API_BASE=http://127.0.0.1:8000 npm start   # http://localhost:3000
+REACT_APP_API_BASE=http://localhost:8000 npm start   # http://localhost:3000
 ```
 
 `REACT_APP_API_BASE` is the API's address. Leave it out and the front end talks to
-`http://127.0.0.1:8000`, which is what it always did.
+`http://localhost:8000`. Use `localhost` rather than `127.0.0.1` unless you know
+why: the session cookie belongs to the host that set it, and a page on
+`localhost:3000` only shares cookies with `localhost:8000`, not with
+`127.0.0.1:8000`. The address also has to be on `SANCTUM_STATEFUL_DOMAINS` for
+the API to treat the page as its own.
 
-### Signing in
+### The demo accounts
 
 Three accounts work as soon as the data is loaded:
 

@@ -1,45 +1,54 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import API_BASE from "./api";
+import API_BASE, { ensureCsrfCookie } from "./api";
 
-// The sign-out route cleared the stored session but never navigated anywhere:
-// useNavigate returns a navigate function, it does not navigate, so the call
-// that looked like a redirect did nothing and the browser was left on an empty
-// page with the URL still on /Logout.
+// Signing out has to end the session on the server, not only in this browser:
+// the credential is an httpOnly cookie the page cannot read, so leaving it in
+// place would sign the reader straight back in on the next visit.
 //
-// It also left the API token alive. A token removed from this browser is still
-// a working credential until it is deleted on the server, so it is revoked
-// first, then the session is cleared, then the browser goes back to the
-// sign-in form rather than to a profile page a signed-out visitor cannot see.
+// The order is: ask the API to end the session (which expires the cookie), then
+// clear the profile the pages drew from localStorage, then go back to the
+// sign-in form. If the API cannot be reached the browser still leaves the
+// screen, and the cookie is left for the API's own session lifetime.
 const Logout = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
+        const clearProfile = () => {
+            [
+                "GraduationYear",
+                "drName",
+                "TAper",
+                "Attendper",
+                "Description",
+                "MasterDegree",
+                "Gender",
+                "email",
+                "c",
+                "Studentper",
+                "drId",
+            ].forEach((key) => localStorage.removeItem(key));
+        };
 
-        if (token) {
-            fetch(`${API_BASE}/api/logout`, {
-                method: "POST",
-                headers: { Authorization: `Bearer ${token}` },
-            }).catch(() => {});
-        }
+        const signOut = async () => {
+            try {
+                // The API checks this on the sign-out post, like any other
+                // request that changes something.
+                await ensureCsrfCookie();
 
-        [
-            "token",
-            "GraduationYear",
-            "drName",
-            "TAper",
-            "Attendper",
-            "Description",
-            "MasterDegree",
-            "Gender",
-            "email",
-            "c",
-            "Studentper",
-            "drId",
-        ].forEach((key) => localStorage.removeItem(key));
+                await fetch(`${API_BASE}/api/logout`, {
+                    method: "POST",
+                    credentials: "include",
+                });
+            } catch (error) {
+                // Nothing to do: the page leaves either way.
+            }
 
-        navigate("/", { replace: true });
+            clearProfile();
+            navigate("/", { replace: true });
+        };
+
+        signOut();
     }, [navigate]);
 
     return null;

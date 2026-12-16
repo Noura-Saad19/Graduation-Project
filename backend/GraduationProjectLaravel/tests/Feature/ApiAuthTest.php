@@ -6,6 +6,7 @@ use App\Models\Doctor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -13,9 +14,13 @@ use Tests\TestCase;
  * route answered anyone who asked, and four of them answered twice because
  * routes/web.php repeated them without the /api prefix.
  *
- * These tests hold the door shut: a request without a token is refused before
- * it reaches a controller, the token login hands out opens it, logging out
- * closes it again, and the old web paths are gone rather than quietly open.
+ * These tests hold the door shut: a request without a session is refused before
+ * it reaches a controller, signing in opens it, signing out closes it again, and
+ * the old web paths are gone rather than quietly open.
+ *
+ * The credential is the session cookie, not a token. The cookie is httpOnly, so
+ * the tests assert what the server did with the session rather than a value the
+ * page could have read.
  */
 class ApiAuthTest extends TestCase
 {
@@ -24,6 +29,13 @@ class ApiAuthTest extends TestCase
     private const EMAIL = 'doctor@graduation.test';
 
     private const PASSWORD = 'secret-password';
+
+    /**
+     * The SPA's address. Sanctum only treats a request as first-party when its
+     * Origin or Referer is one of SANCTUM_STATEFUL_DOMAINS, and this is the one
+     * the test client claims to come from.
+     */
+    private const ORIGIN = 'http://localhost:3000';
 
     /**
      * One doctor row, written the way the warehouse data arrives: DrID is a
@@ -41,7 +53,15 @@ class ApiAuthTest extends TestCase
         return Doctor::where('email', self::EMAIL)->firstOrFail();
     }
 
-    public function test_a_report_route_refuses_a_request_without_a_token(): void
+    private function signIn(): TestResponse
+    {
+        return $this->withHeader('Origin', self::ORIGIN)->postJson('/api/login', [
+            'email' => self::EMAIL,
+            'password' => self::PASSWORD,
+        ]);
+    }
+
+    public function test_a_report_route_refuses_a_request_without_a_session(): void
     {
         $this->makeDoctor();
 
@@ -49,62 +69,88 @@ class ApiAuthTest extends TestCase
             ->assertStatus(401);
     }
 
-    public function test_login_issues_a_token_that_opens_the_report_routes(): void
+    public function test_signing_in_starts_a_session_that_opens_the_report_routes(): void
     {
-        $this->makeDoctor();
+        $doctor = $this->makeDoctor();
 
-        $login = $this->postJson('/api/login', [
-            'email' => self::EMAIL,
-            'password' => self::PASSWORD,
-        ])->assertOk();
+        $login = $this->signIn()->assertOk();
 
-        $token = $login->json('token');
+        // No token in the answer: the credential is the httpOnly session
+        // cookie, and a page cannot read it.
+        $this->assertArrayNotHasKey('token', $login->json());
+        $login->assertCookie(config('session.cookie'));
 
-        $this->assertIsString($token);
-        $this->assertNotSame('', $token);
+        // The session holds the doctor, and the guarded routes answer.
+        $this->assertAuthenticatedAs($doctor, 'doctor');
 
-        $this->withHeader('Authorization', 'Bearer '.$token)
+        $this->actingAs($doctor, 'doctor')
             ->getJson('/api/Reports/getAllCourses')
             ->assertOk();
     }
 
-    public function test_a_wrong_password_issues_no_token(): void
+    public function test_a_wrong_password_starts_no_session(): void
     {
         $this->makeDoctor();
 
-        $response = $this->postJson('/api/login', [
+        $response = $this->withHeader('Origin', self::ORIGIN)->postJson('/api/login', [
             'email' => self::EMAIL,
             'password' => 'not-the-password',
         ])->assertStatus(401);
 
         $this->assertNull($response->json('token'));
+        $this->assertGuest('doctor');
         $this->assertSame(0, DB::table('personal_access_tokens')->count());
     }
 
-    public function test_logging_out_stops_the_token_working(): void
+    public function test_signing_in_does_not_depend_on_the_origin_header(): void
     {
+        // A script, or the test client, sends no Origin and no Referer. The
+        // sign-in route starts its own session, so this is a sign-in like any
+        // other and not a 400: the stateful list decides whether a browser is
+        // treated as first-party later, not whether anyone may sign in.
         $this->makeDoctor();
 
-        $token = $this->postJson('/api/login', [
+        $this->postJson('/api/login', [
             'email' => self::EMAIL,
             'password' => self::PASSWORD,
-        ])->json('token');
+        ])->assertOk()->assertCookie(config('session.cookie'));
+    }
+
+    public function test_signing_out_ends_the_session(): void
+    {
+        $doctor = $this->makeDoctor();
+
+        $this->actingAs($doctor, 'doctor')
+            ->postJson('/api/logout')
+            ->assertOk();
+
+        $this->assertGuest('doctor');
+
+        // A new request would build its own guards; the test process keeps the
+        // instances it already made, so they are dropped here.
+        $this->app['auth']->forgetGuards();
+
+        // and the guarded routes are shut again
+        $this->getJson('/api/Reports/getAllCourses')->assertStatus(401);
+    }
+
+    public function test_signing_out_revokes_a_bearer_token_that_arrived_with_it(): void
+    {
+        $doctor = $this->makeDoctor();
+        $token = $doctor->createToken('script')->plainTextToken;
 
         $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson('/api/logout')
             ->assertOk();
 
-        // the token row is gone, so the credential is revoked
         $this->assertSame(0, DB::table('personal_access_tokens')->count());
+    }
 
-        // the guard keeps the user it resolved for the life of this test
-        // process, so it is cleared here to ask the question a new request
-        // would ask
-        $this->app['auth']->forgetGuards();
-
-        $this->withHeader('Authorization', 'Bearer '.$token)
-            ->getJson('/api/Reports/getAllCourses')
-            ->assertStatus(401);
+    public function test_the_csrf_cookie_route_answers_with_the_cookie(): void
+    {
+        $this->get('/sanctum/csrf-cookie')
+            ->assertNoContent()
+            ->assertCookie('XSRF-TOKEN');
     }
 
     public function test_a_token_that_was_never_issued_is_refused(): void
@@ -130,7 +176,7 @@ class ApiAuthTest extends TestCase
         }
     }
 
-    public function test_every_report_and_dashboard_route_is_behind_the_token(): void
+    public function test_every_report_and_dashboard_route_is_behind_the_session_guard(): void
     {
         $this->makeDoctor();
 
@@ -146,7 +192,7 @@ class ApiAuthTest extends TestCase
             $this->assertContains(
                 'auth:sanctum',
                 $route->gatherMiddleware(),
-                $route->uri().' is not behind the token guard'
+                $route->uri().' is not behind the session guard'
             );
         }
     }

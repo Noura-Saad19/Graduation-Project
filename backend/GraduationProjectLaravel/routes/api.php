@@ -10,10 +10,12 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | The reports and the dashboards are student data, so every route here except
-| logging in and the contact form is behind a token. A client signs in at
-| POST /login, keeps the token it is given and sends it as
-| "Authorization: Bearer <token>"; anything without one is answered with 401
-| before it reaches a controller.
+| logging in and the contact form is behind auth:sanctum. The browser signs in
+| at POST /login, which starts a session and answers with the session cookie;
+| the cookie is httpOnly, so the page never holds a credential. A script may
+| instead send "Authorization: Bearer <token>" with a token it was issued out
+| of band. Anything with neither is answered with 401 before it reaches a
+| controller.
 |
 | Past the token, the routes are grouped by what the account may reach: the
 | whole college belongs to qa and dean, a doctor's own courses to all three.
@@ -22,9 +24,14 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// The sign-in route starts a session of its own. Sanctum starts one for a
+// request from a stateful domain, but a client that is not a browser (a test,
+// a script) sends no Origin and would otherwise have nowhere to put the
+// session it just created. Starting it here makes signing in work for both.
 // Five tries a minute per account and address: see the 'login' limiter in
-// RouteServiceProvider. The answer is a 429 that says what happened.
-Route::post('/login',[App\Http\Controllers\Users\UserController::class,'login'])->middleware('throttle:login');
+// RouteServiceProvider.
+Route::post('/login',[App\Http\Controllers\Users\UserController::class,'login'])
+    ->middleware([\Illuminate\Session\Middleware\StartSession::class, 'throttle:login']);
 Route::post('/contact',[App\Http\Controllers\ContactController::class,'send']);
 
 Route::middleware('auth:sanctum')->group(function () {

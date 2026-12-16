@@ -39,14 +39,16 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
 
-//        'api' => [
-//            'throttle:api',
-//            \Illuminate\Routing\Middleware\SubstituteBindings::class,
-//        ],
+        // The SPA calls this API with a session cookie. Sanctum's middleware
+        // starts that session and checks the CSRF token for a request that came
+        // from a stateful domain (config/sanctum.php), and leaves a bearer-token
+        // caller alone. It has to run before anything that reads the session, so
+        // it is first in the group; it starts the session itself, which is why
+        // StartSession is not repeated here.
         'api' => [
+            \App\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            \Illuminate\Session\Middleware\StartSession::class,
         ],
     ];
 
