@@ -22,7 +22,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::post('/login',[App\Http\Controllers\Users\UserController::class,'login']);
+// Five tries a minute per account and address: see the 'login' limiter in
+// RouteServiceProvider. The answer is a 429 that says what happened.
+Route::post('/login',[App\Http\Controllers\Users\UserController::class,'login'])->middleware('throttle:login');
 Route::post('/contact',[App\Http\Controllers\ContactController::class,'send']);
 
 Route::middleware('auth:sanctum')->group(function () {
