@@ -141,12 +141,12 @@ def build_warehouse(rng):
     tables = {}
 
     tables["departments"] = [
-        {"Dep_code": code, "DepartementName": name}
+        {"code": code, "department_name": name}
         for code, name in enumerate(DEPARTMENT_NAMES, start=1)
     ]
 
     tables["locations"] = [
-        {"LocationID": i, "LocationName": name}
+        {"id": i, "location_name": name}
         for i, name in enumerate(LOCATION_NAMES, start=1)
     ]
 
@@ -156,12 +156,12 @@ def build_warehouse(rng):
     for year in range(2017, 2024):
         for month in (1, 8, 9):
             times.append({
-                "TimeID": len(times) + 1,
-                "FullTime": datetime.datetime(year, month, 1).strftime("%Y-%m-%d %H:%M:%S"),
-                "Year": year,
-                "mounth": month,
+                "id": len(times) + 1,
+                "full_time": datetime.datetime(year, month, 1).strftime("%Y-%m-%d %H:%M:%S"),
+                "year": year,
+                "month": month,
             })
-    tables["time"] = times
+    tables["times"] = times
 
     courses = []
     for i in range(1, COURSES + 1):
@@ -169,19 +169,19 @@ def build_warehouse(rng):
         round_ = (i - 1) // len(COURSE_SUBJECTS) + 1
         name = subject if round_ == 1 else "%s-%d" % (subject, round_)
         courses.append({
-            "CID": i,
-            "CourseName": name,
+            "id": i,
+            "name": name,
             # The department the course belongs to, shared out evenly over the
             # five. A student takes their own department's courses.
-            "DeptCode": (i - 1) % DEPARTMENTS + 1,
+            "department_code": (i - 1) % DEPARTMENTS + 1,
             # Three credit hours, except every fifth course, the lab-style one,
             # which carries two.
-            "CreditHours": 2 if i % 5 == 0 else 3,
-            "HoursNeaded": None,
+            "credit_hours": 2 if i % 5 == 0 else 3,
+            "hours_needed": None,
             # One course in four is an elective, and an elective is not recorded
             # on the transcript. Both are properties of the course, not of a row.
-            "isElective": "Electives" if i % 4 == 0 else None,
-            "isRecorded": 0 if i % 4 == 0 else 1,
+            "is_elective": "Electives" if i % 4 == 0 else None,
+            "is_recorded": 0 if i % 4 == 0 else 1,
         })
     tables["courses"] = courses
 
@@ -192,39 +192,39 @@ def build_warehouse(rng):
         local = "".join(rng.choice("abcdefghijklmnopqrstuvwxyz")
                         for _ in range(rng.randint(6, 20)))
         doctors.append({
-            "DrID": i,
+            "id": i,
             # One department each, shared out evenly over the five, and a doctor
             # teaches the courses of that department and no other.
-            "DepartmentID": (i - 1) % DEPARTMENTS + 1,
-            "DrName": "%s %s" % (first, last),
-            "Gender": rng.choices(["Male", "Female", None], weights=[87, 12, 1])[0],
+            "department_id": (i - 1) % DEPARTMENTS + 1,
+            "name": "%s %s" % (first, last),
+            "gender": rng.choices(["Male", "Female", None], weights=[87, 12, 1])[0],
             "email": DEMO_ACCOUNTS[i - 1] if i <= len(DEMO_ACCOUNTS) else "%s@fci-cu.edu.eg" % local,
-            "BirthYear": rng.randint(1960, 1995),
-            "MasterDegree": rng.choice(DEGREES),
-            "GraduationYear": rng.randint(1985, 2014),
+            "birth_year": rng.randint(1960, 1995),
+            "master_degree": rng.choice(DEGREES),
+            "graduation_year": rng.randint(1985, 2014),
             "old": "".join(rng.choice("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%#&$") for _ in range(8)),
             # Every doctor signs in with the demo password, so the accounts are
             # usable without a trip to tinker.
             "password": DEMO_PASSWORD_HASH,
-            "Description": "%s %s" % (rng.choice(FEEDBACK_OPENERS["positive"]), rng.choice(FEEDBACK_OPENERS["neutral"])),
+            "description": "%s %s" % (rng.choice(FEEDBACK_OPENERS["positive"]), rng.choice(FEEDBACK_OPENERS["neutral"])),
         })
     tables["doctors"] = doctors
 
     assistants = []
     for i in range(1, ASSISTANTS + 1):
         assistants.append({
-            "TAID": i,
+            "id": i,
             # Same as the doctors: one department each, and their courses come
             # from it.
-            "DepartmentID": (i - 1) % DEPARTMENTS + 1,
-            "TAName": "%s %s" % (rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES)),
-            "Gender": rng.choices(["Male", "Female"], weights=[55, 45])[0],
-            "Email": "%s@gmail.com" % "".join(rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(rng.randint(2, 6))),
-            "BirthYear": rng.randint(1985, 1998),
-            "GraduationYear": rng.randint(2007, 2020),
-            "OfficeHours": rng.choice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+            "department_id": (i - 1) % DEPARTMENTS + 1,
+            "name": "%s %s" % (rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES)),
+            "gender": rng.choices(["Male", "Female"], weights=[55, 45])[0],
+            "email": "%s@gmail.com" % "".join(rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") for _ in range(rng.randint(2, 6))),
+            "birth_year": rng.randint(1985, 1998),
+            "graduation_year": rng.randint(2007, 2020),
+            "office_hours": rng.choice([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
         })
-    tables["teacherassistants"] = assistants
+    tables["teacher_assistants"] = assistants
 
 
     students = []
@@ -233,15 +233,15 @@ def build_warehouse(rng):
         first = rng.choice(FIRST_NAMES)
         last = rng.choice(LAST_NAMES)
         students.append({
-            "StudentID": sid,
-            "FirstName": first,
-            "LastName": last,
-            "FullName": "%s %s" % (first, last),
-            "Gender": rng.choices(["Male", "Female"], weights=[51, 49])[0],
+            "id": sid,
+            "first_name": first,
+            "last_name": last,
+            "full_name": "%s %s" % (first, last),
+            "gender": rng.choices(["Male", "Female"], weights=[51, 49])[0],
             # Filled in at the end, from the marks: the credit weighted average of
             # the student's best mark in each course, on the four point scale.
-            "GPA": 0.0,
-            "E-mail": ("%s%s@gmail.com" % (first, last)).lower(),
+            "gpa": 0.0,
+            "email": ("%s%s@gmail.com" % (first, last)).lower(),
         })
         # One department each, shared out evenly. A student takes their own
         # department's courses, so a row's department is the course's.
@@ -251,11 +251,11 @@ def build_warehouse(rng):
     groups = []
     for i in range(1, LAB_GROUPS + 1):
         groups.append({
-            "GID": i,
-            "GroupName": "G%d" % (1 + (i - 1) % 13),
-            "numberOfAttendees": rng.randint(15, 30),
+            "id": i,
+            "group_name": "G%d" % (1 + (i - 1) % 13),
+            "number_of_attendees": rng.randint(15, 30),
         })
-    tables["labgroups"] = groups
+    tables["lab_groups"] = groups
 
     # An exam belongs to a course: a course is examined at one level and in one
     # type every time, so its rows all point at exams of that pair. The exam rows
@@ -273,8 +273,8 @@ def build_warehouse(rng):
         end = start + per_pair - 1 if index < len(exam_pairs) - 1 else typed
         exam_pool[pair] = (start, end)
         for exam_id in range(start, end + 1):
-            exams.append({"examID": exam_id, "ExamLevel": pair[0], "ExamType": pair[1]})
-    exams.append({"examID": EXAMS, "ExamLevel": rng.choice(EXAM_LEVELS), "ExamType": None})
+            exams.append({"id": exam_id, "exam_level": pair[0], "exam_type": pair[1]})
+    exams.append({"id": EXAMS, "exam_level": rng.choice(EXAM_LEVELS), "exam_type": None})
     tables["exams"] = exams
 
     # Which pair a course is examined under.
@@ -284,9 +284,9 @@ def build_warehouse(rng):
     # everyone at the floor and hand out the rest without passing the ceiling. The
     # ceiling is the 35 courses a department teaches, because a student takes each
     # of their courses once.
-    counts = {student["StudentID"]: 12 for student in students}
+    counts = {student["id"]: 12 for student in students}
     remaining = FACT_ROWS - 12 * len(students)
-    order = [student["StudentID"] for student in students]
+    order = [student["id"] for student in students]
     while remaining > 0:
         sid = rng.choice(order)
         if counts[sid] < 35:
@@ -308,10 +308,10 @@ def build_warehouse(rng):
     # pick from them.
     doctors_by_dept = {}
     for dr in doctors:
-        doctors_by_dept.setdefault(dr["DepartmentID"], []).append(dr["DrID"])
+        doctors_by_dept.setdefault(dr["department_id"], []).append(dr["id"])
     assistants_by_dept = {}
     for ta in assistants:
-        assistants_by_dept.setdefault(ta["DepartmentID"], []).append(ta["TAID"])
+        assistants_by_dept.setdefault(ta["department_id"], []).append(ta["id"])
 
     course_doctors = {}
     course_tas = {}
@@ -336,11 +336,11 @@ def build_warehouse(rng):
     for roster in course_doctors.values():
         teaching.update(roster)
     for dr in doctors:
-        if dr["DrID"] in teaching:
+        if dr["id"] in teaching:
             continue
-        course = rng.choice(taught_by_dept[dr["DepartmentID"]])
-        course_doctors[course].append(dr["DrID"])
-        teaching.add(dr["DrID"])
+        course = rng.choice(taught_by_dept[dr["department_id"]])
+        course_doctors[course].append(dr["id"])
+        teaching.add(dr["id"])
 
     # A demo account lands on its own dashboard whatever its courses are, but a
     # doctor with no courses is a state the front end should never be handed, so
@@ -351,7 +351,7 @@ def build_warehouse(rng):
             course_doctors[rng.choice(taught_by_dept[dept])].append(demo_id)
 
     # Results are recorded in September, the month the faculty registers by.
-    september = {row["Year"]: row["TimeID"] for row in tables["time"] if row["mounth"] == 9}
+    september = {row["year"]: row["id"] for row in tables["times"] if row["month"] == 9}
 
     # How hard that year's exams were: a mark shift for every result recorded in
     # the year, drawn once. A positive year is an easier paper than the one before
@@ -360,7 +360,7 @@ def build_warehouse(rng):
 
     fact = []
     for student in students:
-        sid = student["StudentID"]
+        sid = student["id"]
         dept = student_dept[sid]
         courses_here = taught_by_dept[dept]
         n = counts[sid]
@@ -394,23 +394,23 @@ def build_warehouse(rng):
             low, high = exam_pool[(level, kind)]
 
             fact.append({
-                "StudentID": sid,
-                "CourseID": course,
-                "DeptCode": dept,
-                "DoctorID": rng.choice(course_doctors[course]),
-                "examID": rng.randint(low, high),
-                "TimeID": september[year],
-                "GID": rng.randint(1, LAB_GROUPS),
-                "TAID": rng.choice(course_tas[course]),
-                "LocationID": rng.randint(1, LOCATIONS),
+                "student_id": sid,
+                "course_id": course,
+                "department_code": dept,
+                "doctor_id": rng.choice(course_doctors[course]),
+                "exam_id": rng.randint(low, high),
+                "time_id": september[year],
+                "group_id": rng.randint(1, LAB_GROUPS),
+                "ta_id": rng.choice(course_tas[course]),
+                "location_id": rng.randint(1, LOCATIONS),
                 # Filled in below, from the marks.
-                "TaScore": 0.0,
-                "DrScore": 0.0,
-                "YearWork": year_work,
-                "FinalWork": final_work,
+                "ta_score": 0.0,
+                "doctor_score": 0.0,
+                "year_work": year_work,
+                "final_work": final_work,
                 # A pass is the mark: 50 or more.
-                "CourseSuccess": 1 if mark >= 50 else 0,
-                "AttendancePercentage": 0.0,
+                "course_success": 1 if mark >= 50 else 0,
+                "attendance_percentage": 0.0,
             })
 
     # The TA is judged on the coursework and the doctor on the final exam: each
@@ -419,50 +419,50 @@ def build_warehouse(rng):
     coursework = {}
     exam_marks = {}
     for row in fact:
-        key = (row["CourseID"], row["TimeID"])
-        coursework.setdefault(key, []).append(row["YearWork"])
-        exam_marks.setdefault(key, []).append(row["FinalWork"])
+        key = (row["course_id"], row["time_id"])
+        coursework.setdefault(key, []).append(row["year_work"])
+        exam_marks.setdefault(key, []).append(row["final_work"])
     for row in fact:
-        key = (row["CourseID"], row["TimeID"])
+        key = (row["course_id"], row["time_id"])
         ta = sum(coursework[key]) / float(len(coursework[key]))
         dr = sum(exam_marks[key]) / float(len(exam_marks[key]))
-        row["TaScore"] = round((ta - 25) / 10.0, 4)
-        row["DrScore"] = round((dr - 5) / 55.0, 4)
+        row["ta_score"] = round((ta - 25) / 10.0, 4)
+        row["doctor_score"] = round((dr - 5) / 55.0, 4)
 
     # Attendance follows the marks: half the course's mark and half the student's
     # own average, with a little noise, inside the band the pages expect.
     marks_by_student = {}
     for row in fact:
-        marks_by_student.setdefault(row["StudentID"], []).append(row["YearWork"] + row["FinalWork"])
+        marks_by_student.setdefault(row["student_id"], []).append(row["year_work"] + row["final_work"])
     student_mean = {sid: sum(v) / float(len(v)) for sid, v in marks_by_student.items()}
     for row in fact:
-        mark = row["YearWork"] + row["FinalWork"]
-        level = 0.5 * mark + 0.5 * student_mean[row["StudentID"]]
+        mark = row["year_work"] + row["final_work"]
+        level = 0.5 * mark + 0.5 * student_mean[row["student_id"]]
         attendance = 0.35 + 0.55 * (level - 30) / 65.0
         attendance += rng.uniform(-0.03, 0.03)
-        row["AttendancePercentage"] = round(min(0.95, max(0.30, attendance)), 2)
+        row["attendance_percentage"] = round(min(0.95, max(0.30, attendance)), 2)
 
     # The GPA is the credit weighted average of the student's best mark in each
     # course, on the four point scale.
-    credits = {course["CID"]: course["CreditHours"] for course in courses}
+    credits = {course["id"]: course["credit_hours"] for course in courses}
     per_student = {}
     for row in fact:
-        key = (row["StudentID"], row["CourseID"])
-        mark = row["YearWork"] + row["FinalWork"]
-        per_student.setdefault(row["StudentID"], {})
-        if mark > per_student[row["StudentID"]].get(row["CourseID"], -1):
-            per_student[row["StudentID"]][row["CourseID"]] = mark
+        key = (row["student_id"], row["course_id"])
+        mark = row["year_work"] + row["final_work"]
+        per_student.setdefault(row["student_id"], {})
+        if mark > per_student[row["student_id"]].get(row["course_id"], -1):
+            per_student[row["student_id"]][row["course_id"]] = mark
     # The GPA averages the courses the student passed. A failed course is not
     # counted at all: it is retaken, and counting it as nothing would say a
     # student who failed one course had done half as well as one who did not.
     for student in students:
-        best_marks = per_student.get(student["StudentID"], {})
+        best_marks = per_student.get(student["id"], {})
         passed = {cid: mark for cid, mark in best_marks.items() if mark >= 50}
         weight = sum(credits[cid] for cid in passed)
         total = sum(grade_points(mark) * credits[cid] for cid, mark in passed.items())
-        student["GPA"] = round(total / float(weight), 6) if weight else 0.0
+        student["gpa"] = round(total / float(weight), 6) if weight else 0.0
 
-    tables["studentfacttable"] = fact
+    tables["student_facts"] = fact
 
     return tables
 
@@ -474,7 +474,7 @@ def build_feedback(rng, students, groups):
         sentiment = rng.choices(["positive", "neutral", "negative"], weights=[6, 3, 2])[0]
         dr_rows.append({
             "DrFeedbackID": i,
-            "StudentID": rng.choice(students)["StudentID"],
+            "StudentID": rng.choice(students)["id"],
             "CourseID": rng.randint(1, COURSES),
             "Feedback": rng.choice(FEEDBACK_OPENERS[sentiment]),
             "Sentiment": sentiment,
@@ -486,7 +486,7 @@ def build_feedback(rng, students, groups):
         sentiment = rng.choices(["positive", "neutral", "negative"], weights=[6, 3, 2])[0]
         ta_rows.append({
             "taFeedbackID": i,
-            "StudentID": rng.choice(students)["StudentID"],
+            "StudentID": rng.choice(students)["id"],
             "GID": rng.randint(1, LAB_GROUPS),
             "TAID": rng.randint(1, ASSISTANTS),
             "Feedback": rng.choice(FEEDBACK_OPENERS[sentiment]),
@@ -519,10 +519,10 @@ def main():
 
     rng = random.Random(args.seed)
     warehouse = build_warehouse(rng)
-    feedback = build_feedback(rng, warehouse["students"], warehouse["labgroups"])
+    feedback = build_feedback(rng, warehouse["students"], warehouse["lab_groups"])
 
-    order = ["departments", "locations", "time", "courses", "doctors",
-             "teacherassistants", "students", "labgroups", "exams", "studentfacttable"]
+    order = ["departments", "locations", "times", "courses", "doctors",
+             "teacher_assistants", "students", "lab_groups", "exams", "student_facts"]
     warehouse_path = write_ndjson(os.path.join(args.out, "warehouse.ndjson.gz"), warehouse, order)
     feedback_path = write_ndjson(os.path.join(args.out, "feedback.ndjson.gz"), feedback, ["drfeedback", "TaFeedback"])
 

@@ -172,7 +172,7 @@ Three accounts work as soon as the data is loaded:
 Every doctor in the generated data carries that password. To read an address out of the table, in phpMyAdmin or `php artisan tinker`:
 
 ```sql
-select DrID, DrName, email from doctors limit 5;
+select id, name, email from doctors limit 5;
 ```
 
 Who reaches what is the account's role: `qa`, `dean` or `doctor`, in `doctors.role`. The two demo accounts above are the two that are not doctors, and every other address is a doctor. The API enforces it (`role:` on the routes in `routes/api.php`), and `GET /api/me` tells the page which dashboard to draw (`frontend/src/Login/AppWrapper.js`). A doctor's reports answer for the courses they teach; any other course is refused.

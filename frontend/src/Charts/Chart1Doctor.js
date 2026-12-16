@@ -45,7 +45,7 @@ export default class Chart1Doctor extends Component {
 
             this.setState({
                 data: rows.map(row => ({
-                    name: String(row.ExamType),
+                    name: String(row.exam_type),
                     uv: Number(row.avgFinalWork)
                 })),
                 loading: false

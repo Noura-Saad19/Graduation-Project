@@ -29,8 +29,8 @@ class RoleAccessTest extends TestCase
     private function signIn(string $email, ?string $role = null): \App\Models\Doctor
     {
         $row = [
-            'DrID' => 120 + DB::table('doctors')->count(),
-            'DrName' => 'Doctor Test',
+            'id' => 120 + DB::table('doctors')->count(),
+            'name' => 'Doctor Test',
             'email' => $email,
             'password' => Hash::make(self::PASSWORD),
         ];

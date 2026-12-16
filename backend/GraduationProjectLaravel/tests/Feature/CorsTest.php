@@ -25,8 +25,8 @@ class CorsTest extends TestCase
     private function makeDoctor(): void
     {
         DB::table('doctors')->insert([
-            'DrID' => 120,
-            'DrName' => 'Doctor Test',
+            'id' => 120,
+            'name' => 'Doctor Test',
             'email' => self::EMAIL,
             'password' => Hash::make(self::PASSWORD),
         ]);

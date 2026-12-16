@@ -25,27 +25,27 @@ class RequestValidationTest extends TestCase
 
     private function seedCourse(): void
     {
-        DB::table('courses')->insert(['CID' => 1, 'CourseName' => self::COURSE]);
+        DB::table('courses')->insert(['id' => 1, 'name' => self::COURSE]);
 
-        DB::table('studentfacttables')->insert([
-            'StudentID' => 20210001,
-            'CourseID' => 1,
-            'DoctorID' => 120,
-            'TAID' => 1,
-            'DeptCode' => 1,
-            'YearWork' => 20,
-            'FinalWork' => 40,
-            'TaScore' => 0.8,
-            'DrScore' => 0.9,
-            'AttendancePercentage' => 0.75,
+        DB::table('student_facts')->insert([
+            'student_id' => 20210001,
+            'course_id' => 1,
+            'doctor_id' => 120,
+            'ta_id' => 1,
+            'department_code' => 1,
+            'year_work' => 20,
+            'final_work' => 40,
+            'ta_score' => 0.8,
+            'doctor_score' => 0.9,
+            'attendance_percentage' => 0.75,
         ]);
     }
 
     private function signIn(string $email = 'qa.demo@fci-cu.edu.eg', string $role = 'qa'): string
     {
         DB::table('doctors')->insert([
-            'DrID' => 120,
-            'DrName' => 'Quality Office',
+            'id' => 120,
+            'name' => 'Quality Office',
             'email' => $email,
             'password' => Hash::make(self::PASSWORD),
             'role' => $role,

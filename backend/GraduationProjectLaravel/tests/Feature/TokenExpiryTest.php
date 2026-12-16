@@ -31,8 +31,8 @@ class TokenExpiryTest extends TestCase
     private function signIn(): string
     {
         DB::table('doctors')->insert([
-            'DrID' => 120,
-            'DrName' => 'Doctor Test',
+            'id' => 120,
+            'name' => 'Doctor Test',
             'email' => self::EMAIL,
             'password' => Hash::make(self::PASSWORD),
         ]);

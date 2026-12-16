@@ -24,7 +24,7 @@ class AddDepartmentToCourses extends Migration
         Schema::table('courses', function (Blueprint $table) {
             // The same type and name as the fact table's column, so the two can
             // be joined on and compared without casting.
-            $table->double('DeptCode')->nullable()->after('CourseName');
+            $table->double('department_code')->nullable()->after('name');
         });
 
         (new AssignCourseDepartments())->run();
@@ -38,7 +38,7 @@ class AddDepartmentToCourses extends Migration
     public function down()
     {
         Schema::table('courses', function (Blueprint $table) {
-            $table->dropColumn('DeptCode');
+            $table->dropColumn('department_code');
         });
     }
 }
