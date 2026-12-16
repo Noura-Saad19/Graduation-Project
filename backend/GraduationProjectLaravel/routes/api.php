@@ -85,6 +85,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/Reports/failed-students/{year}',[\App\Http\Controllers\Report\Reports::class,'failedStudents'])
             ->where('year', '[0-9]{4}');
 
+        // The same reports as a file: CSV for a spreadsheet, and a page laid out
+        // for paper that the browser turns into a PDF. They sit in this group so
+        // an export is gated exactly like the report it exports.
+        Route::get('/Reports/{report}/export.csv',[\App\Http\Controllers\Report\ReportExportController::class,'csv'])
+            ->where('report', 'qa|dean');
+        Route::get('/Reports/{report}/{year}/export.csv',[\App\Http\Controllers\Report\ReportExportController::class,'csv'])
+            ->where('report', 'year|failed-students|average-year')
+            ->where('year', '[0-9]{4}');
+        Route::get('/Reports/{report}/print',[\App\Http\Controllers\Report\ReportExportController::class,'print'])
+            ->where('report', 'qa|dean');
+        Route::get('/Reports/{report}/{year}/print',[\App\Http\Controllers\Report\ReportExportController::class,'print'])
+            ->where('report', 'year|failed-students|average-year')
+            ->where('year', '[0-9]{4}');
+
         //Route::post('/Reports/examRelation',[\App\Http\Controllers\Report\Reports::class,'examRelation']);
 
         Route::get('/Dashboard/getStudentsCount',[\App\Http\Controllers\Dashboards\DashboardController::class,'getStudentsCount']);

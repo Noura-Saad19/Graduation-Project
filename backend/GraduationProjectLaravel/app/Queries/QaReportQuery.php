@@ -70,6 +70,23 @@ class QaReportQuery
     }
 
     /**
+     * Every row the report has, for an export.
+     *
+     * The page size a reader is given stops at MAX_PER_PAGE on purpose. A file
+     * is not a page: the whole report goes out in one stream, so this reads the
+     * same rows with no window. It is only reachable from the export, which is
+     * behind the same role check as the report itself.
+     */
+    public function all(): array
+    {
+        return DB::select('select students.full_name,
+                                   student_facts.final_work + student_facts.year_work AS final_grade,
+                                   courses.name AS course_name, times.year, courses.credit_hours
+                            '.self::FROM.'
+                            order by courses.name, students.full_name');
+    }
+
+    /**
      * A page size the report will answer: one row at least, MAX_PER_PAGE at most.
      *
      * The request normalizes the value it was given, and this holds the bound
