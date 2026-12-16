@@ -11,15 +11,24 @@ use Illuminate\Support\Facades\DB;
 class DashboardController extends Controller
 {
 
+    // Both charts use the year of the full timestamp, not the warehouse label.
+    private function fullTimeYear(): string
+    {
+        return DB::connection()->getDriverName() === 'sqlite'
+            ? "CAST(strftime('%Y', times.full_time) AS INTEGER)"
+            : 'YEAR(times.full_time)';
+    }
+
     //chart1
     public function averageGPA(){
-        $result = DB::select(DB::raw("SELECT YEAR(times.full_time) AS StudentYears ,
+        $year = $this->fullTimeYear();
+        $result = DB::select("SELECT {$year} AS StudentYears ,
         AVG(students.gpa) as StudentGPAs
         FROM ((student_facts
         INNER JOIN students ON student_facts.student_id = students.id)
         INNER JOIN times ON student_facts.time_id  = times.id)
         Where times.month=9
-        group by student_facts.time_id , YEAR(times.full_time)"));
+        group by student_facts.time_id, {$year}");
         return response()->json([
             'status' => 200,
             'chart1' => $result,
@@ -67,13 +76,14 @@ class DashboardController extends Controller
     // same test the failed-students reports use. course_success is not used: it
     // is set without reference to the mark.
     public function relationBetSuccessYears(){
-        $result = DB::select(DB::raw("SELECT YEAR(times.full_time) AS Years,
+        $year = $this->fullTimeYear();
+        $result = DB::select("SELECT {$year} AS Years,
         sum(case when student_facts.year_work + student_facts.final_work < 50 then 1 else 0 end) AS countFailed
         FROM student_facts
         INNER JOIN times ON student_facts.time_id = times.id
         where times.month=9
-        group by YEAR(times.full_time)
-        order by YEAR(times.full_time)"));
+        group by {$year}
+        order by {$year}");
         return response()->json([
             'status' => 200,
             'chart1' => $result,
