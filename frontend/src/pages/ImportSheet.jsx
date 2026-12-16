@@ -157,7 +157,7 @@ export default function ImportSheet() {
                                         {rejections.map((row) => (
                                             <tr key={row.line}>
                                                 <td>{row.line}</td>
-                                                <td>{row.reason}</td>
+                                                <td>{t(row.reason_key || '', row.reason, row.reason_params || undefined)}</td>
                                                 <td className="import-row">
                                                     {row.payload
                                                         ? Object.values(row.payload).filter((value) => value !== '').join(' | ')

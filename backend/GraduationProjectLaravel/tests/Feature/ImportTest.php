@@ -139,4 +139,40 @@ class ImportTest extends TestCase
         $this->assertSame(0.47, $plan['rows'][0]['row']['attendance']);
         $this->assertSame(0.47, $plan['rows'][1]['row']['attendance']);
     }
+
+    /**
+     * A refused line carries a key and the values it needs beside the English
+     * sentence, so the page can say it in the language it is being read in, and
+     * anything else reading the answer still gets a sentence.
+     */
+    public function test_a_refused_line_carries_a_key_beside_its_sentence(): void
+    {
+        $this->fixture();
+
+        $qa = Doctor::create([
+            'id' => 90, 'name' => 'Quality Office', 'email' => 'qa@example.test',
+            'master_degree' => 'Lecturer', 'department_id' => 4,
+            'password' => \Hash::make('secret-password'),
+        ]);
+
+        // role is deliberately not fillable, so it is written the way the
+        // migration writes it.
+        \DB::table('doctors')->where('id', 90)->update(['role' => 'qa']);
+        $qa->refresh();
+
+        $path = $this->sheet([
+            ['12ab', 'Bad Row', 'Databases', 'doctor@example.test', '', '4', 'essay', 'easy', '2023', '9', '10', '10', '50'],
+        ]);
+
+        $answer = $this->actingAs($qa, 'doctor')
+            ->post('/api/Imports/preview', ['file' => new \Illuminate\Http\UploadedFile($path, 'sheet.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true)])
+            ->assertOk()
+            ->json();
+
+        $rejection = $answer['rejections'][0];
+
+        $this->assertSame('import.reason.student_id', $rejection['reason_key']);
+        $this->assertSame([], $rejection['reason_params']);
+        $this->assertSame('student_id must be the student number, digits only.', $rejection['reason']);
+    }
 }
