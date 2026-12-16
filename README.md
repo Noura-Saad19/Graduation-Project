@@ -112,6 +112,16 @@ scheduler does; on a host that is this line in cron:
 application's own address. It only matters for cookie-based first-party sessions,
 and this API authenticates with the bearer token.
 
+### Who may call the API from a page
+
+The API answers a browser from the origins listed in `FRONTEND_URL`, a
+comma-separated list in `.env` with no trailing slashes. The default is the
+development server (`http://localhost:3000`, `http://127.0.0.1:3000`) and the
+demo build; a new deployment adds the address its front end is served from.
+Anything else is given no CORS headers, so the browser throws the answer away.
+A front end served from the API's own address needs no entry: it is not a
+cross-origin request.
+
 ### The front end
 
 ```sh
