@@ -4,6 +4,7 @@ import API_BASE from '../api';
 import Navbar from '../Navbar/Horizontal/Navbar';
 import Navbar2 from '../Navbar/Vertical2/Navbar2';
 import PageIntro from '../components/PageIntro';
+import {useI18n} from '../i18n';
 import './EarlyWarning.css';
 import {translate as tr} from '../i18n';
 
@@ -20,6 +21,7 @@ import {translate as tr} from '../i18n';
  * from the server with the answer, so the sentence and the query cannot drift.
  */
 export default function EarlyWarning() {
+    const {t} = useI18n();
     const [terms, setTerms] = useState([]);
     const [term, setTerm] = useState('');
     const [rules, setRules] = useState(null);
@@ -42,7 +44,7 @@ export default function EarlyWarning() {
                 }
             })
             .catch(() => {
-                if (live) setError('The terms could not be read. Check that the API is running, then reload.');
+                if (live) setError(t('early.error.terms', 'The terms could not be read. Check that the API is running, then reload.'));
             });
 
         return () => { live = false; };
@@ -63,13 +65,29 @@ export default function EarlyWarning() {
                 if (!live) return;
                 const status = e.response && e.response.status;
                 setError(status === 404
-                    ? 'There is no term with that id.'
-                    : 'The list could not be built. Check that the API is running, then try again.');
+                    ? t('early.error.noterm', 'There is no term with that id.')
+                    : t('early.error.list', 'The list could not be built. Check that the API is running, then try again.'));
             })
             .finally(() => { if (live) setLoading(false); });
 
         return () => { live = false; };
     }, [term]);
+
+    // The reason is built here rather than sent as a finished sentence by the
+    // server, so it reads in the language the page is in.
+    const reasonFor = (student, rules) => {
+        const parts = [];
+
+        if (student.failed >= rules.failing_courses) {
+            parts.push(t('early.reason.failed', 'below the pass mark in {failed} of {courses} courses', {failed: student.failed, courses: student.courses}));
+        }
+
+        if (student.average_attendance < rules.low_attendance && student.failed >= 1) {
+            parts.push(t('early.reason.attendance', 'attendance {attendance}% and a course below the pass mark', {attendance: student.average_attendance}));
+        }
+
+        return parts.join(t('early.reason.join', '; '));
+    };
 
     const rule = answer ? answer.rules : rules;
 
@@ -84,30 +102,33 @@ export default function EarlyWarning() {
                     translation. */}
                 <div className="english-block" dir="ltr">
                 <PageIntro
-                    title="Early warning"
-                    summary="Students whose term is going wrong in more than one place at once: two or more courses below the pass mark, or one below it with attendance under half."
+                    title={t('early.title', 'Early warning')}
+                    summary={t('early.summary', 'Students whose term is going wrong in more than one place at once: two or more courses below the pass mark, or one below it with attendance under half.')}
                     columns={[
-                        ['Courses', 'How many courses that student has in this term.'],
-                        ['Below the pass mark', 'How many of those are under the pass mark.'],
-                        ['Average mark', 'Their average over the courses of this term, out of 100.'],
-                        ['Attendance', 'Their average attendance across those courses.'],
+                        [t('hdr.courses', 'Courses'), t('early.col.courses', 'How many courses that student has in this term.')],
+                        [t('early.col.below', 'Below the pass mark'), t('early.col.below.desc', 'How many of those are under the pass mark.')],
+                        [t('early.col.average', 'Average mark'), t('early.col.average.desc', 'Their average over the courses of this term, out of 100.')],
+                        [t('early.col.attendance', 'Attendance'), t('early.col.attendance.desc', 'Their average attendance across those courses.')],
                     ]}
                     takeaway={scoped
-                        ? 'Your own courses only. A student here is failing in more than one place, which is why the list is short and worth acting on.'
-                        : 'A student here is failing in more than one place, which is why the list is short. One course below the pass mark on its own belongs on the course report, not here.'}
+                        ? t('early.take.scoped', 'Your own courses only. A student here is failing in more than one place, which is why the list is short and worth acting on.')
+                        : t('early.take.all', 'A student here is failing in more than one place, which is why the list is short. One course below the pass mark on its own belongs on the course report, not here.')}
                 />
 
                 {rule && (
                     <p className="early-rule">
-                        A student is on this list when <strong>{rule.failing_courses} or more</strong> of their
-                        courses in the term are below <strong>{rule.pass_mark}</strong>, or when one is below it and
-                        their attendance is under <strong>{rule.low_attendance}%</strong>.
+                        {t('early.rule.before', 'A student is on this list when')}{' '}
+                        <strong>{rule.failing_courses} {t('early.rule.orMore', 'or more')}</strong>{' '}
+                        {t('early.rule.middle', 'of their courses in the term are below')}{' '}
+                        <strong>{rule.pass_mark}</strong>
+                        {t('early.rule.orOne', ', or when one is below it and their attendance is under')}{' '}
+                        <strong>{rule.low_attendance}%</strong>.
                     </p>
                 )}
 
                 <section className="early-controls" aria-label="Term">
                     <label className="early-control">
-                        <span>Term</span>
+                        <span>{t('early.term', 'Term')}</span>
                         <select value={term} onChange={(event) => setTerm(event.target.value)}>
                             {terms.map((item) => (
                                 <option key={item.id} value={item.id}>{item.label}</option>
@@ -118,8 +139,10 @@ export default function EarlyWarning() {
                     {answer && answer.summary && (
                         <p className="early-counts">
                             <strong>{answer.summary.students_at_risk}</strong>
-                            {answer.summary.capped ? ' or more' : ''} students at risk, out of{' '}
-                            <strong>{answer.summary.students_in_term.toLocaleString()}</strong> enrolled in the term.
+                            {answer.summary.capped ? ' ' + t('early.counts.orMore', 'or more') : ''}{' '}
+                            {t('early.counts.atRisk', 'students at risk, out of')}{' '}
+                            <strong>{answer.summary.students_in_term.toLocaleString()}</strong>{' '}
+                            {t('early.counts.enrolled', 'enrolled in the term.')}
                         </p>
                     )}
                 </section>
@@ -128,15 +151,16 @@ export default function EarlyWarning() {
 
                 {answer && answer.students.length === 0 && !loading && (
                     <p className="early-empty">
-                        No student in {answer.term.label} is below the pass mark in more than one course, or below it
-                        with attendance under {answer.rules.low_attendance}%.
+                        {t('early.empty.before', 'No student in')} {answer.term.label}{' '}
+                        {t('early.empty.after', 'is below the pass mark in more than one course, or below it with attendance under')}{' '}
+                        {answer.rules.low_attendance}%.
                     </p>
                 )}
 
                 {answer && answer.summary && answer.summary.capped && (
                     <p className="early-note">
-                        Showing the first {answer.summary.limit}, worst first. There are more students on this list
-                        than the page shows; narrow it by term to see a shorter one.
+                        {t('early.cap.before', 'Showing the first')} {answer.summary.limit}
+                        {t('early.cap.after', ', worst first. There are more students on this list than the page shows; narrow it by term to see a shorter one.')}
                     </p>
                 )}
 
@@ -145,12 +169,12 @@ export default function EarlyWarning() {
                         <table className="early-table">
                             <thead>
                             <tr>
-                                <th>Student</th>
+                                <th>{t('early.th.student', 'Student')}</th>
                                 <th className="text-end">{tr('hdr.courses', 'Courses')}</th>
-                                <th className="text-end">Below the pass mark</th>
-                                <th className="text-end">Average mark</th>
-                                <th className="text-end">Attendance</th>
-                                <th>Why they are here</th>
+                                <th className="text-end">{t('early.col.below', 'Below the pass mark')}</th>
+                                <th className="text-end">{t('early.col.average', 'Average mark')}</th>
+                                <th className="text-end">{t('early.col.attendance', 'Attendance')}</th>
+                                <th>{t('early.th.why', 'Why they are here')}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -164,7 +188,7 @@ export default function EarlyWarning() {
                                     <td className="text-end">{student.failed}</td>
                                     <td className="text-end">{student.average_mark.toFixed(1)}</td>
                                     <td className="text-end">{student.average_attendance}%</td>
-                                    <td className="early-reasons">{student.reasons.join('; ')}</td>
+                                    <td className="early-reasons">{reasonFor(student, answer.rules)}</td>
                                 </tr>
                             ))}
                             </tbody>
@@ -172,7 +196,7 @@ export default function EarlyWarning() {
                     </div>
                 )}
 
-                {loading && !answer && <p className="early-note">Reading the term...</p>}
+                {loading && !answer && <p className="early-note">{t('early.loading', 'Reading the term...')}</p>}
                 </div>
             </main>
 
