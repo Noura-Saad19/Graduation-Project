@@ -21,6 +21,10 @@ doctors who teach the courses.
   courses they teach.
 - **Exports**: any report leaves as Excel, PDF or CSV, or as a printable page.
 - **A teaching board**: everyone who teaches, their department and their role.
+- **A cross-tab** over the same warehouse: pick two dimensions and a measure,
+  and read the answer with the number of rows behind every cell.
+- **Import from Excel**: the faculty's own sheet goes in through a page that
+  checks every line first and shows what it would write before it writes it.
 - **Sign-in by role**, with a session cookie rather than a token the page keeps.
 
 Every report page explains itself: what it shows, what each column means, and
@@ -63,6 +67,28 @@ it computes.*
 ![The sign-in screen](docs/screenshots/login.png)
 
 *The sign-in screen, where the front end starts.*
+
+## Cross-tab analysis
+
+The reports answer one question each. The cross-tab lets a reader ask their own
+out of the same rows: what goes down the side, what goes across the top, and
+what is measured in the cells. Every cell carries the number of rows it was
+averaged over, so a figure built on three records is not read as a trend, and a
+combination with no rows says so instead of showing a zero.
+
+![Department by exam level, average final mark](docs/cross-tab-department-exam-level.png)
+
+*Five departments against three exam levels, the average final mark in the
+cells. The All column and the All departments row are aggregated over every row,
+not added up from the visible cells.*
+
+![Course by term, average attendance](docs/cross-tab-course-term.png)
+
+*Course by term, average attendance. A dimension with more values than fit is
+cut to the ones that matter and the page says how many it left out; a term axis
+stays in date order and keeps the most recent terms.*
+
+Both screenshots are of the live demo, signed in as the quality office account.
 
 ## Run locally (Windows / XAMPP)
 
