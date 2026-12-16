@@ -4,6 +4,7 @@ import API_BASE from '../api';
 import Navbar from '../Navbar/Horizontal/Navbar';
 import Navbar2 from '../Navbar/Vertical2/Navbar2';
 import PageIntro from '../components/PageIntro';
+import {useI18n} from '../i18n';
 import './ImportSheet.css';
 
 /**
@@ -21,6 +22,7 @@ const COLUMNS = [
 ];
 
 export default function ImportSheet() {
+    const {t} = useI18n();
     const [file, setFile] = useState(null);
     const [checking, setChecking] = useState(false);
     const [committing, setCommitting] = useState(false);
@@ -32,7 +34,7 @@ export default function ImportSheet() {
     const check = async (event) => {
         event.preventDefault();
         if (!file) {
-            setError('Choose a sheet first.');
+            setError(t('import.error.nofile', 'Choose a sheet first.'));
             return;
         }
 
@@ -52,10 +54,10 @@ export default function ImportSheet() {
         } catch (e) {
             const status = e.response && e.response.status;
             setError(status === 403
-                ? 'This account may not import. Only the quality office and the dean can.'
+                ? t('import.error.forbidden', 'This account may not import. Only the quality office and the dean can.')
                 : status === 422
-                    ? 'The server would not take that file. It has to be an .xlsx, .xls or .csv under 10 MB.'
-                    : 'The sheet could not be checked. Check that the API is running, then try again.');
+                    ? t('import.error.badfile', 'The server would not take that file. It has to be an .xlsx, .xls or .csv under 10 MB.')
+                    : t('import.error.check', 'The sheet could not be checked. Check that the API is running, then try again.'));
         } finally {
             setChecking(false);
         }
@@ -72,7 +74,7 @@ export default function ImportSheet() {
             setDone(response.data.batch);
             setBatch(null);
         } catch (e) {
-            setError('The rows were not written. The server refused the batch and nothing was changed.');
+            setError(t('import.error.write', 'The rows were not written. The server refused the batch and nothing was changed.'));
         } finally {
             setCommitting(false);
         }
@@ -83,35 +85,29 @@ export default function ImportSheet() {
             <Navbar/>
 
             <main className="import-page">
-                {/* The text on this page is English only for now, so it keeps its own
-                    direction inside an Arabic page: an English sentence read right to
-                    left with its full stop at the start is a broken sentence, not a
-                    translation. */}
-                <div className="english-block" dir="ltr">
                 <PageIntro
-                    title="Import a sheet"
-                    summary="Bring a term's course results in from Excel. The sheet is checked first and nothing is written until you say so: every line that cannot be written comes back with its line number and the reason, and the rows that can be written are counted."
+                    title={t('import.title', 'Import a sheet')}
+                    summary={t('import.summary', "Bring a term's course results in from Excel. The sheet is checked first and nothing is written until you say so: every line that cannot be written comes back with its line number and the reason, and the rows that can be written are counted.")}
                     columns={[
-                        ['Step one', 'Choose the sheet and check it. Nothing in the warehouse changes.'],
-                        ['Step two', 'Write the accepted rows. One transaction: either all of them land, or none.'],
-                        ['A row that already exists', 'The same student, course and term is corrected rather than duplicated.'],
+                        [t('import.col.one', 'Step one'), t('import.col.one.desc', 'Choose the sheet and check it. Nothing in the warehouse changes.')],
+                        [t('import.col.two', 'Step two'), t('import.col.two.desc', 'Write the accepted rows. One transaction: either all of them land, or none.')],
+                        [t('import.col.exists', 'A row that already exists'), t('import.col.exists.desc', 'The same student, course and term is corrected rather than duplicated.')],
                     ]}
-                    takeaway="Fix the refused lines in the sheet and check it again. A sheet with refusals is not a failure: it is the sheet telling you which rows it cannot vouch for."
+                    takeaway={t('import.takeaway', 'Fix the refused lines in the sheet and check it again. A sheet with refusals is not a failure: it is the sheet telling you which rows it cannot vouch for.')}
                 />
 
                 <section className="import-card">
-                    <h2 className="import-card__title">The sheet</h2>
+                    <h2 className="import-card__title">{t('import.sheet', 'The sheet')}</h2>
                     <p className="import-card__note">
-                        One row per student per course, with these columns in the first row:
+                        {t('import.columns.note', 'One row per student per course, with these columns in the first row:')}
                     </p>
                     <p className="import-columns">{COLUMNS.join(' · ')}</p>
                     <p className="import-card__note">
-                        department_code and ta_email can be left empty: the course's own department is used,
-                        and a row with no assistant is still written. Everything else has to be filled.
+                        {t('import.columns.optional', "department_code and ta_email can be left empty: the course's own department is used, and a row with no assistant is still written. Everything else has to be filled.")}
                     </p>
 
                     <form className="import-form" onSubmit={check}>
-                        <label className="import-form__label" htmlFor="import-file">Excel or CSV file</label>
+                        <label className="import-form__label" htmlFor="import-file">{t('import.file', 'Excel or CSV file')}</label>
                         <input
                             id="import-file"
                             className="form-control import-form__input"
@@ -120,7 +116,7 @@ export default function ImportSheet() {
                             onChange={(event) => setFile(event.target.files[0] || null)}
                         />
                         <button type="submit" className="btn btn-primary" disabled={checking}>
-                            {checking ? 'Checking...' : 'Check the sheet'}
+                            {checking ? t('import.checking', 'Checking...') : t('import.check', 'Check the sheet')}
                         </button>
                     </form>
 
@@ -129,32 +125,32 @@ export default function ImportSheet() {
 
                 {batch && (
                     <section className="import-card">
-                        <h2 className="import-card__title">What the check found</h2>
+                        <h2 className="import-card__title">{t('import.found', 'What the check found')}</h2>
                         <div className="import-counts">
                             <div className="import-count">
                                 <span className="import-count__value">{batch.rows_total}</span>
-                                <span className="import-count__label">rows in the sheet</span>
+                                <span className="import-count__label">{t('import.count.total', 'rows in the sheet')}</span>
                             </div>
                             <div className="import-count import-count--ok">
                                 <span className="import-count__value">{batch.rows_accepted}</span>
-                                <span className="import-count__label">can be written</span>
+                                <span className="import-count__label">{t('import.count.accepted', 'can be written')}</span>
                             </div>
                             <div className="import-count import-count--bad">
                                 <span className="import-count__value">{batch.rows_rejected}</span>
-                                <span className="import-count__label">refused</span>
+                                <span className="import-count__label">{t('import.count.rejected', 'refused')}</span>
                             </div>
                         </div>
 
                         {rejections.length > 0 && (
                             <React.Fragment>
-                                <h3 className="import-card__subtitle">Refused rows</h3>
+                                <h3 className="import-card__subtitle">{t('import.refused', 'Refused rows')}</h3>
                                 <div className="table-responsive">
                                     <table className="table table-sm">
                                         <thead>
                                         <tr>
-                                            <th>Line</th>
-                                            <th>Why it was refused</th>
-                                            <th>What the row said</th>
+                                            <th>{t('import.th.line', 'Line')}</th>
+                                            <th>{t('import.th.why', 'Why it was refused')}</th>
+                                            <th>{t('import.th.row', 'What the row said')}</th>
                                         </tr>
                                         </thead>
                                         <tbody>
@@ -182,10 +178,10 @@ export default function ImportSheet() {
                                 onClick={commit}
                                 disabled={committing || batch.rows_accepted === 0}
                             >
-                                {committing ? 'Writing...' : `Write the ${batch.rows_accepted} accepted rows`}
+                                {committing ? t('import.writing', 'Writing...') : t('import.write', 'Write the {n} accepted rows', {n: batch.rows_accepted})}
                             </button>
                             <span className="import-actions__note">
-                                Nothing has been written yet. The refused rows are left out.
+                                {t('import.actions.note', 'Nothing has been written yet. The refused rows are left out.')}
                             </span>
                         </div>
                     </section>
@@ -193,14 +189,12 @@ export default function ImportSheet() {
 
                 {done && (
                     <section className="import-card import-card--done">
-                        <h2 className="import-card__title">Written</h2>
+                        <h2 className="import-card__title">{t('import.written', 'Written')}</h2>
                         <p>
-                            {done.rows_accepted} rows are in the warehouse. {done.rows_rejected} rows of the
-                            sheet were refused and left out. The reports read the new rows now.
+                            {t('import.written.body', '{accepted} rows are in the warehouse. {rejected} rows of the sheet were refused and left out. The reports read the new rows now.', {accepted: done.rows_accepted, rejected: done.rows_rejected})}
                         </p>
                     </section>
                 )}
-                </div>
             </main>
 
             <Navbar2/>
