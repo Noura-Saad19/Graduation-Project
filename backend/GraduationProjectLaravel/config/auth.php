@@ -116,7 +116,16 @@ return [
     |
     */
 
+    'local_demo_login' => env('LOCAL_DEMO_LOGIN', false),
+
     'passwords' => [
+        'doctors' => [
+            'provider' => 'doctors',
+            'table' => 'doctor_password_resets',
+            'expire' => 30,
+            'throttle' => 60,
+        ],
+
         'users' => [
             'provider' => 'users',
             'table' => 'password_resets',

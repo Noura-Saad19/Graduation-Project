@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Routes} from "react-router-dom";
+import { Link, Route, Routes} from "react-router-dom";
 import Navbar from "../Navbar/Horizontal/Navbar";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import Home from "../pages/Home";
@@ -192,6 +192,7 @@ export default function Profile() {
                                     <div className="col-md-6">
                                         <div className="title mb-4">
                                             <h5>About Me</h5>
+                                            <Link to="/change-password" className="btn btn-outline-primary btn-sm">Change password</Link>
                                         </div>
                                         <div className="aboutData">
 

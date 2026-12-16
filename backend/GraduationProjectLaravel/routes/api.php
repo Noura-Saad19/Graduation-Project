@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Users\MeController;
+use App\Http\Controllers\Users\DoctorPasswordController;
+use App\Http\Middleware\VerifyDoctorPasswordSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -32,9 +34,15 @@ use Illuminate\Support\Facades\Route;
 // RouteServiceProvider.
 Route::post('/login',[App\Http\Controllers\Users\UserController::class,'login'])
     ->middleware([\Illuminate\Session\Middleware\StartSession::class, 'throttle:login']);
+Route::post('/login/demo', [App\Http\Controllers\Users\UserController::class, 'demoLogin'])
+    ->middleware([\Illuminate\Session\Middleware\StartSession::class, 'throttle:login']);
+Route::post('/forgot-password', [DoctorPasswordController::class, 'forgot'])->middleware('throttle:password-reset');
+Route::post('/reset-password', [DoctorPasswordController::class, 'reset'])->middleware('throttle:password-reset');
 Route::post('/contact',[App\Http\Controllers\ContactController::class,'send']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', VerifyDoctorPasswordSession::class])->group(function () {
+
+    Route::post('/password', [DoctorPasswordController::class, 'change'])->middleware('throttle:password-reset');
 
     // Who the token belongs to, and the two calls that manage the token itself.
     Route::get('/user', function (Request $request) {

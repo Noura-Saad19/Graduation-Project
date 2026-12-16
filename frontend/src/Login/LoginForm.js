@@ -2,7 +2,7 @@ import API_BASE, {ensureCsrfCookie} from '../api';
 import './LoginForm.css'
 import React, {useState} from 'react'
 import axios from 'axios';
-import {useNavigate} from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 
 /* in Profile page :
 const {users} = useParams();
@@ -91,15 +91,15 @@ const LoginForm = () => {
 
     const [busy, setBusy] = useState(false);
 
-    const signIn = async () => {
+    const signIn = async (demo) => {
         setError('');
 
-        if (user.email === '') {
+        if (!demo && user.email === '') {
             setError('Enter your email address.');
             return;
         }
 
-        if (user.password === '') {
+        if (!demo && user.password === '') {
             setError('Enter your password.');
             return;
         }
@@ -112,7 +112,9 @@ const LoginForm = () => {
             // browser keeps it from there on.
             await ensureCsrfCookie();
 
-            const response = await axios.post(`${API_BASE}/api/login`, user);
+            const response = demo
+                ? await axios.post(`${API_BASE}/api/login/demo`, {demo})
+                : await axios.post(`${API_BASE}/api/login`, {email, password});
 
             // Nothing here is a credential. The session cookie is httpOnly, so
             // this page cannot read it and a script injected into the page has
@@ -136,7 +138,9 @@ const LoginForm = () => {
         } catch (error) {
             const status = error.response && error.response.status;
 
-            if (status === 401) {
+            if (demo && status === 404) {
+                setError('The local demo is disabled or its data has not been imported.');
+            } else if (status === 401) {
                 setError('That email and password do not match an account.');
             } else if (status === 419) {
                 setError('The sign-in page went stale. Reload the page and try again.');
@@ -189,6 +193,15 @@ const LoginForm = () => {
                 <button type="submit" className='form-input-btn' disabled={busy}>
                     {busy ? 'Signing in...' : 'Sign in'}
                 </button>
+                <Link to="/forgot-password" className="btn btn-link">Forgot password?</Link>
+                {['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) && (
+                    <div className="d-flex flex-wrap gap-2 mt-2">
+                        <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy}
+                                onClick={() => signIn('qa')}>Try QA demo</button>
+                        <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy}
+                                onClick={() => signIn('dean')}>Try dean demo</button>
+                    </div>
+                )}
             </form>
         </div>
     )

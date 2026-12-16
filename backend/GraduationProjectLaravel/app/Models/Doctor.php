@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Support\Roles;
 use Illuminate\Auth\Authenticatable;
+use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
@@ -14,9 +16,9 @@ use Laravel\Sanctum\HasApiTokens;
 // cookie, and a session guard can only hold a model that implements the
 // contract. HasApiTokens is kept for the bearer tokens the API still accepts,
 // which is what the tests and any script use.
-class Doctor extends Model implements AuthenticatableContract
+class Doctor extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
-    use Authenticatable, HasApiTokens, HasFactory, Notifiable;
+    use Authenticatable, CanResetPassword, HasApiTokens, HasFactory, Notifiable;
 
     // The doctors table is keyed by id, an auto-incrementing integer since the
     // migration that changed it from a double the data load had to assign by
@@ -47,6 +49,16 @@ class Doctor extends Model implements AuthenticatableContract
         'id','name','gender','email','birth_year','master_degree','graduation_year','old'
         ,'password','description','department_id'
     ];
+
+    public static function isDemoEmail(string $email): bool
+    {
+        return array_key_exists(strtolower($email), Roles::BY_EMAIL);
+    }
+
+    public function passwordSessionVersion(): string
+    {
+        return hash_hmac('sha256', (string) $this->getAuthPassword(), config('app.key'));
+    }
 
     public function department()
     {
