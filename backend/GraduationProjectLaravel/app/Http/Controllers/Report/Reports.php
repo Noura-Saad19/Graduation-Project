@@ -8,6 +8,11 @@ use App\Models\exam;
 use App\Models\studentfacttable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Resources\AverageYearRowResource;
+use App\Http\Resources\DeanReportRowResource;
+use App\Http\Resources\FailedStudentRowResource;
+use App\Http\Resources\QaReportRowResource;
+use App\Http\Resources\YearPerformanceRowResource;
 
 class Reports extends Controller
 {
@@ -44,7 +49,7 @@ class Reports extends Controller
 
         return response()->json([
             'status' => 200,
-            'Students' => $data,
+            'Students' => QaReportRowResource::collection($data),
             'total' => $total,
             'page' => $page,
             'per_page' => $perPage,
@@ -91,7 +96,7 @@ class Reports extends Controller
                               order by courses.CourseName
                               limit ? offset ?', [$year, $perPage, $offset]);
 
-        return ['data' => $data, 'meta' => $this->pageMeta($total, $page, $perPage)];
+        return ['data' => YearPerformanceRowResource::collection($data), 'meta' => $this->pageMeta($total, $page, $perPage)];
     }
 
     public function DeanReport()
@@ -109,7 +114,7 @@ class Reports extends Controller
 
         return response()->json([
             'status' => 200,
-            'Doctors' => $data,
+            'Doctors' => DeanReportRowResource::collection($data),
         ]);
     }
 
@@ -188,7 +193,7 @@ group by time.Year');
 
         return response()->json([
             'status' => 200,
-            'AverageYear2017' => $data,
+            'AverageYear2017' => AverageYearRowResource::collection($data),
         ]);
     }
 
@@ -204,7 +209,7 @@ group by time.Year');
 
         return response()->json([
             'status' => 200,
-            'AverageYear2018' => $data,
+            'AverageYear2018' => AverageYearRowResource::collection($data),
         ]);
     }
 
@@ -220,7 +225,7 @@ group by time.Year');
 
         return response()->json([
             'status' => 200,
-            'AverageYear2019' => $data,
+            'AverageYear2019' => AverageYearRowResource::collection($data),
         ]);
     }
 
@@ -236,7 +241,7 @@ group by time.Year');
 
         return response()->json([
             'status' => 200,
-            'AverageYear2020' => $data,
+            'AverageYear2020' => AverageYearRowResource::collection($data),
         ]);
     }
 
@@ -252,7 +257,7 @@ group by time.Year');
 
         return response()->json([
             'status' => 200,
-            'AverageYear2021' => $data,
+            'AverageYear2021' => AverageYearRowResource::collection($data),
         ]);
     }
 
@@ -268,7 +273,7 @@ group by time.Year');
 
         return response()->json([
             'status' => 200,
-            'AverageYear2022' => $data,
+            'AverageYear2022' => AverageYearRowResource::collection($data),
         ]);
     }
 
@@ -312,7 +317,7 @@ group by courses.CourseName');
                               order by courses.CourseName, students.FullName
                               limit ? offset ?', [$year, $perPage, $offset]);
 
-        return ['data' => $data, 'meta' => $this->pageMeta($total, $page, $perPage)];
+        return ['data' => FailedStudentRowResource::collection($data), 'meta' => $this->pageMeta($total, $page, $perPage)];
     }
 
     public function FailedStudent2017(Request $request)
