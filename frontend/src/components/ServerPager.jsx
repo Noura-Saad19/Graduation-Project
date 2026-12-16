@@ -12,7 +12,7 @@ export default function ServerPager({page, lastPage, total, perPage, onGo}) {
     return (
         <div className="pager ms-5 d-flex align-items-center flex-wrap gap-2">
             <span className="pager-count">
-                {total === 0 ? 'No rows to show' : `${from}-${to} of ${total.toLocaleString()}`}
+                {total === 0 ? tr('common.noRows', 'No rows to show') : `${from}-${to} ${tr('common.of', 'of')} ${total.toLocaleString()}`}
             </span>
             {lastPage > 1 &&
                 <React.Fragment>

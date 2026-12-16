@@ -135,7 +135,7 @@ export default class QAReport extends Component {
                 <div className="pager ms-5 d-flex align-items-center flex-wrap gap-2">
                     <span className="pager-count">
                         {this.state.total === 0
-                            ? 'No rows to show'
+                            ? tr('common.noRows', 'No rows to show')
                             : `${(this.state.page - 1) * this.state.perPage + 1}-${Math.min(this.state.page * this.state.perPage, this.state.total)} of ${this.state.total.toLocaleString()}`}
                     </span>
                     {this.state.lastPage > 1 &&

@@ -92,7 +92,7 @@ export default class YearReport extends Component {
         }
 
         if (this.state.loading) {
-            return <h4>Loading Data...</h4>
+            return <h4>{tr('common.loading', 'Loading Data...')}</h4>
         }
         return (
             <React.Fragment>
