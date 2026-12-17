@@ -1,9 +1,17 @@
 name: tests
 
+# Two things, and nothing else: it runs the suites, and it builds the vendor
+# directory the live host cannot build for itself (that account's disk quota
+# will not hold mPDF's archive and its extracted tree at the same time). It
+# does not deploy anything, touch the live site or publish a release.
+
 on:
   push:
     branches: [main]
   pull_request:
+  # Also runnable by hand, so a branch can be tested before its pull request
+  # exists (and so a deploy's vendor artifact can be rebuilt without a push).
+  workflow_dispatch:
 
 # Two jobs, both seconds long: the Laravel suite, and the frontend's tests.
 # Nothing here deploys or touches the live site.
@@ -22,7 +30,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, bcmath
           coverage: none
 
@@ -48,6 +56,37 @@ jobs:
       - name: Run the suite
         run: vendor/bin/phpunit --no-coverage
 
+
+  vendor:
+    name: vendor for the host
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend/GraduationProjectLaravel
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, bcmath
+          coverage: none
+
+      - name: Install production dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+
+      - name: Drop the PDF fonts this project never prints
+        run: ../../tools/prune-mpdf-fonts.sh vendor/mpdf/mpdf/ttfonts
+
+      - name: Upload the vendor directory
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-no-dev
+          path: backend/GraduationProjectLaravel/vendor
+          retention-days: 14
 
   frontend:
     name: frontend tests
