@@ -247,6 +247,7 @@ const ar = {
     'early.pager.page': 'صفحة',
     'early.pager.of': 'من',
     // The report index, the not-found page and the sign-in placeholder.
+    'report.error.deanForbidden': 'هذا التقرير ليس من تقارير حسابك. إنه تقرير العميد.',
     'reports.index.title': 'تقارير المقررات',
     'reports.index.summary': 'ثلاثة تقارير عن مقرر واحد في المرة: كيف دُرّس، وهل يظهر الحضور في الدرجات، ومن أين يأتي طلابه. اختر المقرر من صفحة التقرير نفسها. عضو هيئة التدريس يرى مقرراته فقط، ومكتب الجودة والعميد يريان كل مقرر.',
     'reports.index.takeaway': 'كل بطاقة تجيب سؤالاً مختلفاً عن المقرر نفسه، فافتح ما يوافق سؤالك بدلاً من الثلاث.',

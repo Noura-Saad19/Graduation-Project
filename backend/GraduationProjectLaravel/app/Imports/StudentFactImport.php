@@ -80,7 +80,15 @@ class StudentFactImport
         $doctors = Doctor::all()->keyBy(function ($doctor) {
             return mb_strtolower(trim((string) $doctor->email));
         });
-        $departments = Department::all()->keyBy('code');
+        // A department is accepted by the code the warehouse uses and by the
+        // name the system shows everywhere else, in either case: a sheet that
+        // says "IT" is not wrong, and it used to be refused as "not a
+        // department" because only the bare number was looked up.
+        $departments = [];
+        foreach (Department::all() as $department) {
+            $departments[(string) $department->code] = $department;
+            $departments[mb_strtoupper(trim((string) $department->department_name))] = $department;
+        }
         // The times table has no model of its own; it is read as rows.
         $times = DB::table('times')->get()->keyBy(function ($time) {
             return (int) $time->year . '-' . (int) $time->month;
@@ -163,6 +171,24 @@ class StudentFactImport
     }
 
     /** The reason a line cannot be written, or null when it can. */
+    /** The code a sheet's department cell means, or the course's own code. */
+    private function departmentCode(string $cell, $fallback)
+    {
+        $cell = trim($cell);
+
+        if ($cell === '') {
+            return $fallback;
+        }
+
+        if (ctype_digit($cell)) {
+            return (int) $cell;
+        }
+
+        $named = Department::whereRaw('upper(department_name) = ?', [mb_strtoupper($cell)])->first();
+
+        return $named !== null ? $named->code : $fallback;
+    }
+
     private function reason(array $row, $courses, $doctors, $departments, $times): ?array
     {
         if (! preg_match('/^\d+$/', $row['student_id'])) {
@@ -181,7 +207,9 @@ class StudentFactImport
             return $this->reject('import.reason.doctor_empty', [], 'doctor_email is empty; every course result is recorded against a doctor.');
         }
 
-        if ($row['department_code'] !== '' && ! isset($departments[$row['department_code']])) {
+        $departmentKey = mb_strtoupper(trim($row['department_code']));
+
+        if ($row['department_code'] !== '' && ! isset($departments[$row['department_code']]) && ! isset($departments[$departmentKey])) {
             return $this->reject('import.reason.department', ['department' => $row['department_code']], 'department_code "' . $row['department_code'] . '" is not a department.');
         }
 
@@ -309,9 +337,7 @@ class StudentFactImport
                             'time_id' => $data['time_id'],
                         ],
                         [
-                            'department_code' => $data['department_code'] !== ''
-                                ? $data['department_code']
-                                : $course->department_code,
+                            'department_code' => $this->departmentCode($data['department_code'], $course->department_code),
                             'doctor_id' => $data['doctor_id'],
                             'exam_id' => $exam->id,
                             'ta_id' => $this->taId($data['ta_email'] ?? null),

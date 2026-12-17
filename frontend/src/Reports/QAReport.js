@@ -62,9 +62,16 @@ export default class QAReport extends Component {
                 loading: false,
             });
         } catch (error) {
+            // A refusal is not an expired session: a 403 says this report is not
+            // the reader's, and telling them to sign in again sends them round
+            // a loop that cannot end.
+            const refused = error && error.response && error.response.status === 403;
+
             this.setState({
                 loading: false,
-                error: 'The QA report could not be loaded. If your session has expired, sign in again and come back to this page.',
+                error: refused
+                    ? 'This report is not one your account may read. Ask the quality office if you need it.'
+                    : 'The QA report could not be loaded. If your session has expired, sign in again and come back to this page.',
             });
         }
     }

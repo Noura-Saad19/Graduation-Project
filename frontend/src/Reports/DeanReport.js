@@ -41,9 +41,13 @@ export default class DeanReport extends Component {
             const res = await axios.get(`${API_BASE}/api/Reports/DeanReport`);
             this.setState({ Doctors: res.data.Doctors || [], loading: false });
         } catch (error) {
+            const refused = error && error.response && error.response.status === 403;
+
             this.setState({
                 loading: false,
-                error: tr('report.error.dean', 'The dean report could not be loaded. If your session has expired, sign in again and come back to this page.'),
+                error: refused
+                    ? tr('report.error.deanForbidden', 'This report is not one your account may read. It belongs to the dean.')
+                    : tr('report.error.dean', 'The dean report could not be loaded. If your session has expired, sign in again and come back to this page.'),
             });
         }
     }
