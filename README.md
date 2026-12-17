@@ -293,6 +293,12 @@ with the address path trimmed to `/fpaus`.
    real mail for genuine account addresses. Do not send to the generated demo
    addresses or enable the local shortcut in production.
 
+## Rolling back a deploy
+
+This install is deployed as an upload rather than a git checkout, so it keeps
+one rollback tarball on the server and [docs/rolling-back.md](docs/rolling-back.md)
+says how to use it and what the git path looks like when the tarball is gone.
+
 ## Tests and data
 
 ```sh
