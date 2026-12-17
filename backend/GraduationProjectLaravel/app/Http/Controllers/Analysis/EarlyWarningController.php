@@ -120,7 +120,13 @@ class EarlyWarningController extends Controller
 
         $this->scope($grouped, $request->user());
 
-        $atRisk = (int) DB::query()->fromSub(clone $grouped, 'at_risk')->count();
+        // The count runs over the same grouping with one column selected. A
+        // bare select * under GROUP BY is rejected by MySQL's ONLY_FULL_GROUP_BY,
+        // which is the setting the live database runs with and sqlite does not
+        // have, so the subquery names the grouped column.
+        $atRisk = (int) DB::query()
+            ->fromSub((clone $grouped)->select('student_facts.student_id'), 'at_risk')
+            ->count();
 
         $perPage = (int) ($request->input('limit') ?: 100);
         $page = max(1, (int) ($request->input('page') ?: 1));
