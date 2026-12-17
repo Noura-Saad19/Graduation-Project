@@ -70,7 +70,7 @@ export default function Navbar2() {
                 </nav>
 
                 <div className="sidebar__foot">
-                    <span className="sidebar__role">{t('role.' + (role || 'doctor'), 'My courses dashboard')}</span>
+                    <span className="sidebar__role">{t('role.' + roleOf(role), roleLabel(role))}</span>
                     <a className="sidebar__signout" href={appUrl('/Logout')}>
                         <FaIcons.FaSignOutAlt/> {t('nav.signOut', 'Sign out')}
                     </a>

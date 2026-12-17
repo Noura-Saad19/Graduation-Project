@@ -25,3 +25,17 @@ export function doctorCourses() {
         return [];
     }
 }
+
+// Which courses the pages should list for an account.
+//
+// A doctor reads the courses they teach. The quality office and the dean read
+// the whole college, and the API already answers that list; handing them their
+// own two attached courses is what made Course reports show two courses to the
+// office that is meant to see every one.
+export function coursesForRole(role, ownCourses, everyCourse) {
+    if (role === 'qa' || role === 'dean') {
+        return Array.isArray(everyCourse) ? everyCourse : [];
+    }
+
+    return Array.isArray(ownCourses) ? ownCourses : [];
+}
