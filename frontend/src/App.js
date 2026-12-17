@@ -48,8 +48,8 @@ class App extends Component {
             <Route path="/Login/AppWrapper" element={ <AppWrapper/> } />
 
             <Route path="/showProfile" element={ <Profile/> } />
-            <Route path="/Reports/QAReport" element={ <QAreport/> } />
-            <Route path="/Reports/DeanReport" element={ <Deanreport/> } />
+            <Route path="/Reports/QAReport" element={ <OnlyForRoles roles={['qa']}><QAreport/></OnlyForRoles> } />
+            <Route path="/Reports/DeanReport" element={ <OnlyForRoles roles={['dean']}><Deanreport/></OnlyForRoles> } />
             {/* One page per report, the year in the address: /Reports/Year/2019,
                 /Reports/FailedStudents/2019. They used to be twelve pages, six
                 copies of each. */}
@@ -70,12 +70,12 @@ class App extends Component {
             <Route path="/Reports/DoctorReport4" element={ <DoctorReport4/> } />
             <Route path="/Reports/DoctorReport5" element={ <DoctorReport5/> } />
             <Route path="/Reports/DoctorReport6" element={ <Navigate to="/Reports/DoctorReport5" replace/> } />
-            <Route path="/Dashboards/QADashboard" element={ <QADashboard/> } />
+            <Route path="/Dashboards/QADashboard" element={ <OnlyForRoles roles={['qa']}><QADashboard/></OnlyForRoles> } />
             {/*<Route path="/Dashboards/DoctorDashboard" element={ <DoctorDashboard/> } />*/}
 
             <Route path="/Dashboards/DoctorDashboard" element={ <DoctorHome/> } />
 
-            <Route path="/Dashboards/ExecutiveDashboard" element={ <EDashboard/> } />
+            <Route path="/Dashboards/ExecutiveDashboard" element={ <OnlyForRoles roles={['dean']}><EDashboard/></OnlyForRoles> } />
             <Route path="/SendEmail/contact" element={ <Contact/> } />
             <Route path="/about" element={ <About/> } />
             <Route path="/Imports" element={ <OnlyForRoles roles={['qa', 'dean']}><ImportSheet/></OnlyForRoles> } />
@@ -83,7 +83,7 @@ class App extends Component {
             <Route path="/EarlyWarning" element={ <EarlyWarning/> } />
             <Route path="/ExamDifficulty" element={ <ExamDifficulty/> } />
             <Route path="/TeachingBoard" element={ <TeachingBoard/> } />
-            <Route path="/Dean" element={ <Dean/> } />
+            <Route path="/Dean" element={ <OnlyForRoles roles={['dean']}><Dean/></OnlyForRoles> } />
             <Route path="/Doctor" element={ <Doctor/> } />
             <Route path="/Doctor2" element={ <Navigate to="/Doctor" replace/> } />
             <Route path="/QA" element={ <QA/> } />

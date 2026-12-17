@@ -175,4 +175,33 @@ class ImportTest extends TestCase
         $this->assertSame([], $rejection['reason_params']);
         $this->assertSame('student_id must be the student number, digits only.', $rejection['reason']);
     }
+
+    public function test_a_department_is_accepted_by_its_code_or_its_name()
+    {
+        [$course, $doctor] = $this->fixture();
+        \App\Models\Department::create(['code' => 3, 'department_name' => 'IT']);
+
+        $path = $this->sheet([
+            ['20210481', 'By Number', 'Databases', 'doctor@example.test', '', '3', 'MCQ', 'medium', 2023, 9, 30, 40, 0.62],
+            ['20210482', 'By Name', 'Databases', 'doctor@example.test', '', 'IT', 'MCQ', 'medium', 2023, 9, 30, 40, 0.62],
+            ['20210483', 'By Lower Case', 'Databases', 'doctor@example.test', '', 'it', 'MCQ', 'medium', 2023, 9, 30, 40, 0.62],
+            ['20210484', 'By Course', 'Databases', 'doctor@example.test', '', '', 'MCQ', 'medium', 2023, 9, 30, 40, 0.62],
+        ]);
+
+        $import = new StudentFactImport($path, 'sheet.xlsx');
+        $plan = $import->plan();
+
+        // None is refused: the code, the name the system displays, and an empty
+        // cell that falls back to the course's own department.
+        $this->assertCount(0, $plan['rejections']);
+        $this->assertCount(4, $plan['rows']);
+
+        $batch = $import->record(ImportBatch::PREVIEWED, $plan, null);
+        $import->commit($batch);
+
+        $this->assertSame(3, (int) StudentFactTable::where('student_id', 20210481)->value('department_code'));
+        $this->assertSame(3, (int) StudentFactTable::where('student_id', 20210482)->value('department_code'));
+        $this->assertSame(3, (int) StudentFactTable::where('student_id', 20210483)->value('department_code'));
+        $this->assertSame(4, (int) StudentFactTable::where('student_id', 20210484)->value('department_code'));
+    }
 }
