@@ -1,5 +1,6 @@
 import API_BASE from '../api';
 import {doctorCourses} from '../courses';
+import {examTypeRows} from '../examTypes';
 import React, {Component} from "react";
 import axios from "axios";
 import Table from 'react-bootstrap/Table';
@@ -35,14 +36,7 @@ export default class RelationExam extends Component {
             const rows = (res.data && res.data.chart1) || [];
 
             this.setState({
-                rows: rows.map(row => ({
-                    examType: row.exam_type,
-                    // avgFinalWork is the number of students who sat the type with a
-                    // final mark above 18, whatever its name says; the average is
-                    // the field beside it.
-                    students: Number(row.avgFinalWork),
-                    average: Number(row.avgFinalMark),
-                })),
+                rows: examTypeRows(rows),
                 loading: false,
                 shown: true,
             });

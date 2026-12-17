@@ -11,7 +11,9 @@ use Tests\TestCase;
 
 /**
  * The exam-type chart answers two questions: how many results a course has for
- * a kind of exam, and what the student's final mark was.
+ * a kind of exam, and what the student's final mark was. The count used to be
+ * sent under the name avgFinalWork, which is how the legacy dashboard chart came
+ * to plot 521 students as if it were a mark out of 100.
  *
  * It used to answer neither. The query kept only rows whose exam part was above
  * 18 and averaged that part alone, so Math-6 reported 384 results instead of 521
@@ -59,7 +61,7 @@ class RelationExamTypeTest extends TestCase
         $math = $this->chart($doctor, 'Math-6');
         $this->assertCount(1, $math);
         $this->assertSame('essay', $math[0]['exam_type']);
-        $this->assertSame(521, (int) $math[0]['avgFinalWork']);
+        $this->assertSame(521, (int) $math[0]['students']);
         $this->assertSame(62.2, (float) $math[0]['avgFinalMark']);
 
         // The warehouse this repository ships has 532 Algorithms-4 results
@@ -68,7 +70,7 @@ class RelationExamTypeTest extends TestCase
         // file rather than against that deployment.
         $algorithms = $this->chart($doctor, 'Algorithms-4');
         $this->assertCount(1, $algorithms);
-        $this->assertSame(532, (int) $algorithms[0]['avgFinalWork']);
+        $this->assertSame(532, (int) $algorithms[0]['students']);
         $this->assertSame(62.9, (float) $algorithms[0]['avgFinalMark']);
     }
 
@@ -122,7 +124,7 @@ class RelationExamTypeTest extends TestCase
 
         $this->assertCount(1, $chart);
         $this->assertSame('essay', $chart[0]['exam_type']);
-        $this->assertSame(2, (int) $chart[0]['avgFinalWork']);
+        $this->assertSame(2, (int) $chart[0]['students']);
         $this->assertSame(55.0, (float) $chart[0]['avgFinalMark']);
     }
 }

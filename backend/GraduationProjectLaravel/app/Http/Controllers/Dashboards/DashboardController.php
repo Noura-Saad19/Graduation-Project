@@ -60,7 +60,7 @@ class DashboardController extends Controller
         // was not the final mark at all.
         $data=StudentFactTable::
         selectRaw('exams.exam_type ,
-        count(*) as avgFinalWork,
+        count(*) as students,
         round(avg(student_facts.year_work + student_facts.final_work), 1) as avgFinalMark')
             ->where("student_facts.course_id", $course->id)
             ->join("exams", "student_facts.exam_id", "=", "exams.id")

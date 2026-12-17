@@ -47,7 +47,10 @@ export default class Chart1Doctor extends Component {
             this.setState({
                 data: rows.map(row => ({
                     name: String(row.exam_type),
-                    uv: Number(row.avgFinalWork)
+                    // The mark, not the number of students: the axis under this
+                    // chart is "average final mark out of 100", and the count was
+                    // being plotted on it as if it were a score.
+                    uv: Number(row.avgFinalMark)
                 })),
                 loading: false
             });
