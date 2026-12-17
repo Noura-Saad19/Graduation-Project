@@ -46,3 +46,13 @@ added a migration, the old code runs against the new schema; check
 `php artisan migrate:status` and decide separately. The warehouse itself is
 loaded with `php artisan warehouse:import`, so a rollback never has to re-import
 unless the database was rebuilt.
+
+## After a deploy: prune the PDF fonts
+
+`composer install` restores mPDF's full font set, 88 MB of it, and the hosting
+account has a fixed disk quota. Run `tools/prune-mpdf-fonts.sh` from the
+repository root after every install. It removes the eight largest faces for
+scripts this project does not print (Chinese, Japanese, Korean, Tibetan,
+cuneiform and the historic Aegean ones) and reports the size before and after;
+Arabic and Latin are untouched, and the report export still renders both.
+Learning_Academy carries the same script for its certificate PDFs.
