@@ -1,5 +1,6 @@
 import {appUrl} from "../../appPaths";
 import React from 'react';
+import {homeForRole} from '../../roles';
 import fpauslogo from "./img-2.png";
 import {
   Nav,
@@ -21,7 +22,7 @@ const Navbar = () => {
         <img style={{ width:'122px'}}src={fpauslogo} />
         </NavLink>
         <NavMenu>
-        <NavLink to='/Login/AppWrapper' activeStyle>
+        <NavLink to={homeForRole(localStorage.getItem('role'))} activeStyle>
             {t('header.dashboard', 'Dashboard')}
           </NavLink>
         <NavLink to='/SendEmail/contact' activeStyle>

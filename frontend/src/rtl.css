@@ -180,11 +180,22 @@
     right: 0;
 }
 
+/* The totals column is the table's last column, which in a right-to-left
+   table is the leftmost one: a table wider than its frame put it off-screen
+   until the reader scrolled. It is pinned to the left edge the way the row
+   label is pinned to the right, so the most important column is always there. */
 [dir="rtl"] .pivot-table td.pivot-table__total,
 [dir="rtl"] .pivot-table tfoot td.pivot-table__total,
 [dir="rtl"] .pivot-table thead th.pivot-table__total {
     border-left: 0;
     border-right: 1px solid #e2e4ee;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+}
+
+[dir="rtl"] .pivot-table thead th.pivot-table__total {
+    z-index: 3;
 }
 
 /* A note that is marked by a bar on its leading edge. */
