@@ -10,7 +10,7 @@
     "require": {
         "php": "^7.3|^8.0",
         "guzzlehttp/guzzle": "^7.0.1",
-        "laravel/framework": "^12.0",
+        "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
         "laravel/sanctum": "^4.0",
         "phpoffice/phpspreadsheet": "^1.29",
@@ -53,5 +53,10 @@
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
         ]
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.38"
+        }
     }
 }
