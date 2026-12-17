@@ -9,6 +9,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Also runnable by hand, so a branch can be tested before its pull request
+  # exists (and so a deploy's vendor artifact can be rebuilt without a push).
+  workflow_dispatch:
 
 # Two jobs, both seconds long: the Laravel suite, and the frontend's tests.
 # Nothing here deploys or touches the live site.
