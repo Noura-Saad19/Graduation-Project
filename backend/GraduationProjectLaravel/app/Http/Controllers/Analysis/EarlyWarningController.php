@@ -78,6 +78,7 @@ class EarlyWarningController extends Controller
         $request->validate([
             'term' => ['nullable', 'integer'],
             'limit' => ['nullable', 'integer', 'min:1', 'max:500'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $termId = $request->input('term');
@@ -106,10 +107,25 @@ class EarlyWarningController extends Controller
         $failed = 'sum(case when (student_facts.year_work + student_facts.final_work) < ' . $pass . ' then 1 else 0 end)';
         $attendance = 'round(avg(student_facts.attendance_percentage) * 100, 1)';
 
-        $query = DB::table('student_facts')
+        // The list and its total come from the same grouped query, so the
+        // number in the headline and the rows below it cannot disagree: the
+        // total is that query counted without the page.
+        $grouped = DB::table('student_facts')
             ->join('students', 'students.id', '=', 'student_facts.student_id')
             ->where('student_facts.time_id', $termId)
             ->groupBy('student_facts.student_id', 'students.full_name')
+            ->havingRaw(
+                $failed . ' >= ' . $failing . ' or (' . $attendance . ' < ' . $low . ' and ' . $failed . ' >= 1)'
+            );
+
+        $this->scope($grouped, $request->user());
+
+        $atRisk = (int) DB::query()->fromSub(clone $grouped, 'at_risk')->count();
+
+        $perPage = (int) ($request->input('limit') ?: 100);
+        $page = max(1, (int) ($request->input('page') ?: 1));
+
+        $students = (clone $grouped)
             ->selectRaw(
                 'student_facts.student_id as student_id, students.full_name as name,'
                 . ' count(*) as courses,'
@@ -117,15 +133,10 @@ class EarlyWarningController extends Controller
                 . ' round(avg(student_facts.year_work + student_facts.final_work), 2) as average_mark,'
                 . ' ' . $attendance . ' as average_attendance'
             )
-            ->havingRaw(
-                $failed . ' >= ' . $failing . ' or (' . $attendance . ' < ' . $low . ' and ' . $failed . ' >= 1)'
-            )
             ->orderByRaw($failed . ' desc, ' . $attendance . ' asc, students.full_name asc')
-            ->limit($limit = (int) ($request->input('limit') ?: 100));
-
-        $this->scope($query, $request->user());
-
-        $students = $query->get()->map(function ($row) use ($failing, $low) {
+            ->offset(($page - 1) * $perPage)
+            ->limit($perPage)
+            ->get()->map(function ($row) use ($failing, $low) {
             $reasons = [];
 
             if ((int) $row->failed >= $failing) {
@@ -158,9 +169,12 @@ class EarlyWarningController extends Controller
             'summary' => [
                 'students_in_term' => (clone $totals)->distinct()->count('student_id'),
                 'rows_in_term' => (clone $totals)->count(),
-                'students_at_risk' => $students->count(),
-                'limit' => $limit,
-                'capped' => $students->count() >= $limit,
+                'students_at_risk' => $atRisk,
+                'shown' => $students->count(),
+                'limit' => $perPage,
+                'page' => $page,
+                'pages' => max(1, (int) ceil($atRisk / $perPage)),
+                'capped' => $atRisk > $students->count(),
             ],
             'rules' => $this->rules(),
             'students' => $students,

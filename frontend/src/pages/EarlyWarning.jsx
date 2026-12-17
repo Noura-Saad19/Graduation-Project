@@ -27,6 +27,7 @@ export default function EarlyWarning() {
     const [rules, setRules] = useState(null);
     const [scoped, setScoped] = useState(false);
     const [answer, setAnswer] = useState(null);
+    const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -57,7 +58,7 @@ export default function EarlyWarning() {
         setLoading(true);
         setError('');
 
-        axios.get(`${API_BASE}/api/Analysis/early-warning`, {params: {term}})
+        axios.get(`${API_BASE}/api/Analysis/early-warning`, {params: {term, page}})
             .then((response) => {
                 if (live) setAnswer(response.data);
             })
@@ -71,7 +72,7 @@ export default function EarlyWarning() {
             .finally(() => { if (live) setLoading(false); });
 
         return () => { live = false; };
-    }, [term]);
+    }, [term, page]);
 
     // The reason is built here rather than sent as a finished sentence by the
     // server, so it reads in the language the page is in.
@@ -129,7 +130,7 @@ export default function EarlyWarning() {
                 <section className="early-controls" aria-label="Term">
                     <label className="early-control">
                         <span>{t('early.term', 'Term')}</span>
-                        <select value={term} onChange={(event) => setTerm(event.target.value)}>
+                        <select value={term} onChange={(event) => { setPage(1); setTerm(event.target.value); }}>
                             {terms.map((item) => (
                                 <option key={item.id} value={item.id}>{item.label}</option>
                             ))}
@@ -138,11 +139,13 @@ export default function EarlyWarning() {
 
                     {answer && answer.summary && (
                         <p className="early-counts">
-                            <strong>{answer.summary.students_at_risk}</strong>
-                            {answer.summary.capped ? ' ' + t('early.counts.orMore', 'or more') : ''}{' '}
+                            <strong>{answer.summary.students_at_risk.toLocaleString()}</strong>{' '}
                             {t('early.counts.atRisk', 'students at risk, out of')}{' '}
                             <strong>{answer.summary.students_in_term.toLocaleString()}</strong>{' '}
-                            {t('early.counts.enrolled', 'enrolled in the term.')}
+                            {t('early.counts.enrolled', 'enrolled in the term')}{' '}
+                            {t('early.counts.rows', 'over')}{' '}
+                            <strong>{answer.summary.rows_in_term.toLocaleString()}</strong>{' '}
+                            {t('early.counts.results', 'results.')}
                         </p>
                     )}
                 </section>
@@ -159,9 +162,26 @@ export default function EarlyWarning() {
 
                 {answer && answer.summary && answer.summary.capped && (
                     <p className="early-note">
-                        {t('early.cap.before', 'Showing the first')} {answer.summary.limit}
-                        {t('early.cap.after', ', worst first. There are more students on this list than the page shows; narrow it by term to see a shorter one.')}
+                        {t('early.cap.showing', 'Showing')} {answer.summary.shown}{' '}
+                        {t('early.cap.of', 'of')} {answer.summary.students_at_risk.toLocaleString()}
+                        {t('early.cap.worstFirst', ', worst first.')}
                     </p>
+                )}
+
+                {answer && answer.summary && answer.summary.pages > 1 && (
+                    <nav className="early-pager" aria-label={t('early.pager.label', 'Pages')}>
+                        <button type="button" className="btn btn-sm btn-outline-secondary"
+                                onClick={() => setPage(page - 1)} disabled={page <= 1 || loading}>
+                            {t('early.pager.prev', 'Previous')}
+                        </button>
+                        <span className="early-pager__page">
+                            {t('early.pager.page', 'Page')} {answer.summary.page} {t('early.pager.of', 'of')} {answer.summary.pages}
+                        </span>
+                        <button type="button" className="btn btn-sm btn-outline-secondary"
+                                onClick={() => setPage(page + 1)} disabled={page >= answer.summary.pages || loading}>
+                            {t('early.pager.next', 'Next')}
+                        </button>
+                    </nav>
                 )}
 
                 {answer && answer.students.length > 0 && (

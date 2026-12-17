@@ -233,6 +233,19 @@ const ar = {
     'header.about': 'من نحن',
     'header.signOut': 'تسجيل الخروج',
 
+    // The early-warning headline now says what it counts, and the list pages.
+    'early.counts.atRisk': 'طالباً في خطر، من',
+    'early.counts.enrolled': 'مسجّلين في الفصل',
+    'early.counts.rows': 'عبر',
+    'early.counts.results': 'نتيجة.',
+    'early.cap.showing': 'يُعرض',
+    'early.cap.of': 'من',
+    'early.cap.worstFirst': '، الأسوأ أولاً.',
+    'early.pager.label': 'الصفحات',
+    'early.pager.prev': 'السابق',
+    'early.pager.next': 'التالي',
+    'early.pager.page': 'صفحة',
+    'early.pager.of': 'من',
     // The report index, the not-found page and the sign-in placeholder.
     'reports.index.title': 'تقارير المقررات',
     'reports.index.summary': 'ثلاثة تقارير عن مقرر واحد في المرة: كيف دُرّس، وهل يظهر الحضور في الدرجات، ومن أين يأتي طلابه. اختر المقرر من صفحة التقرير نفسها. عضو هيئة التدريس يرى مقرراته فقط، ومكتب الجودة والعميد يريان كل مقرر.',
