@@ -14,7 +14,9 @@ class HostedUiTest extends TestCase
         $html = $directory.DIRECTORY_SEPARATOR.'ui'.DIRECTORY_SEPARATOR.'index.html';
         File::makeDirectory(dirname($html), 0700, true);
         File::put($html, '<!doctype html><div id="root"></div>');
-        $this->app->instance('path.public', $directory);
+        // Laravel 10 reads the public path from the application, not from the
+        // container binding the older versions used
+        $this->app->usePublicPath($directory);
 
         try {
             $this->assertSame($html, $this->get('/')->assertOk()->baseResponse->getFile()->getPathname());

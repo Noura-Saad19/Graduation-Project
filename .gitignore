@@ -7,3 +7,5 @@
 
 # Local dataset generation.
 /Dataset/generated/
+
+.phpunit.cache
