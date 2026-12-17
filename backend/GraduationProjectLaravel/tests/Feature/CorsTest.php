@@ -39,6 +39,10 @@ class CorsTest extends TestCase
 
     public function test_a_listed_front_end_is_given_the_answer(): void
     {
+        // Named here rather than assumed: with FRONTEND_URL set, as a deployment
+        // sets it, localhost:3000 is not on the list, and this test used to pass
+        // only because the developer's machine had no FRONTEND_URL at all.
+        config(['cors.allowed_origins' => ['http://localhost:3000']]);
         $this->makeDoctor();
 
         $response = $this->withHeader('Origin', 'http://localhost:3000')

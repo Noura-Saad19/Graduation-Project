@@ -16,6 +16,10 @@ class Kernel extends HttpKernel
     protected $middleware = [
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
+        // Before the CORS middleware in this list, which means it runs after it
+        // on the way out: the header is set by then, and this can take it back
+        // when it names an origin other than the one that asked.
+        \App\Http\Middleware\AnswerOnlyAllowedOrigins::class,
         \Fruitcake\Cors\HandleCors::class,
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
