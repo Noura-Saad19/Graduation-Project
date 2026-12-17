@@ -10,9 +10,9 @@ use Tests\TestCase;
 /**
  * The doctors table is keyed by id, which used to be a double the data load
  * assigned by hand and is now an auto-incrementing integer. These tests hold
- * the three things that matter about that change: the database assigns the id,
- * an id that already exists keeps its value, and a doctor fetched from the table
- * can be changed and read back.
+ * the two things that matter about that change: the database assigns the id, and
+ * an id that already exists keeps its value. The round trip of fetching a doctor,
+ * changing it and reading it back is DoctorModelTest's, and it is asserted there.
  */
 class DoctorKeyTest extends TestCase
 {
@@ -39,18 +39,6 @@ class DoctorKeyTest extends TestCase
         $next = Doctor::create(['name' => 'New Doctor', 'email' => 'new@graduation.test']);
 
         $this->assertGreaterThan(120, $next->id);
-    }
-
-    public function test_a_fetched_doctor_can_be_changed_and_read_back(): void
-    {
-        DB::table('doctors')->insert(['id' => 42, 'name' => 'Original', 'email' => 'doctor@graduation.test']);
-
-        $doctor = Doctor::where('email', 'doctor@graduation.test')->firstOrFail();
-        $doctor->name = 'Changed';
-        $doctor->save();
-
-        $this->assertSame('Changed', DB::table('doctors')->where('id', 42)->value('name'));
-        $this->assertSame(1, DB::table('doctors')->count());
     }
 
     public function test_the_model_uses_id_as_an_incrementing_int_key(): void
