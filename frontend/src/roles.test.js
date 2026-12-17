@@ -1,10 +1,15 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
+import {useLocation} from 'react-router-dom';
 import {homeForRole, roleLabel, roleOf} from './roles';
 import OnlyForRoles from './components/OnlyForRoles';
 
 afterEach(() => localStorage.clear());
+
+function Path() {
+    return <p data-testid="path">{useLocation().pathname}</p>;
+}
 
 function renderAt(path, roles) {
     render(
@@ -42,6 +47,26 @@ test('a signed-out visitor opening a gated page lands on the sign-in page', () =
     expect(screen.getByText('sign in page')).toBeInTheDocument();
     expect(screen.queryByText('qa report')).toBeNull();
     expect(screen.queryByText('doctor dashboard')).toBeNull();
+});
+
+test('the guard sends a visitor with no role to the sign-in page under the router basename', () => {
+    // the deployed app lives under /fpaus, and every caller of homeForRole hands
+    // the answer to the router, which adds that prefix itself
+    render(
+        <MemoryRouter basename="/fpaus" initialEntries={['/fpaus/Reports/QAReport']}>
+            <Routes>
+                <Route path="/" element={<Path/>}/>
+                <Route path="/Reports/QAReport" element={
+                    <OnlyForRoles roles={['qa']}><p>qa report</p></OnlyForRoles>
+                }/>
+            </Routes>
+        </MemoryRouter>
+    );
+
+    // inside the router the sign-in page is '/', which the basename turns into
+    // /fpaus/ in the address bar. appUrl('/') here would give /fpaus/fpaus/.
+    expect(screen.getByTestId('path').textContent).toBe('/');
+    expect(screen.queryByText('qa report')).toBeNull();
 });
 
 test('a signed-in account without that role goes to its own dashboard', () => {

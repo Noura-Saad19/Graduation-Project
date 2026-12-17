@@ -4,8 +4,6 @@
 // the same page with the same content. The role the API answers with decides
 // the page instead: the quality office gets the college dashboard, the dean gets
 // the executive one, and a doctor gets the dashboard for the courses they teach.
-import {appUrl} from './appPaths';
-
 export const ROLE_HOME = {
     qa: {path: '/Dashboards/QADashboard', label: 'Quality office dashboard'},
     dean: {path: '/Dashboards/ExecutiveDashboard', label: 'Dean dashboard'},
@@ -22,10 +20,15 @@ export function roleOf(role) {
 
 // Where to send someone with this role. No role means the sign-in page, which is
 // the only page a visitor with no session can use.
+//
+// These are router paths, not addresses: every caller hands the answer to
+// <Navigate> or navigate(), which read them inside the router's basename. The
+// sign-in page is therefore '/', not the full address - appUrl('/') here would
+// land on /fpaus/fpaus/ and render "that page does not exist".
 export function homeForRole(role) {
     const known = roleOf(role);
 
-    return known ? ROLE_HOME[known].path : appUrl('/');
+    return known ? ROLE_HOME[known].path : '/';
 }
 
 export function roleLabel(role) {
