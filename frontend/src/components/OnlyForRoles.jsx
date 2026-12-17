@@ -13,6 +13,10 @@ import {homeForRole, roleOf} from '../roles';
 export default function OnlyForRoles({roles, children}) {
     const role = roleOf(localStorage.getItem('role'));
 
+    // No role means no session in this browser: send the visitor to the sign-in
+    // page. A role that is not on the list goes to its own landing page, which is
+    // where it belongs; the two cases used to be one, because "no role" was read
+    // as "doctor".
     if (roles.indexOf(role) === -1) {
         return <Navigate to={homeForRole(role)} replace/>;
     }
