@@ -20,7 +20,7 @@ class Kernel extends HttpKernel
         // on the way out: the header is set by then, and this can take it back
         // when it names an origin other than the one that asked.
         \App\Http\Middleware\AnswerOnlyAllowedOrigins::class,
-        \Fruitcake\Cors\HandleCors::class,
+        \Illuminate\Http\Middleware\HandleCors::class,
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
