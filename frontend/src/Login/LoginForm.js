@@ -1,5 +1,6 @@
 import API_BASE, {ensureCsrfCookie} from '../api';
 import {homeForRole} from '../roles';
+import {coursesForRole} from '../courses';
 import {useI18n} from '../i18n';
 import './LoginForm.css'
 import React, {useState} from 'react'
@@ -137,15 +138,29 @@ const LoginForm = () => {
             localStorage.setItem("GraduationYear", response.data.user.graduation_year);
             localStorage.setItem("Gender", response.data.user.gender);
 
-            // The courses this doctor teaches, which the doctor pages read.
-            var c = [response.data.courses];
-            for (let i = 0; i < response.data.courses.length; i++) {
-                localStorage.setItem("c", JSON.stringify(c));
-            }
-
             // The role the API just answered with decides where the account
             // lands: the three demo accounts used to arrive on the same page.
-            localStorage.setItem("role", response.data.user.role || "doctor");
+            const role = response.data.user.role || "doctor";
+            localStorage.setItem("role", role);
+
+            // The courses the pages list. A doctor reads the ones they teach,
+            // which the login already answers with. The quality office and the
+            // dean read the whole college: they used to be handed the two
+            // courses attached to their own account, so Course reports showed
+            // two courses to the office that is meant to see every one.
+            let everyCourse = null;
+
+            if (role === 'qa' || role === 'dean') {
+                try {
+                    const all = await axios.get(`${API_BASE}/api/Reports/getAllCourses`);
+                    everyCourse = all.data.Courses;
+                } catch (error) {
+                    everyCourse = null;
+                }
+            }
+
+            const courses = coursesForRole(role, response.data.courses, everyCourse);
+            localStorage.setItem("c", JSON.stringify([courses]));
 
             navigate(homeForRole(response.data.user.role));
         } catch (error) {
