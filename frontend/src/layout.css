@@ -17,6 +17,18 @@
 :root {
     --sidebar-width: 250px;
     --page-gutter: 1.75rem;
+    /* How tall the top bar is. A heading row that stays on screen has to stop
+       below the bar instead of sliding under it, and this is the only place
+       that height is written. */
+    --topbar-h: 72px;
+}
+
+/* The bar stays at the top of the screen while the page moves under it. It used
+   to scroll away, which on a phone left nothing at the top but the floating
+   menu button, sitting over whatever had scrolled up behind it. */
+nav:not(.sidebar__nav) {
+    position: sticky;
+    top: 0;
 }
 
 /* The offset, once, for everything the page renders beside the sidebar.
@@ -47,6 +59,11 @@
 
 /* Phone and tablet: the sidebar is a drawer, so nothing is reserved for it. */
 @media screen and (max-width: 900px) {
+    /* The bar drops to its own minimum height here, and the heading rows that
+       stop below it follow. */
+    :root {
+        --topbar-h: 64px;
+    }
     #root > *:not(nav):not(aside):not(button):not(.login-page) {
         margin-inline: 0.75rem !important;
         margin-block-start: 1rem !important;
@@ -159,6 +176,22 @@ thead th + th {
     max-width: 100%;
     overflow: auto;
     overscroll-behavior-x: contain;
+}
+
+/* A frame inside a frame. Bootstrap's .table-responsive wrapper is a scroll
+   container of its own, and a heading row that sticks inside it sticks to a box
+   that never moves: it scrolls away with the rows instead of staying put, which
+   is what made the report tables lose their headings the moment the list was
+   scrolled. The outer frame owns the scrolling; the wrapper inside it only
+   takes up room. */
+.table-scroll .table-responsive,
+.table-scroll .table-responsive-sm,
+.table-scroll .table-responsive-md,
+.early-frame .table-responsive,
+.early-frame .table-responsive-sm,
+.difficulty-frame .table-responsive,
+.pivot-frame .table-responsive {
+    overflow: visible;
 }
 
 /* A table cell that holds a number never wraps in the middle of it. */
@@ -284,6 +317,29 @@ thead th + th {
         white-space: normal;
     }
 
+    /* Six columns of short values fit a phone as well, but only if the table
+       stops sizing itself to its content: at this width every column takes a
+       share of the frame, the headings wrap at their spaces, and the two label
+       cells truncate. The table then always measures exactly the frame, so
+       nothing is ever cut at the edge - not a figure, and not a word of a
+       heading, which is what put «مقارنة بالمتو» on screen. */
+    .difficulty-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .difficulty-table thead th {
+        font-size: 0.72rem;
+        line-height: 1.25;
+        white-space: normal;
+    }
+
+    /* The label column carries words; the five figure columns carry numbers and
+       need only their own heading's widest word. */
+    .difficulty-table thead th:first-child {
+        width: 26%;
+    }
+
     /* A cross-tab of four short columns and its label column fits a phone once
        the label column stops taking the room the figures need. A cross-tab with
        more columns keeps its width and scrolls, with the edge shadow. */
@@ -318,6 +374,31 @@ thead th + th {
     }
 }
 
+/* ---- a heading row that stays on screen ------------------------------------
+   On a phone the difficulty table and a cross-tab of four columns fit the
+   width, so their frame no longer has to own the overflow: the page becomes the
+   scroll container, and the heading row can then stay on screen under the bar
+   while the rows travel underneath it. Inside a frame that scrolls, a sticky
+   heading only ever sticks to the frame's own edge, so it leaves the screen with
+   the frame - which is why the row went away the moment the page moved. A
+   cross-tab with more columns than fit keeps its frame and its sideways scroll,
+   and its heading keeps sticking inside it. */
+@media (max-width: 640px) {
+    .difficulty-frame,
+    .pivot-frame:has(.pivot-table--fit) {
+        overflow: visible;
+        /* Nothing is hidden behind an edge any more, so no edge shadow. */
+        background-image: none;
+    }
+
+    .difficulty-table thead th,
+    .pivot-frame:has(.pivot-table--fit) .pivot-table thead th {
+        position: sticky;
+        top: var(--topbar-h);
+        z-index: 3;
+    }
+}
+
 @media (max-width: 400px) {
     .early-table,
     .difficulty-table,
@@ -325,18 +406,10 @@ thead th + th {
         font-size: 0.72rem;
     }
 
-    /* At this width the six columns are given a share of the frame instead of
-       their content: the headings wrap at their spaces, the label cells
-       truncate, and nothing is pushed past the edge. */
-    .difficulty-table {
-        table-layout: fixed;
-        width: 100%;
-    }
-
+    /* One more step down in type, so the widest word of a heading still fits
+       its column at 320. */
     .difficulty-table thead th {
         font-size: 0.68rem;
-        line-height: 1.25;
-        white-space: normal;
     }
 
     .difficulty-label {

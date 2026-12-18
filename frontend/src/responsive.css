@@ -7,11 +7,19 @@
  */
 
 /* Nothing should be able to scroll the page sideways. A table that is too wide
-   scrolls inside its own box instead. */
+   scrolls inside its own box instead.
+
+   clip, not hidden: hidden makes the page a scroll container of its own, and
+   anything sticky inside it - the top bar, a table's heading row - then sticks
+   to that inner box, which never moves, so it scrolls away with the page. clip
+   cuts the same overflow without taking the page's scrolling away from the
+   window. hidden stays first as the fallback for a browser that does not know
+   clip. */
 html,
 body {
     max-width: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
 }
 
 img,
