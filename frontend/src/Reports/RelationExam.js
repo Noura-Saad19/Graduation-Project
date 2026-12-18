@@ -67,11 +67,6 @@ export default class RelationExam extends Component {
                 <div className="container">
                     <div className="row">
                         <div className="col-sm-12">
-                            <h3 className="mt-4 mb-2">Exam types and marks</h3>
-                            <p className="text-muted mb-4">
-                                For the course you pick: how many students sat each exam type, and what they averaged.
-                            </p>
-
                             {courses.length === 0
                                 ? <div className="chart-state">This account teaches no course yet, so there is nothing to show.</div>
                                 : <div className="d-flex flex-wrap gap-2 mb-4">
@@ -107,9 +102,9 @@ export default class RelationExam extends Component {
                                 <Table striped bordered hover responsive="sm">
                                     <thead>
                                     <tr style={{backgroundColor: '#5C66D0'}}>
-                                        <th>Exam type</th>
+                                        <th>{tr('hdr.exam_type', 'Exam type')}</th>
                                         <th>{tr('hdr.students', 'Students')}</th>
-                                        <th>Average final mark</th>
+                                        <th>{tr('hdr.average_final', 'Average final mark')}</th>
                                     </tr>
                                     </thead>
                                     <tbody>

@@ -21,18 +21,22 @@ class ContactMessage extends Mailable
     public $senderEmail;
 
     /** @var string */
+    public $subjectLine;
+
+    /** @var string */
     public $bodyText;
 
-    public function __construct($senderName, $senderEmail, $bodyText)
+    public function __construct($senderName, $senderEmail, $subjectLine, $bodyText)
     {
         $this->senderName = $senderName;
         $this->senderEmail = $senderEmail;
+        $this->subjectLine = $subjectLine;
         $this->bodyText = $bodyText;
 
         // Set here rather than in build(), so the reply address is on the
         // message itself from the moment it exists.
         $this->replyTo($senderEmail, $senderName);
-        $this->subject('Message from the FPAUS contact form');
+        $this->subject($subjectLine);
     }
 
     public function build()
