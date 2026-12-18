@@ -11,10 +11,12 @@ export const Nav = styled.nav`
   background: #E5E5E5;
   min-height: 72px;
   /* Three zones, in the order the reader's language puts them: the brand at the
-     start, the links beside it, and the controls pinned to the far edge. A grid
+     start, a flexible middle, and the controls pinned to the far edge. A grid
      with a flexible middle column keeps the trailing control at the inline-end
-     at every width, whatever the logo or the links measure, instead of letting
-     it follow the brand across the bar. */
+     at every width, whatever the logo measures, instead of letting it follow
+     the brand across the bar. The middle column holds nothing now that the bar
+     carries no links; it is kept so the controls stay at the inline-end without
+     depending on where the brand ends. */
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -51,16 +53,6 @@ export const NavLink = styled(Link)`
   }
   &:hover {
     color: #5c66d0;
-  }
-`;
-
-export const NavMenu = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-
-  @media screen and (max-width: 768px) {
-    display: none;
   }
 `;
 
