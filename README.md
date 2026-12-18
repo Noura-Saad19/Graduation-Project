@@ -28,6 +28,9 @@ doctors who teach the courses.
   Two sample sheets ship with the front end, one that passes and one with a row
   for every refusal the page can report (`frontend/public/samples/`).
 - **Sign-in by role**, with a session cookie rather than a token the page keeps.
+- **One place to navigate**: the top bar carries the logo, the language switch
+  and sign-out, and every page lives in the side menu, which shows only the
+  entries the signed-in role may open.
 
 Every report page explains itself: what it shows, what each column means, and
 what to take from it. Every chart states what it measures and in what unit.
