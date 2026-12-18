@@ -38,8 +38,8 @@ export default class PagedTable extends Component {
         const from = rows.length === 0 ? 0 : start + 1;
         const to = Math.min(start + size, rows.length);
         const count = rows.length === 0
-            ? tr('common.noRows', tr('common.noRows', 'No rows to show'))
-            : `${from}-${to} of ${rows.length.toLocaleString()}`;
+            ? tr('common.noRows', 'No rows to show')
+            : `${from}-${to} ${tr('pager.of', 'of')} ${rows.length.toLocaleString()}`;
 
         return (
             <React.Fragment>
@@ -51,14 +51,14 @@ export default class PagedTable extends Component {
                     {pages > 1 &&
                         <React.Fragment>
                             <button type="button" className="btn btn-sm btn-outline-primary"
-                                    onClick={() => this.go(0, pages)} disabled={page === 0}>First</button>
+                                    onClick={() => this.go(0, pages)} disabled={page === 0}>{tr('pager.first', 'First')}</button>
                             <button type="button" className="btn btn-sm btn-outline-primary"
                                     onClick={() => this.go(page - 1, pages)} disabled={page === 0}>{tr('pager.previous', 'Previous')}</button>
                             <span className="pager-page">{tr('pager.page', 'Page')} {page + 1} {tr('pager.of', 'of')} {pages}</span>
                             <button type="button" className="btn btn-sm btn-outline-primary"
                                     onClick={() => this.go(page + 1, pages)} disabled={page === pages - 1}>{tr('pager.next', 'Next')}</button>
                             <button type="button" className="btn btn-sm btn-outline-primary"
-                                    onClick={() => this.go(pages - 1, pages)} disabled={page === pages - 1}>Last</button>
+                                    onClick={() => this.go(pages - 1, pages)} disabled={page === pages - 1}>{tr('pager.last', 'Last')}</button>
                         </React.Fragment>
                     }
                 </div>

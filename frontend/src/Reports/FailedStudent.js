@@ -84,7 +84,7 @@ export default class FailedStudent extends Component {
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>{tr('hdr.course_name', 'Course Name')}</th>
-                                    <th>NoStudentsFailed</th>
+                                    <th className="text-center">{tr('hdr.failed_count', 'NoStudentsFailed')}</th>
 
 
                                 </tr>
@@ -96,7 +96,7 @@ export default class FailedStudent extends Component {
                                         <>
                                             <tr>
                                                 <td> {item.course_name}</td>
-                                                <td>{item.NoStudentsFailed}</td>
+                                                <td className="text-center">{item.NoStudentsFailed}</td>
 
                                             </tr>
                                         </>

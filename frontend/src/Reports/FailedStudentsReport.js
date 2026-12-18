@@ -112,7 +112,7 @@ export default class FailedStudentsReport extends Component {
                                     backgroundColor: '#5C66D0'}}>
                                     <th>{tr('hdr.full_name', 'Full Name')}</th>
                                     <th>{tr('hdr.failed_course', 'Failed Course')}</th>
-                                    <th>Final Grade</th>
+                                    <th>{tr('hdr.final_grade', 'Final Grade')}</th>
                                     <th>{tr('hdr.hours', 'Hours')}</th>
                                 </tr>
                                 </thead>
