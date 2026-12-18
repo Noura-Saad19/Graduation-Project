@@ -45,7 +45,7 @@ test('manual sign-in posts only the entered credentials and stores the returned 
 
 test('each demo sends its role to the dedicated login route', async () => {
     openLogin();
-    fireEvent.click(screen.getByRole('button', {name: 'Try doctor demo'}));
+    fireEvent.click(screen.getByRole('button', {name: /A doctor/}));
     expect(await screen.findByText('Doctor dashboard')).toBeInTheDocument();
     expect(axios.post).toHaveBeenCalledWith(expect.stringMatching(/\/api\/login\/demo$/), {demo: 'doctor'});
 });
@@ -53,7 +53,7 @@ test('each demo sends its role to the dedicated login route', async () => {
 test('each role lands on the page its role is for', async () => {
     axios.post.mockResolvedValue({data: profile('qa')});
     openLogin();
-    fireEvent.click(screen.getByRole('button', {name: 'Try QA demo'}));
+    fireEvent.click(screen.getByRole('button', {name: /Quality office/}));
     expect(await screen.findByText('Quality dashboard')).toBeInTheDocument();
     expect(localStorage.getItem('role')).toBe('qa');
 });
@@ -61,7 +61,7 @@ test('each role lands on the page its role is for', async () => {
 test('the dean lands on the executive dashboard, not the profile', async () => {
     axios.post.mockResolvedValue({data: profile('dean')});
     openLogin();
-    fireEvent.click(screen.getByRole('button', {name: 'Try dean demo'}));
+    fireEvent.click(screen.getByRole('button', {name: /The dean/}));
     expect(await screen.findByText('Dean dashboard')).toBeInTheDocument();
     expect(screen.queryByText('Profile')).not.toBeInTheDocument();
 });

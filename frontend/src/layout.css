@@ -1,0 +1,129 @@
+/* The page shell, and the direction rules every page shares.
+ *
+ * The app grew four different ways of clearing the 250px sidebar: a left margin
+ * on Bootstrap's .container, a left margin on .container1, a left padding on
+ * .page-shell, and a padding with a percentage on .dashboard-page. Each was
+ * written for a left-to-right page, so Arabic needed a second set of rules that
+ * mirrored every one of them by hand - and the two sets drifted apart, which is
+ * what put the content in the middle of the page with a band of empty space
+ * beside it.
+ *
+ * There is one owner of that offset now, and it is written in logical
+ * properties: inline-start is the side the reader starts from, so the browser
+ * mirrors it when the page turns right-to-left and nothing has to be overridden.
+ * A page root only has to be listed here once.
+ */
+
+:root {
+    --sidebar-width: 250px;
+    --page-gutter: 1.75rem;
+}
+
+/* The offset, once, for everything the page renders beside the sidebar.
+ *
+ * Listing page classes was not enough: a page can put its heading outside the
+ * block that has the class, and then half of it runs under the sidebar. Every
+ * page's content is a direct child of #root - a main, a div, a figure - so the
+ * offset goes there, on any of them, whatever the page is made of. The bar, the
+ * sidebar and its drawer controls are the only things that are not content, and
+ * the sign-in page has no sidebar to clear.
+ */
+@media screen and (min-width: 901px) {
+    #root > *:not(nav):not(aside):not(button):not(.login-page) {
+        margin-inline-start: calc(var(--sidebar-width) + var(--page-gutter)) !important;
+        margin-inline-end: var(--page-gutter) !important;
+        /* One gap under the bar, the same on every page. */
+        margin-block-start: 1.5rem !important;
+    }
+
+    /* A Bootstrap container is 100% wide and would overflow once it carries a
+       margin; it takes the room that is left instead. */
+    #root > .container,
+    #root > .container1 {
+        width: auto !important;
+        max-width: 100% !important;
+    }
+}
+
+/* Phone and tablet: the sidebar is a drawer, so nothing is reserved for it. */
+@media screen and (max-width: 900px) {
+    #root > *:not(nav):not(aside):not(button):not(.login-page) {
+        margin-inline: 0.75rem !important;
+        margin-block-start: 1rem !important;
+    }
+
+    #root > .container,
+    #root > .container1 {
+        width: auto !important;
+        max-width: 100% !important;
+    }
+}
+
+/* Bootstrap's .container is a fixed max-width per breakpoint; added to the
+   sidebar that overflowed the page. It fills the column instead. */
+.container {
+    max-width: 100% !important;
+}
+
+/* Blocks inside the column own no horizontal offset of their own: the shell
+   above has already placed them. This is what used to be a 20% margin on each
+   side of .page-intro, on top of the container's own offset. */
+.page-intro,
+.report-cards {
+    margin-inline: 0;
+}
+
+/* Tables read from the edge the language starts at: left in English, right in
+   Arabic. Numbers inside a cell keep their own order and are aligned the same
+   way, so a column of figures lines up under its heading in both languages. */
+.table th,
+.table td,
+table th,
+table td {
+    text-align: start;
+}
+
+.table th,
+.table td {
+    vertical-align: middle;
+}
+
+/* A figure: digits read left to right in either language, aligned to the
+   column's reading edge. */
+.cell-figure {
+    display: inline-block;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Lists and inset panels inside prose follow the page direction. */
+.about-list,
+.page-intro ul,
+.report-notes ul {
+    padding-inline-start: 1.15rem;
+    padding-inline-end: 0;
+}
+
+/* Every table in the system lives inside a frame that owns its overflow, so a
+   table wider than the screen scrolls inside the frame instead of being cut at
+   the viewport edge. The frames are listed rather than guessed at with a
+   descendant selector: a table is never allowed to widen the page. */
+.table-scroll,
+.early-frame,
+.difficulty-frame,
+.pivot-frame,
+.table-responsive,
+.table-responsive-sm,
+.table-responsive-md {
+    max-width: 100%;
+    overflow: auto;
+    overscroll-behavior-x: contain;
+}
+
+/* A table cell that holds a number never wraps in the middle of it. */
+.cell-figure,
+.fp-select__single-value {
+    white-space: nowrap;
+}

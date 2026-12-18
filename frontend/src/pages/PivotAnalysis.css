@@ -48,8 +48,10 @@
 .pivot-frame {
     border: 1px solid #e2e4ee;
     border-radius: 0.5rem;
-    overflow-x: auto;
+    overflow: auto;
+    max-width: 100%;
     background: #fff;
+    overscroll-behavior-x: contain;
 }
 
 .pivot-frame--loading {
@@ -70,7 +72,7 @@
 .pivot-table tbody th[scope="row"],
 .pivot-table tfoot th {
     position: sticky;
-    left: 0;
+    inset-inline-start: 0;
     z-index: 2;
     background: #f7f8fc;
 }
@@ -91,17 +93,17 @@
     background: #5c66d0;
     color: #fff;
     font-weight: 600;
-    text-align: left;
+    text-align: start;
     position: sticky;
     top: 0;
 }
 
 .pivot-table thead th.text-end {
-    text-align: right;
+    text-align: end;
 }
 
 .pivot-table tbody th {
-    text-align: left;
+    text-align: start;
     font-weight: 600;
     color: #22252f;
     background: #f7f8fc;
@@ -112,26 +114,35 @@
     background: #f2f3fb;
 }
 
+/* The totals row is a row of the table, not a band across it: same background,
+   same padding, same alignment and the same figure treatment as the rows above.
+   Only the weight and the rule above it say it is a total. */
 .pivot-table tfoot th,
 .pivot-table tfoot td {
-    background: #eef0fa;
-    font-weight: 600;
+    background: #fff;
+    font-weight: 700;
     border-top: 2px solid #d9dcef;
+    color: #22252f;
 }
 
-/* The totals column and the totals row, which are cells and not the header:
-   a rule that also matched the header cell painted it near-white under white
-   text, so the column looked unlabelled. */
+/* The totals column is a column of the same table. It keeps the body's
+   background, padding, alignment and figure treatment, and only the weight and
+   the rule that separates it say it is a total. Its heading is the same blue as
+   the other headings, so the column reads as one column from the header down. */
 .pivot-table td.pivot-table__total,
 .pivot-table tfoot th.pivot-table__total,
 .pivot-table tfoot td.pivot-table__total {
-    border-left: 1px solid #e2e4ee;
-    background: #fbfbfe;
+    border-inline-start: 1px solid #e2e4ee;
+    background: #fff;
+    font-weight: 600;
+    color: #22252f;
 }
 
 .pivot-table thead th.pivot-table__total {
-    background: #4a54bd;
-    border-left: 1px solid #7d85d8;
+    background: #5c66d0;
+    border-inline-start: 1px solid #7d85d8;
+    color: #fff;
+    font-weight: 600;
 }
 
 .pivot-cell__value {
@@ -161,7 +172,7 @@
 .pivot-error {
     margin: 1rem 0;
     padding: 0.6rem 0.8rem;
-    border-left: 3px solid #c0453f;
+    border-inline-start: 3px solid #c0453f;
     background: #fdf2f1;
     color: #7c2b27;
 }
@@ -185,7 +196,7 @@
 .pivot-cut {
     margin: 0 0 0.75rem;
     padding: 0.5rem 0.7rem;
-    border-left: 3px solid #b4632f;
+    border-inline-start: 3px solid #b4632f;
     background: #fdf6f1;
     color: #6b4227;
     font-size: 0.85rem;

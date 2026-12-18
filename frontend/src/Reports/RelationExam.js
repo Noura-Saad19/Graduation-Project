@@ -12,6 +12,7 @@ import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {translate as tr} from '../i18n';
+import SelectField from '../components/SelectField';
 
 // How a course's marks are spread over the exam types: for the chosen course, how
 // many students sat each type and what they averaged.
@@ -74,17 +75,19 @@ export default class RelationExam extends Component {
                             {courses.length === 0
                                 ? <div className="chart-state">This account teaches no course yet, so there is nothing to show.</div>
                                 : <div className="d-flex flex-wrap gap-2 mb-4">
-                                    <select
-                                        className="form-select"
-                                        style={{maxWidth: '320px'}}
-                                        value={this.state.course}
-                                        onChange={e => this.show(e.target.value)}
-                                    >
-                                        <option value="">{tr('common.chooseCourse', 'Choose a course')}</option>
-                                        {courses.map(course => (
-                                            <option key={course.course_name} value={course.course_name}>{course.course_name}</option>
-                                        ))}
-                                    </select>
+                                    <div style={{minWidth: '320px'}}>
+                                        <SelectField
+                                            inputId="relation-course"
+                                            value={this.state.course}
+                                            options={[{value: '', label: tr('common.chooseCourse', 'Choose a course')}].concat(
+                                                courses.map(course => ({value: course.course_name, label: course.course_name}))
+                                            )}
+                                            onChange={value => this.show(value)}
+                                            placeholder={tr('common.chooseCourse', 'Choose a course')}
+                                            ariaLabel={tr('common.chooseCourse', 'Choose a course')}
+                                            isClearable={false}
+                                        />
+                                    </div>
                                 </div>
                             }
 
@@ -105,16 +108,16 @@ export default class RelationExam extends Component {
                                     <thead>
                                     <tr style={{backgroundColor: '#5C66D0'}}>
                                         <th>Exam type</th>
-                                        <th className="text-end">{tr('hdr.students', 'Students')}</th>
-                                        <th className="text-end">Average final mark</th>
+                                        <th>{tr('hdr.students', 'Students')}</th>
+                                        <th>Average final mark</th>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     {this.state.rows.map(row => (
                                         <tr key={row.examType}>
                                             <td>{row.examType}</td>
-                                            <td className="text-end">{row.students.toLocaleString()}</td>
-                                            <td className="text-end">{row.average.toFixed(1)}</td>
+                                            <td>{row.students.toLocaleString()}</td>
+                                            <td>{row.average.toFixed(1)}</td>
                                         </tr>
                                     ))}
                                     </tbody>

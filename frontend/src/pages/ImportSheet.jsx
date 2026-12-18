@@ -15,12 +15,6 @@ import './ImportSheet.css';
  * line number and the reason, and only then can the accepted rows be written.
  * The write is one transaction on the server, so a sheet cannot half-import.
  */
-const COLUMNS = [
-    'student_id', 'student_name', 'course_name', 'doctor_email', 'ta_email',
-    'department_code', 'exam_type', 'exam_level', 'year', 'month',
-    'year_work', 'final_work', 'attendance_percentage',
-];
-
 export default function ImportSheet() {
     const {t} = useI18n();
     const [file, setFile] = useState(null);
@@ -99,22 +93,44 @@ export default function ImportSheet() {
                 <section className="import-card">
                     <h2 className="import-card__title">{t('import.sheet', 'The sheet')}</h2>
                     <p className="import-card__note">
-                        {t('import.columns.note', 'One row per student per course, with these columns in the first row:')}
+                        {t('import.template.note', 'The template carries the headings and no rows: fill it with your own results, then bring it back here. department_code and ta_email may stay empty; the rest has to be filled.')}
                     </p>
-                    <p className="import-columns">{COLUMNS.join(' · ')}</p>
-                    <p className="import-card__note">
-                        {t('import.columns.optional', "department_code and ta_email can be left empty: the course's own department is used, and a row with no assistant is still written. Everything else has to be filled.")}
-                    </p>
+                    <ul className="import-links">
+                        <li>
+                            <a href={`${process.env.PUBLIC_URL}/samples/import-template.xlsx`} download>
+                                {t('import.template', 'Blank template (Excel)')}
+                            </a>
+                        </li>
+                        <li>
+                            <a href={`${process.env.PUBLIC_URL}/samples/import-valid.csv`} download>
+                                {t('import.sample.valid', 'A filled sheet that passes the check')}
+                            </a>
+                        </li>
+                        <li>
+                            <a href={`${process.env.PUBLIC_URL}/samples/import-with-errors.csv`} download>
+                                {t('import.sample.bad', 'A sheet with a row for every refusal')}
+                            </a>
+                        </li>
+                    </ul>
 
                     <form className="import-form" onSubmit={check}>
-                        <label className="import-form__label" htmlFor="import-file">{t('import.file', 'Excel or CSV file')}</label>
-                        <input
-                            id="import-file"
-                            className="form-control import-form__input"
-                            type="file"
-                            accept=".xlsx,.xls,.csv"
-                            onChange={(event) => setFile(event.target.files[0] || null)}
-                        />
+                        <span className="import-form__label">{t('import.file', 'Excel or CSV file')}</span>
+                        <label className="import-file">
+                            <input
+                                id="import-file"
+                                className="import-file__input"
+                                type="file"
+                                accept=".xlsx,.xls,.csv"
+                                onChange={(event) => {
+                                    setFile(event.target.files[0] || null);
+                                    setError('');
+                                }}
+                            />
+                            <span className="import-file__button">{t('import.choose', 'Choose a file')}</span>
+                            <span className="import-file__name">
+                                {file ? file.name : t('import.noFile', 'No file chosen')}
+                            </span>
+                        </label>
                         <button type="submit" className="btn btn-primary" disabled={checking}>
                             {checking ? t('import.checking', 'Checking...') : t('import.check', 'Check the sheet')}
                         </button>

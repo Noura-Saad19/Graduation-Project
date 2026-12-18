@@ -6,6 +6,7 @@ import Navbar2 from '../Navbar/Vertical2/Navbar2';
 import PageIntro from '../components/PageIntro';
 import {useI18n} from '../i18n';
 import './PivotAnalysis.css';
+import SelectField from '../components/SelectField';
 
 /**
  * The cross-tab.
@@ -148,32 +149,47 @@ export default function PivotAnalysis() {
 
                 {options && (
                     <section className="pivot-controls" aria-label="What to cross">
-                        <label className="pivot-control">
-                            <span>{t('pivot.col.rows', 'Down the side')}</span>
-                            <select value={row} onChange={(event) => setRow(event.target.value)}>
-                                {options.dimensions.map((dimension) => (
-                                    <option key={dimension.key} value={dimension.key}>{dimensionLabel(dimension.key, dimension.label)}</option>
-                                ))}
-                            </select>
-                        </label>
+                        <div className="pivot-control">
+                            <SelectField
+                                inputId="pivot-rows"
+                                label={t('pivot.col.rows', 'Down the side')}
+                                value={row}
+                                options={options.dimensions.map((dimension) => ({
+                                    value: dimension.key,
+                                    label: dimensionLabel(dimension.key, dimension.label),
+                                }))}
+                                onChange={setRow}
+                                isSearchable={false}
+                            />
+                        </div>
 
-                        <label className="pivot-control">
-                            <span>{t('pivot.col.columns', 'Across the top')}</span>
-                            <select value={column} onChange={(event) => setColumn(event.target.value)}>
-                                {options.dimensions.map((dimension) => (
-                                    <option key={dimension.key} value={dimension.key}>{dimensionLabel(dimension.key, dimension.label)}</option>
-                                ))}
-                            </select>
-                        </label>
+                        <div className="pivot-control">
+                            <SelectField
+                                inputId="pivot-columns"
+                                label={t('pivot.col.columns', 'Across the top')}
+                                value={column}
+                                options={options.dimensions.map((dimension) => ({
+                                    value: dimension.key,
+                                    label: dimensionLabel(dimension.key, dimension.label),
+                                }))}
+                                onChange={setColumn}
+                                isSearchable={false}
+                            />
+                        </div>
 
-                        <label className="pivot-control">
-                            <span>{t('pivot.measure', 'Measure')}</span>
-                            <select value={measure} onChange={(event) => setMeasure(event.target.value)}>
-                                {options.measures.map((item) => (
-                                    <option key={item.key} value={item.key}>{measureLabel(item.key, item.label)}</option>
-                                ))}
-                            </select>
-                        </label>
+                        <div className="pivot-control">
+                            <SelectField
+                                inputId="pivot-measure"
+                                label={t('pivot.measure', 'Measure')}
+                                value={measure}
+                                options={options.measures.map((item) => ({
+                                    value: item.key,
+                                    label: measureLabel(item.key, item.label),
+                                }))}
+                                onChange={setMeasure}
+                                isSearchable={false}
+                            />
+                        </div>
                     </section>
                 )}
 
@@ -215,9 +231,9 @@ export default function PivotAnalysis() {
                                 <tr>
                                     <th className="pivot-table__corner">{dimensionLabel(pivot.row.key, pivot.row.label)}</th>
                                     {pivot.columns.map((label) => (
-                                        <th key={label} className="text-end">{valueLabel(label)}</th>
+                                        <th key={label}>{valueLabel(label)}</th>
                                     ))}
-                                    <th className="text-end pivot-table__total" title={'Every ' + pivot.row.label.toLowerCase()}>
+                                    <th className="pivot-table__total cell-figure" title={'Every ' + pivot.row.label.toLowerCase()}>
                                         {t('pivot.all', 'All')}
                                     </th>
                                 </tr>
@@ -227,11 +243,11 @@ export default function PivotAnalysis() {
                                     <tr key={label}>
                                         <th scope="row">{valueLabel(label)}</th>
                                         {pivot.columns.map((columnLabel) => (
-                                            <td key={columnLabel} className="text-end">
+                                            <td key={columnLabel}>
                                                 {cellView(pivot.cells[label] ? pivot.cells[label][columnLabel] : null)}
                                             </td>
                                         ))}
-                                        <td className="text-end pivot-table__total">
+                                        <td className="pivot-table__total cell-figure">
                                             {cellView(pivot.row_totals[label])}
                                         </td>
                                     </tr>
@@ -243,11 +259,11 @@ export default function PivotAnalysis() {
                                         {t('pivot.all', 'All')} {dimensionLabel(pivot.row.key, plural(pivot.row.label))}
                                     </th>
                                     {pivot.columns.map((columnLabel) => (
-                                        <td key={columnLabel} className="text-end">
+                                        <td key={columnLabel}>
                                             {cellView(pivot.column_totals[columnLabel])}
                                         </td>
                                     ))}
-                                    <td className="text-end pivot-table__total">{cellView(pivot.grand_total)}</td>
+                                    <td className="pivot-table__total cell-figure">{cellView(pivot.grand_total)}</td>
                                 </tr>
                                 </tfoot>
                             </table>

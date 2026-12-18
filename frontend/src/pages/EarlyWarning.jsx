@@ -7,6 +7,9 @@ import PageIntro from '../components/PageIntro';
 import {useI18n} from '../i18n';
 import './EarlyWarning.css';
 import {translate as tr} from '../i18n';
+import Figure from '../components/Figure';
+import SelectField from '../components/SelectField';
+import {termLabel} from '../terms';
 
 /**
  * The students whose term is going wrong in more than one course at once.
@@ -21,7 +24,7 @@ import {translate as tr} from '../i18n';
  * from the server with the answer, so the sentence and the query cannot drift.
  */
 export default function EarlyWarning() {
-    const {t} = useI18n();
+    const {t, lang} = useI18n();
     const [terms, setTerms] = useState([]);
     const [term, setTerm] = useState('');
     const [rules, setRules] = useState(null);
@@ -97,11 +100,6 @@ export default function EarlyWarning() {
             <Navbar/>
 
             <main className="page-shell early-page">
-                {/* The text on this page is English only for now, so it keeps its own
-                    direction inside an Arabic page: an English sentence read right to
-                    left with its full stop at the start is a broken sentence, not a
-                    translation. */}
-                <div className="english-block" dir="ltr">
                 <PageIntro
                     title={t('early.title', 'Early warning')}
                     summary={t('early.summary', 'Students whose term is going wrong in more than one place at once: two or more courses below the pass mark, or one below it with attendance under half.')}
@@ -119,32 +117,35 @@ export default function EarlyWarning() {
                 {rule && (
                     <p className="early-rule">
                         {t('early.rule.before', 'A student is on this list when')}{' '}
-                        <strong>{rule.failing_courses} {t('early.rule.orMore', 'or more')}</strong>{' '}
+                        <strong><bdi>{rule.failing_courses}</bdi> {t('early.rule.orMore', 'or more')}</strong>{' '}
                         {t('early.rule.middle', 'of their courses in the term are below')}{' '}
-                        <strong>{rule.pass_mark}</strong>
+                        <strong><bdi>{rule.pass_mark}</bdi></strong>
                         {t('early.rule.orOne', ', or when one is below it and their attendance is under')}{' '}
-                        <strong>{rule.low_attendance}%</strong>.
+                        <strong><bdi>{rule.low_attendance}%</bdi></strong>.
                     </p>
                 )}
 
                 <section className="early-controls" aria-label="Term">
-                    <label className="early-control">
-                        <span>{t('early.term', 'Term')}</span>
-                        <select value={term} onChange={(event) => { setPage(1); setTerm(event.target.value); }}>
-                            {terms.map((item) => (
-                                <option key={item.id} value={item.id}>{item.label}</option>
-                            ))}
-                        </select>
-                    </label>
+                    <div className="early-control">
+                        <SelectField
+                            inputId="early-term"
+                            label={t('early.term', 'Term')}
+                            value={term}
+                            options={terms.map((item) => ({value: String(item.id), label: termLabel(item.label, lang)}))}
+                            onChange={(value) => { setPage(1); setTerm(value); }}
+                            placeholder={t('early.pickTerm', 'Choose a term')}
+                            isSearchable={false}
+                        />
+                    </div>
 
                     {answer && answer.summary && (
                         <p className="early-counts">
-                            <strong>{answer.summary.students_at_risk.toLocaleString()}</strong>{' '}
+                            <strong><bdi>{answer.summary.students_at_risk.toLocaleString()}</bdi></strong>{' '}
                             {t('early.counts.atRisk', 'students at risk, out of')}{' '}
-                            <strong>{answer.summary.students_in_term.toLocaleString()}</strong>{' '}
+                            <strong><bdi>{answer.summary.students_in_term.toLocaleString()}</bdi></strong>{' '}
                             {t('early.counts.enrolled', 'enrolled in the term')}{' '}
                             {t('early.counts.rows', 'over')}{' '}
-                            <strong>{answer.summary.rows_in_term.toLocaleString()}</strong>{' '}
+                            <strong><bdi>{answer.summary.rows_in_term.toLocaleString()}</bdi></strong>{' '}
                             {t('early.counts.results', 'results.')}
                         </p>
                     )}
@@ -154,7 +155,7 @@ export default function EarlyWarning() {
 
                 {answer && answer.students.length === 0 && !loading && (
                     <p className="early-empty">
-                        {t('early.empty.before', 'No student in')} {answer.term.label}{' '}
+                        {t('early.empty.before', 'No student in')} <bdi>{termLabel(answer.term.label, lang)}</bdi>{' '}
                         {t('early.empty.after', 'is below the pass mark in more than one course, or below it with attendance under')}{' '}
                         {answer.rules.low_attendance}%.
                     </p>
@@ -163,7 +164,7 @@ export default function EarlyWarning() {
                 {answer && answer.summary && answer.summary.capped && (
                     <p className="early-note">
                         {t('early.cap.showing', 'Showing')} {answer.summary.shown}{' '}
-                        {t('early.cap.of', 'of')} {answer.summary.students_at_risk.toLocaleString()}
+                        {t('early.cap.of', 'of')} <bdi>{answer.summary.students_at_risk.toLocaleString()}</bdi>
                         {t('early.cap.worstFirst', ', worst first.')}
                     </p>
                 )}
@@ -175,7 +176,7 @@ export default function EarlyWarning() {
                             {t('early.pager.prev', 'Previous')}
                         </button>
                         <span className="early-pager__page">
-                            {t('early.pager.page', 'Page')} {answer.summary.page} {t('early.pager.of', 'of')} {answer.summary.pages}
+                            {t('early.pager.page', 'Page')} <bdi>{answer.summary.page}</bdi> {t('early.pager.of', 'of')} <bdi>{answer.summary.pages}</bdi>
                         </span>
                         <button type="button" className="btn btn-sm btn-outline-secondary"
                                 onClick={() => setPage(page + 1)} disabled={page >= answer.summary.pages || loading}>
@@ -190,10 +191,10 @@ export default function EarlyWarning() {
                             <thead>
                             <tr>
                                 <th>{t('early.th.student', 'Student')}</th>
-                                <th className="text-end">{tr('hdr.courses', 'Courses')}</th>
-                                <th className="text-end">{t('early.col.below', 'Below the pass mark')}</th>
-                                <th className="text-end">{t('early.col.average', 'Average mark')}</th>
-                                <th className="text-end">{t('early.col.attendance', 'Attendance')}</th>
+                                <th>{tr('hdr.courses', 'Courses')}</th>
+                                <th>{t('early.col.below', 'Below the pass mark')}</th>
+                                <th>{t('early.col.average', 'Average mark')}</th>
+                                <th>{t('early.col.attendance', 'Attendance')}</th>
                                 <th>{t('early.th.why', 'Why they are here')}</th>
                             </tr>
                             </thead>
@@ -204,10 +205,10 @@ export default function EarlyWarning() {
                                         <span className="early-name">{student.name}</span>
                                         <span className="early-id">{student.student_id}</span>
                                     </th>
-                                    <td className="text-end">{student.courses}</td>
-                                    <td className="text-end">{student.failed}</td>
-                                    <td className="text-end">{student.average_mark.toFixed(1)}</td>
-                                    <td className="text-end">{student.average_attendance}%</td>
+                                    <td>{student.courses}</td>
+                                    <td><Figure value={student.failed}/></td>
+                                    <td><Figure value={student.average_mark} decimals={1}/></td>
+                                    <td><Figure value={student.average_attendance} suffix="%"/></td>
                                     <td className="early-reasons">{reasonFor(student, answer.rules)}</td>
                                 </tr>
                             ))}
@@ -217,7 +218,6 @@ export default function EarlyWarning() {
                 )}
 
                 {loading && !answer && <p className="early-note">{t('early.loading', 'Reading the term...')}</p>}
-                </div>
             </main>
 
             <Navbar2/>

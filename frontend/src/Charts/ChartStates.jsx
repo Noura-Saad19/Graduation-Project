@@ -5,15 +5,16 @@
 // was nothing to draw. They are the same picture, and none of them tells the
 // reader which it is.
 import React from 'react';
+import {translate as tr} from '../i18n';
 
 export function ChartLoading() {
-    return <p className="chart-state" role="status">Loading…</p>;
+    return <p className="chart-state" role="status">{tr('common.loading', 'Loading…')}</p>;
 }
 
 export function ChartFailed() {
     return (
         <p className="chart-state chart-state--failed" role="alert">
-            This chart could not be loaded. The request to the server failed.
+            {tr('chart.failed', 'This chart could not be loaded. The request to the server failed.')}
         </p>
     );
 }

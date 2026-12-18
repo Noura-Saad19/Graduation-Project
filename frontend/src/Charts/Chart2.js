@@ -4,6 +4,7 @@ import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 import ChartFrame from '../components/ChartFrame';
 import Meter from '../components/Meter';
+import {translate as tr} from '../i18n';
 export default class Chart2 extends Component {
 
     state={
@@ -75,9 +76,9 @@ export default class Chart2 extends Component {
                     description="Three averages from the whole warehouse: the students' final marks, and the scores students gave their teaching assistants and their doctors."
                     unit="Each bar is a percentage out of 100."
                 >
-                    <Meter label="Students' average final mark" value={this.state.StudentPerformance}/>
-                    <Meter label="Teaching assistants, as rated by students" value={this.state.TAPerformance}/>
-                    <Meter label="Doctors, as rated by students" value={this.state.DoctorPerformance}/>
+                    <Meter label={tr('charts.meter.students', "Students' average final mark")} value={this.state.StudentPerformance}/>
+                    <Meter label={tr('charts.meter.tas', 'Teaching assistants, as rated by students')} value={this.state.TAPerformance}/>
+                    <Meter label={tr('charts.meter.doctors', 'Doctors, as rated by students')} value={this.state.DoctorPerformance}/>
                 </ChartFrame>
             </div>
         );

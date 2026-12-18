@@ -14,6 +14,7 @@ import {
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 import ChartFrame from '../components/ChartFrame';
+import {translate as tr} from '../i18n';
 export default class Chart1Doctor extends Component {
 // /Dashboard/averageGPA
     static propTypes = {
@@ -84,12 +85,12 @@ export default class Chart1Doctor extends Component {
                         top: 10,
                         right: 30,
                         left: 0,
-                        bottom: 0
+                        bottom: 26
                     }}
                 >
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" label={{value: 'Exam type', position: 'insideBottom', offset: -6}} />
-                    <YAxis domain={[0, 100]} label={{value: 'Average final mark (0-100)', angle: -90, position: 'insideLeft'}} />
+                    <XAxis dataKey="name" label={{value: tr('charts.examType.xAxis', 'Exam type'), position: 'insideBottom', offset: -6}} />
+                    <YAxis domain={[0, 100]} label={{value: tr('charts.examType.yAxis', 'Average final mark (0-100)'), angle: -90, position: 'insideLeft'}} />
                     <Tooltip />
                     <Area type="monotone" dataKey="uv" stroke="#8787FF" fill="rgba(135, 135, 255, 1)" />
                 </AreaChart>

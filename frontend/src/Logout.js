@@ -27,6 +27,7 @@ const Logout = () => {
                 "c",
                 "Studentper",
                 "drId",
+                "role",
             ].forEach((key) => localStorage.removeItem(key));
         };
 
