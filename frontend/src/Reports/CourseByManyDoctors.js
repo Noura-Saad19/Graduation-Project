@@ -141,9 +141,9 @@ export default class CourseByManyDoctors extends Component {
                                 <tr  style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>{tr('hdr.doctor_name', 'Doctor Name')}</th>
-                                    <th className="text-end">{tr('hdr.student_performance', 'Student Performance')}</th>
-                                    <th className="text-end">Doctor Performance</th>
-                                    <th className="text-end">TA Performance</th>
+                                    <th>{tr('hdr.student_performance', 'Student Performance')}</th>
+                                    <th>Doctor Performance</th>
+                                    <th>TA Performance</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -153,9 +153,9 @@ export default class CourseByManyDoctors extends Component {
                                         <>
                                             <tr>
                                                 <td>{item.doctor_name}</td>
-                                                <td className="text-end">{item.StudentScore} % </td>
-                                                <td className="text-end">{item.DRScore} % </td>
-                                                <td className="text-end">{item.TAScore} % </td>
+                                                <td>{item.StudentScore} % </td>
+                                                <td>{item.DRScore} % </td>
+                                                <td>{item.TAScore} % </td>
                                             </tr>
                                         </>
                                     )

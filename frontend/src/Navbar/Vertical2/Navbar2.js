@@ -4,6 +4,7 @@ import * as FaIcons from 'react-icons/fa';
 import {homeForRole, roleLabel, roleOf} from '../../roles';
 import {useI18n} from '../../i18n';
 import {appUrl} from '../../appPaths';
+import LanguageSwitch from '../../components/LanguageSwitch';
 import './Navbar2.css';
 
 /**
@@ -32,6 +33,10 @@ export default function Navbar2() {
         {title: t('nav.examDifficulty', 'Exam difficulty'), path: '/ExamDifficulty', icon: <FaIcons.FaClipboardList/>},
         {title: t('nav.teachingBoard', 'Teaching Board'), path: '/TeachingBoard', icon: <FaIcons.FaUsers/>},
         {title: t('nav.importSheet', 'Import a sheet'), path: '/Imports', icon: <FaIcons.FaFileUpload/>, roles: ['qa', 'dean']},
+        // The bar's three links come last, in the bar's own order, so the drawer
+        // carries the whole navigation rather than a subset of it: on a phone
+        // the bar hides its links, and the contact page was reachable nowhere.
+        {title: t('header.sendEmail', 'Send Email'), path: '/SendEmail/contact', icon: <FaIcons.FaEnvelope/>},
         {title: t('nav.about', 'About Us'), path: '/about', icon: <FaIcons.FaInfoCircle/>},
     ].filter((item) => !item.roles || item.roles.indexOf(roleOf(role)) !== -1);
 
@@ -70,6 +75,11 @@ export default function Navbar2() {
                 </nav>
 
                 <div className="sidebar__foot">
+                    {/* On a phone the top bar has no room for the switch, so it
+                        lives in the drawer that the bar opens. */}
+                    <div className="sidebar__lang">
+                        <LanguageSwitch/>
+                    </div>
                     <span className="sidebar__role">{t('role.' + roleOf(role), roleLabel(role))}</span>
                     <a className="sidebar__signout" href={appUrl('/Logout')}>
                         <FaIcons.FaSignOutAlt/> {t('nav.signOut', 'Sign out')}

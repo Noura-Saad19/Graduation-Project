@@ -62,7 +62,30 @@ export function ensureCsrfCookie() {
 // so the page goes back to the sign-in form rather than drawing an empty
 // report. The sign-in call itself is left alone, because a wrong password is
 // answered with 401 and the form has a sentence to show for it.
+// The profile the pages draw, and the role the guards read. It is kept in
+// localStorage so a reload does not have to ask the API again; the session
+// itself is the httpOnly cookie.
+const PROFILE_KEYS = [
+    'GraduationYear', 'drName', 'TAper', 'Attendper', 'Description',
+    'MasterDegree', 'Gender', 'email', 'c', 'Studentper', 'drId', 'role'
+];
+
+export function clearStoredSession() {
+    PROFILE_KEYS.forEach((key) => {
+        try {
+            localStorage.removeItem(key);
+        } catch (error) {
+            // A browser with storage turned off has nothing stored to clear.
+        }
+    });
+}
+
 function backToSignIn() {
+    // A refused session leaves nothing behind: keeping the profile would send
+    // the visitor from the sign-in page straight back to a page the API has
+    // just refused, and the two would bounce off each other.
+    clearStoredSession();
+
     if (window.location.pathname !== appUrl('/')) {
         window.location.assign(appUrl('/'));
     }

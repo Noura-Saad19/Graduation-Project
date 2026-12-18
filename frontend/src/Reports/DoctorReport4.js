@@ -14,6 +14,7 @@ import {Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {translate as tr} from '../i18n';
+import CoursePicker from '../components/CoursePicker';
 
 export default class DoctorReport4 extends Component {
 
@@ -99,28 +100,11 @@ export default class DoctorReport4 extends Component {
                     <div className="row pt-5">
                         <div className="col-sm-3">
 
-                            <Table className="w-75 " striped bordered hover responsive="sm">
-                                <thead>
-                                <tr style={{
-                                    backgroundColor: '#5C66D0', textAlign: "center"
-                                }}>
-                                    <th>{tr('hdr.courses', 'Courses')}</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {courses.map((course) => (
-                                    <tr key={course.course_name}>
-                                        <td>
-                                            <a name="course"
-                                               onClick={this.handleClick.bind(this, course.course_name)}
-                                            >
-                                                {course.course_name}
-                                            </a>
-                                        </td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </Table>
+                            <CoursePicker
+                            courses={courses}
+                            value={this.state.course}
+                            onPick={(name) => this.handleClick(name)}
+                        />
 
                         </div>
                         <div className="col-sm-9 ">
@@ -129,8 +113,8 @@ export default class DoctorReport4 extends Component {
                                 <thead>
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
-                                    <th className="text-end">{tr('hdr.student_performance', 'Student Performance')}</th>
-                                    <th className="text-end">{tr('hdr.attendance_percentage', 'Attendance Percentage')}</th>
+                                    <th>{tr('hdr.student_performance', 'Student Performance')}</th>
+                                    <th>{tr('hdr.attendance_percentage', 'Attendance Percentage')}</th>
 
 
                                 </tr>
@@ -141,8 +125,8 @@ export default class DoctorReport4 extends Component {
                                     rows.map((item) =>
                                         <>
                                             <tr>
-                                                <td className="text-end"> {item.StudentsPerformance}</td>
-                                                <td className="text-end">{item.attendance_percentage}%</td>
+                                                <td> {item.StudentsPerformance}</td>
+                                                <td>{item.attendance_percentage}%</td>
 
 
                                             </tr>

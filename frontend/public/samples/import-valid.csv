@@ -1,0 +1,9 @@
+student_id,student_name,course_name,doctor_email,ta_email,department_code,exam_type,exam_level,year,month,year_work,final_work,attendance_percentage
+20210471,Khaled Mansour,Compiler Design,crdbkywyp@fci-cu.edu.eg,,1,essay,hard,2019,9,24,35,0.66
+20210471,Khaled Mansour,Math-5,hbnusqhjgvipouofknjm@fci-cu.edu.eg,,1,essay,medium,2019,9,36,46,0.75
+20210471,Khaled Mansour,Artificial Intelligence-5,huvonzmfctrjkcaoygdj@fci-cu.edu.eg,,1,MCQ,medium,2019,9,27,35,0.64
+20210471,Khaled Mansour,Cloud Computing-5,sutoshzxuypfp@fci-cu.edu.eg,,1,MCQ,easy,2019,9,26,46,0.68
+20210471,Khaled Mansour,Math-4,kxhyocuoiac@fci-cu.edu.eg,,1,essay,easy,2019,9,32,44,0.73
+20210471,Khaled Mansour,Compiler Design-4,aprzorsfnju@fci-cu.edu.eg,,1,essay,hard,2019,9,27,34,0.66
+20210471,Khaled Mansour,Probability-4,hbnusqhjgvipouofknjm@fci-cu.edu.eg,,1,mix,easy,2019,9,26,47,0.68
+20210471,Khaled Mansour,Algorithms-4,ktrdjati@fci-cu.edu.eg,,1,mix,medium,2019,9,28,38,0.68

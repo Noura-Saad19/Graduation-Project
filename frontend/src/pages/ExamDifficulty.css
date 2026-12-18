@@ -13,8 +13,12 @@
 .difficulty-frame {
     border: 1px solid #e2e4ee;
     border-radius: 0.5rem;
-    overflow-x: auto;
+    /* The frame owns the overflow: a table wider than the page scrolls inside
+       this box instead of running off the viewport edge and being cut there. */
+    overflow: auto;
+    max-width: 100%;
     background: #fff;
+    overscroll-behavior-x: contain;
 }
 
 .difficulty-table {
@@ -28,7 +32,14 @@
 .difficulty-table td {
     padding: 0.55rem 0.7rem;
     border-bottom: 1px solid #eceef5;
-    text-align: left;
+    text-align: start;
+}
+
+/* The headings and the figures keep one line; the two label columns wrap, so
+   the table fits the width it is given rather than pushing the numeric columns
+   off the screen. */
+.difficulty-table thead th,
+.difficulty-table .cell-figure {
     white-space: nowrap;
 }
 
@@ -39,14 +50,14 @@
 }
 
 .difficulty-table thead th.text-end {
-    text-align: right;
+    text-align: end;
 }
 
 .difficulty-table tbody th[scope="row"] {
     font-weight: 600;
     color: #22252f;
     position: sticky;
-    left: 0;
+    inset-inline-start: 0;
     background: #f7f8fc;
     z-index: 2;
 }
@@ -55,7 +66,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    min-width: 12rem;
+    min-width: 0;
 }
 
 .difficulty-bar {
@@ -80,7 +91,7 @@
 
 .difficulty-thin {
     display: inline-block;
-    margin-left: 0.4rem;
+    margin-inline-start: 0.4rem;
     padding: 0.05rem 0.35rem;
     border-radius: 999px;
     background: #fdf6f1;
@@ -99,18 +110,30 @@
 .difficulty-error {
     margin: 1rem 0;
     padding: 0.6rem 0.8rem;
-    border-left: 3px solid #c0453f;
+    border-inline-start: 3px solid #c0453f;
     background: #fdf2f1;
     color: #7c2b27;
 }
 
 @media (max-width: 640px) {
     .difficulty-table {
-        font-size: 0.85rem;
+        font-size: 0.82rem;
+        table-layout: auto;
     }
 
+    .difficulty-table th,
+    .difficulty-table td {
+        padding: 0.45rem 0.4rem;
+    }
+
+    /* On a phone the bar is the first thing to give way: the figure beside it
+       is what the reader is comparing. */
     .difficulty-bar {
-        width: 4rem;
+        width: 2.5rem;
+    }
+
+    .difficulty-mark {
+        gap: 0.35rem;
     }
 }
 
@@ -119,7 +142,7 @@
 .difficulty-close {
     margin: 0 0 1rem;
     padding: 0.7rem 0.9rem;
-    border-left: 3px solid #b4632f;
+    border-inline-start: 3px solid #b4632f;
     background: #fdf6f1;
     color: #6b4227;
     font-size: 0.9rem;

@@ -112,8 +112,8 @@ export default class FailedStudentsReport extends Component {
                                     backgroundColor: '#5C66D0'}}>
                                     <th>{tr('hdr.full_name', 'Full Name')}</th>
                                     <th>{tr('hdr.failed_course', 'Failed Course')}</th>
-                                    <th className="text-end">Final Grade</th>
-                                    <th className="text-end">{tr('hdr.hours', 'Hours')}</th>
+                                    <th>Final Grade</th>
+                                    <th>{tr('hdr.hours', 'Hours')}</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -124,8 +124,8 @@ export default class FailedStudentsReport extends Component {
                                             <tr>
                                                 <td>{item.full_name}</td>
                                                 <td>{item.course_name}</td>
-                                                <td className="text-end">{item.final_grade}</td>
-                                                <td className="text-end">{item.credit_hours}</td>
+                                                <td>{item.final_grade}</td>
+                                                <td>{item.credit_hours}</td>
                                             </tr>
                                         </React.Fragment>
                                     )

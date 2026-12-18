@@ -3,10 +3,12 @@
    table. */
 
 .about-page {
-    margin: 2rem 12% 3rem 20%;
-    max-width: 78ch;
+    /* The page fills the content column: the prose used to stop at a 78ch
+       column pushed in from the left by a 20% margin, which left the right half
+       of the page empty. The shell in layout.css owns the sidebar offset. */
+    padding-block: 0 3rem;
     color: #2f3450;
-    line-height: 1.6;
+    line-height: 1.65;
 }
 
 .about-hero__eyebrow {
@@ -44,7 +46,8 @@
 
 .about-list {
     margin: 0.6rem 0 0;
-    padding-left: 1.1rem;
+    padding-inline-start: 1.1rem;
+    padding-inline-end: 0;
 }
 
 .about-list li {
@@ -97,6 +100,6 @@
 
 @media screen and (max-width: 900px) {
     .about-page {
-        margin: 1.25rem 1rem 2rem;
+        padding-block: 1.25rem 2rem;
     }
 }
