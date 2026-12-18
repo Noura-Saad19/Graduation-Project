@@ -170,11 +170,17 @@ const ar = {
 
     // Table headings, so a column above an Arabic page is Arabic too.
     'hdr.attendance_percentage': 'نسبة الحضور',
+    'hdr.average_final': 'متوسط الدرجة النهائية',
+    'hdr.average_grades': 'متوسط الدرجات',
     'hdr.course_name': 'اسم المقرر',
     'hdr.courses': 'المقررات',
     'hdr.department': 'القسم',
     'hdr.doctor_name': 'اسم عضو هيئة التدريس',
+    'hdr.doctor_performance': 'أداء عضو هيئة التدريس',
+    'hdr.exam_type': 'نوع الامتحان',
+    'hdr.failed_count': 'عدد الطلاب الراسبين',
     'hdr.failed_course': 'المقرر الراسب',
+    'hdr.final_grade': 'الدرجة النهائية',
     'hdr.full_name': 'اسم الطالب',
     'hdr.grade': 'الدرجة',
     'hdr.hours': 'الساعات',
@@ -182,10 +188,13 @@ const ar = {
     'hdr.students': 'الطلاب',
     'hdr.ta_feedback': 'تقييم المعيد',
     'hdr.ta_name': 'اسم المعيد',
+    'hdr.ta_performance': 'أداء الهيئة المعاونة',
     'hdr.year': 'العام',
     // The pager under every long table.
+    'pager.first': 'الأولى',
     'pager.previous': 'السابق',
     'pager.next': 'التالي',
+    'pager.last': 'الأخيرة',
     'pager.page': 'صفحة',
     'pager.of': 'من',
     // The exam difficulty page.

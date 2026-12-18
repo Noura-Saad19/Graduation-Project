@@ -137,8 +137,8 @@ export default class YearReport extends Component {
                                     backgroundColor: '#5C66D0'}}>
                                     <th>{tr('hdr.course_name', 'Course Name')}</th>
                                     <th>{tr('hdr.student_performance', 'Student Performance')}</th>
-                                    <th>Teacher Assistant Performance</th>
-                                    <th>Doctor Performance</th>
+                                    <th>{tr('hdr.ta_performance', 'Teacher Assistant Performance')}</th>
+                                    <th>{tr('hdr.doctor_performance', 'Doctor Performance')}</th>
 
                                 </tr>
                                 </thead>

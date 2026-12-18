@@ -98,6 +98,45 @@ table td {
     font-variant-numeric: tabular-nums;
 }
 
+/* ---- the heading row ------------------------------------------------------
+   A heading sits over its own column, and a rule separates it from the heading
+   before it: two headings that touch read as one phrase, which is what made
+   «صعب» and «الكل» look like one column. A heading over a figure sits in the
+   middle of its column, a heading over a name or a sentence stays on the
+   reading edge, so a heading and the cells under it never disagree. */
+thead th + th {
+    border-inline-start: 1px solid var(--table-heading-rule, rgba(20, 24, 46, 0.14));
+}
+
+.early-table thead th,
+.difficulty-table thead th,
+.pivot-table thead th {
+    /* The blue heading bars need a lighter rule than a white table does. */
+    --table-heading-rule: rgba(255, 255, 255, 0.4);
+    text-align: center;
+}
+
+.early-table thead th:first-child,
+.difficulty-table thead th:first-child,
+.pivot-table thead th:first-child {
+    text-align: start;
+}
+
+/* The cells follow what they hold: a figure in the middle, a name or a
+   sentence on the reading edge. */
+.early-table td,
+.difficulty-table td,
+.pivot-table td {
+    text-align: center;
+}
+
+.early-table th,
+.difficulty-table td.difficulty-label,
+.difficulty-table th,
+.pivot-table th {
+    text-align: start;
+}
+
 /* Lists and inset panels inside prose follow the page direction. */
 .about-list,
 .page-intro ul,
@@ -167,10 +206,18 @@ table td {
     border-block-end: 0;
 }
 
+/* The sentence that says why a student is on the early-warning list has a
+   place of its own on a phone, under the name. It is hidden on a wide screen,
+   where it has a column. */
+.early-reason-inline {
+    display: none;
+}
+
 /* ---- tables that have to fit a phone --------------------------------------
-   Six columns of short numbers fit a 375px screen: the padding comes down, the
-   numeric type comes down a step, and the label column truncates rather than
-   pushing the figures off the edge. Its full text is in the cell's title. */
+   At this width a table is a phone table: the padding comes down, the type
+   comes down a step, and every column keeps room for its own heading. A table
+   that still cannot hold its columns is given a share of the frame instead of
+   its content, and a label cell truncates with its full text in the title. */
 @media (max-width: 640px) {
     .table th,
     .table td,
@@ -191,8 +238,65 @@ table td {
     }
 
     .early-table thead th,
-    .difficulty-table thead th {
+    .difficulty-table thead th,
+    .pivot-table thead th {
         font-size: 0.74rem;
+    }
+
+    /* Five columns of figures and a name fit a phone. The sentence does not:
+       it moves under the name, where the row has room for it, and the table
+       then fits without scrolling sideways. */
+    .early-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .early-table thead th:first-child {
+        width: 40%;
+    }
+
+    .early-table thead th:last-child,
+    .early-table td.early-reasons {
+        display: none;
+    }
+
+    .early-table thead th {
+        white-space: normal;
+    }
+
+    .early-table .early-name,
+    .early-table .early-id {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .early-reason-inline {
+        display: block;
+        margin-block-start: 0.3rem;
+        font-size: 0.72rem;
+        font-weight: 400;
+        line-height: 1.35;
+        color: #5b6070;
+        text-align: start;
+        white-space: normal;
+    }
+
+    /* A cross-tab of four short columns and its label column fits a phone once
+       the label column stops taking the room the figures need. A cross-tab with
+       more columns keeps its width and scrolls, with the edge shadow. */
+    .pivot-table--fit {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .pivot-table--fit thead th:first-child {
+        width: 26%;
+    }
+
+    .pivot-table--fit tfoot th:first-child {
         white-space: normal;
     }
 
@@ -212,13 +316,6 @@ table td {
     .difficulty-mark {
         display: block;
     }
-
-    .early-name {
-        max-width: 7rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
 }
 
 @media (max-width: 400px) {
@@ -229,8 +326,8 @@ table td {
     }
 
     /* At this width the six columns are given a share of the frame instead of
-       their content: the headings wrap, the label cells truncate, and nothing
-       is pushed past the edge. */
+       their content: the headings wrap at their spaces, the label cells
+       truncate, and nothing is pushed past the edge. */
     .difficulty-table {
         table-layout: fixed;
         width: 100%;
@@ -240,7 +337,6 @@ table td {
         font-size: 0.68rem;
         line-height: 1.25;
         white-space: normal;
-        overflow-wrap: anywhere;
     }
 
     .difficulty-label {
@@ -270,10 +366,14 @@ table td {
 .difficulty-frame,
 .pivot-frame {
     background-image:
-        linear-gradient(to right, rgba(18, 18, 30, 0.18), rgba(18, 18, 30, 0)),
-        linear-gradient(to left, rgba(18, 18, 30, 0.18), rgba(18, 18, 30, 0));
-    background-position: left 0, right 0;
+        /* two covers that scroll with the content ... */
+        linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)),
+        linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)),
+        /* ... over two shadows that stay on the frame's edges */
+        radial-gradient(farthest-side at 0 50%, rgba(18, 18, 30, 0.2), rgba(18, 18, 30, 0)),
+        radial-gradient(farthest-side at 100% 50%, rgba(18, 18, 30, 0.2), rgba(18, 18, 30, 0));
+    background-position: left center, right center, left center, right center;
     background-repeat: no-repeat;
-    background-size: 1.1rem 100%, 1.1rem 100%;
-    background-attachment: local, local;
+    background-size: 2.5rem 100%, 2.5rem 100%, 1rem 100%, 1rem 100%;
+    background-attachment: local, local, scroll, scroll;
 }

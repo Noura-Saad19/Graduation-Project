@@ -129,6 +129,15 @@
    background, padding, alignment and figure treatment, and only the weight and
    the rule that separates it say it is a total. Its heading is the same blue as
    the other headings, so the column reads as one column from the header down. */
+/* The total column holds the same figures as the cells beside it, so it gets
+   the same numeric treatment. The class sits on the cell itself: a cell that
+   carries .cell-figure becomes an inline-block, leaves the table's column
+   model, and then sizes to its content instead of to its column - which is why
+   this column stopped lining up with its own heading and clipped its figures. */
+.pivot-table td.pivot-table__total {
+    font-variant-numeric: tabular-nums;
+}
+
 .pivot-table td.pivot-table__total,
 .pivot-table tfoot th.pivot-table__total,
 .pivot-table tfoot td.pivot-table__total {
