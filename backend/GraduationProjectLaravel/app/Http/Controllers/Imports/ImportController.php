@@ -47,10 +47,10 @@ class ImportController extends Controller
     {
         $record = ImportBatch::findOrFail($batch);
 
-        if ($record->status !== ImportBatch::PREVIEWED) {
+        if (! $record->canBeCommitted()) {
             return response()->json([
                 'status' => 409,
-                'message' => 'This batch was already ' . $record->status . '.',
+                'message' => 'This batch has already been written.',
             ], 409);
         }
 

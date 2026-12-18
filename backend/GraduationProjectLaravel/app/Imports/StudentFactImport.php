@@ -330,7 +330,14 @@ class StudentFactImport
 
                     $course = Course::find($data['course_id']);
 
-                    StudentFactTable::updateOrCreate(
+                    // One student, one course, one term is the row's identity, and
+                    // the table carries no id column: Eloquent's updateOrCreate
+                    // assumed a primary key called id, so the second time a row was
+                    // imported it wrote "where id is null", MySQL refused it with
+                    // "Unknown column 'id' in 'WHERE'", the whole transaction rolled
+                    // back, and the batch was left failed. The statement below says
+                    // the identity itself, so it corrects the row or writes it.
+                    DB::table('student_facts')->updateOrInsert(
                         [
                             'student_id' => $data['student_id'],
                             'course_id' => $data['course_id'],
