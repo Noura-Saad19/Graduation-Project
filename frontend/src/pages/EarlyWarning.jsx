@@ -204,6 +204,7 @@ export default function EarlyWarning() {
                                     <th scope="row">
                                         <span className="early-name">{student.name}</span>
                                         <span className="early-id">{student.student_id}</span>
+                                        <span className="early-reason-inline">{reasonFor(student, answer.rules)}</span>
                                     </th>
                                     <td>{student.courses}</td>
                                     <td><Figure value={student.failed}/></td>

@@ -226,14 +226,14 @@ export default function PivotAnalysis() {
                         )}
 
                         <div className={loading ? 'pivot-frame pivot-frame--loading' : 'pivot-frame'}>
-                            <table className="pivot-table">
+                            <table className={pivot.columns.length <= 4 ? 'pivot-table pivot-table--fit' : 'pivot-table'}>
                                 <thead>
                                 <tr>
                                     <th className="pivot-table__corner">{dimensionLabel(pivot.row.key, pivot.row.label)}</th>
                                     {pivot.columns.map((label) => (
                                         <th key={label}>{valueLabel(label)}</th>
                                     ))}
-                                    <th className="pivot-table__total cell-figure" title={'Every ' + pivot.row.label.toLowerCase()}>
+                                    <th className="pivot-table__total" title={'Every ' + pivot.row.label.toLowerCase()}>
                                         {t('pivot.all', 'All')}
                                     </th>
                                 </tr>
@@ -247,7 +247,7 @@ export default function PivotAnalysis() {
                                                 {cellView(pivot.cells[label] ? pivot.cells[label][columnLabel] : null)}
                                             </td>
                                         ))}
-                                        <td className="pivot-table__total cell-figure">
+                                        <td className="pivot-table__total">
                                             {cellView(pivot.row_totals[label])}
                                         </td>
                                     </tr>
@@ -263,7 +263,7 @@ export default function PivotAnalysis() {
                                             {cellView(pivot.column_totals[columnLabel])}
                                         </td>
                                     ))}
-                                    <td className="pivot-table__total cell-figure">{cellView(pivot.grand_total)}</td>
+                                    <td className="pivot-table__total">{cellView(pivot.grand_total)}</td>
                                 </tr>
                                 </tfoot>
                             </table>

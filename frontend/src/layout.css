@@ -17,6 +17,18 @@
 :root {
     --sidebar-width: 250px;
     --page-gutter: 1.75rem;
+    /* How tall the top bar is. A heading row that stays on screen has to stop
+       below the bar instead of sliding under it, and this is the only place
+       that height is written. */
+    --topbar-h: 72px;
+}
+
+/* The bar stays at the top of the screen while the page moves under it. It used
+   to scroll away, which on a phone left nothing at the top but the floating
+   menu button, sitting over whatever had scrolled up behind it. */
+nav:not(.sidebar__nav) {
+    position: sticky;
+    top: 0;
 }
 
 /* The offset, once, for everything the page renders beside the sidebar.
@@ -47,6 +59,11 @@
 
 /* Phone and tablet: the sidebar is a drawer, so nothing is reserved for it. */
 @media screen and (max-width: 900px) {
+    /* The bar drops to its own minimum height here, and the heading rows that
+       stop below it follow. */
+    :root {
+        --topbar-h: 64px;
+    }
     #root > *:not(nav):not(aside):not(button):not(.login-page) {
         margin-inline: 0.75rem !important;
         margin-block-start: 1rem !important;
@@ -98,6 +115,45 @@ table td {
     font-variant-numeric: tabular-nums;
 }
 
+/* ---- the heading row ------------------------------------------------------
+   A heading sits over its own column, and a rule separates it from the heading
+   before it: two headings that touch read as one phrase, which is what made
+   «صعب» and «الكل» look like one column. A heading over a figure sits in the
+   middle of its column, a heading over a name or a sentence stays on the
+   reading edge, so a heading and the cells under it never disagree. */
+thead th + th {
+    border-inline-start: 1px solid var(--table-heading-rule, rgba(20, 24, 46, 0.14));
+}
+
+.early-table thead th,
+.difficulty-table thead th,
+.pivot-table thead th {
+    /* The blue heading bars need a lighter rule than a white table does. */
+    --table-heading-rule: rgba(255, 255, 255, 0.4);
+    text-align: center;
+}
+
+.early-table thead th:first-child,
+.difficulty-table thead th:first-child,
+.pivot-table thead th:first-child {
+    text-align: start;
+}
+
+/* The cells follow what they hold: a figure in the middle, a name or a
+   sentence on the reading edge. */
+.early-table td,
+.difficulty-table td,
+.pivot-table td {
+    text-align: center;
+}
+
+.early-table th,
+.difficulty-table td.difficulty-label,
+.difficulty-table th,
+.pivot-table th {
+    text-align: start;
+}
+
 /* Lists and inset panels inside prose follow the page direction. */
 .about-list,
 .page-intro ul,
@@ -122,8 +178,275 @@ table td {
     overscroll-behavior-x: contain;
 }
 
+/* A frame inside a frame. Bootstrap's .table-responsive wrapper is a scroll
+   container of its own, and a heading row that sticks inside it sticks to a box
+   that never moves: it scrolls away with the rows instead of staying put, which
+   is what made the report tables lose their headings the moment the list was
+   scrolled. The outer frame owns the scrolling; the wrapper inside it only
+   takes up room. */
+.table-scroll .table-responsive,
+.table-scroll .table-responsive-sm,
+.table-scroll .table-responsive-md,
+.early-frame .table-responsive,
+.early-frame .table-responsive-sm,
+.difficulty-frame .table-responsive,
+.pivot-frame .table-responsive {
+    overflow: visible;
+}
+
 /* A table cell that holds a number never wraps in the middle of it. */
 .cell-figure,
 .fp-select__single-value {
     white-space: nowrap;
+}
+
+/* ---- the gap between a control and the content it filters ------------------
+   One value, used everywhere: a filter row, a picker or a card is followed by
+   the same space, so the table under a picker never sits against it. */
+:root {
+    --block-gap: 1.5rem;
+}
+
+.early-controls,
+.pivot-controls,
+.difficulty-controls,
+.report-controls,
+.board-controls,
+.course-picker,
+.doctor-home__select,
+.fp-select--filter {
+    margin-block-end: var(--block-gap);
+}
+
+/* A card, a callout or an intro is followed by the same gap as a control. */
+.page-intro,
+.early-rule,
+.difficulty-close,
+.pivot-caption,
+.pivot-note,
+.difficulty-note,
+.early-counts {
+    margin-block-end: var(--block-gap);
+}
+
+/* The last row sits inside the frame rather than against its edge. */
+.early-frame tbody tr:last-child th,
+.early-frame tbody tr:last-child td,
+.difficulty-frame tbody tr:last-child th,
+.difficulty-frame tbody tr:last-child td,
+.pivot-frame tbody tr:last-child th,
+.pivot-frame tbody tr:last-child td {
+    border-block-end: 0;
+}
+
+/* The sentence that says why a student is on the early-warning list has a
+   place of its own on a phone, under the name. It is hidden on a wide screen,
+   where it has a column. */
+.early-reason-inline {
+    display: none;
+}
+
+/* ---- tables that have to fit a phone --------------------------------------
+   At this width a table is a phone table: the padding comes down, the type
+   comes down a step, and every column keeps room for its own heading. A table
+   that still cannot hold its columns is given a share of the frame instead of
+   its content, and a label cell truncates with its full text in the title. */
+@media (max-width: 640px) {
+    .table th,
+    .table td,
+    .early-table th,
+    .early-table td,
+    .difficulty-table th,
+    .difficulty-table td,
+    .pivot-table th,
+    .pivot-table td {
+        padding: 0.42rem 0.34rem;
+    }
+
+    .early-table,
+    .difficulty-table,
+    .pivot-table {
+        font-size: 0.8rem;
+        min-width: 0;
+    }
+
+    .early-table thead th,
+    .difficulty-table thead th,
+    .pivot-table thead th {
+        font-size: 0.74rem;
+    }
+
+    /* Five columns of figures and a name fit a phone. The sentence does not:
+       it moves under the name, where the row has room for it, and the table
+       then fits without scrolling sideways. */
+    .early-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .early-table thead th:first-child {
+        width: 40%;
+    }
+
+    .early-table thead th:last-child,
+    .early-table td.early-reasons {
+        display: none;
+    }
+
+    .early-table thead th {
+        white-space: normal;
+    }
+
+    .early-table .early-name,
+    .early-table .early-id {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .early-reason-inline {
+        display: block;
+        margin-block-start: 0.3rem;
+        font-size: 0.72rem;
+        font-weight: 400;
+        line-height: 1.35;
+        color: #5b6070;
+        text-align: start;
+        white-space: normal;
+    }
+
+    /* Six columns of short values fit a phone as well, but only if the table
+       stops sizing itself to its content: at this width every column takes a
+       share of the frame, the headings wrap at their spaces, and the two label
+       cells truncate. The table then always measures exactly the frame, so
+       nothing is ever cut at the edge - not a figure, and not a word of a
+       heading, which is what put «مقارنة بالمتو» on screen. */
+    .difficulty-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .difficulty-table thead th {
+        font-size: 0.72rem;
+        line-height: 1.25;
+        white-space: normal;
+    }
+
+    /* The label column carries words; the five figure columns carry numbers and
+       need only their own heading's widest word. */
+    .difficulty-table thead th:first-child {
+        width: 26%;
+    }
+
+    /* A cross-tab of four short columns and its label column fits a phone once
+       the label column stops taking the room the figures need. A cross-tab with
+       more columns keeps its width and scrolls, with the edge shadow. */
+    .pivot-table--fit {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .pivot-table--fit thead th:first-child {
+        width: 26%;
+    }
+
+    .pivot-table--fit tfoot th:first-child {
+        white-space: normal;
+    }
+
+    .difficulty-label {
+        max-width: 6.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* The bar inside the average-mark cell is what pushed this table past the
+       screen; the figure beside it is the thing being compared. */
+    .difficulty-bar {
+        display: none;
+    }
+
+    .difficulty-mark {
+        display: block;
+    }
+}
+
+/* ---- a heading row that stays on screen ------------------------------------
+   On a phone the difficulty table and a cross-tab of four columns fit the
+   width, so their frame no longer has to own the overflow: the page becomes the
+   scroll container, and the heading row can then stay on screen under the bar
+   while the rows travel underneath it. Inside a frame that scrolls, a sticky
+   heading only ever sticks to the frame's own edge, so it leaves the screen with
+   the frame - which is why the row went away the moment the page moved. A
+   cross-tab with more columns than fit keeps its frame and its sideways scroll,
+   and its heading keeps sticking inside it. */
+@media (max-width: 640px) {
+    .difficulty-frame,
+    .pivot-frame:has(.pivot-table--fit) {
+        overflow: visible;
+        /* Nothing is hidden behind an edge any more, so no edge shadow. */
+        background-image: none;
+    }
+
+    .difficulty-table thead th,
+    .pivot-frame:has(.pivot-table--fit) .pivot-table thead th {
+        position: sticky;
+        top: var(--topbar-h);
+        z-index: 3;
+    }
+}
+
+@media (max-width: 400px) {
+    .early-table,
+    .difficulty-table,
+    .pivot-table {
+        font-size: 0.72rem;
+    }
+
+    /* One more step down in type, so the widest word of a heading still fits
+       its column at 320. */
+    .difficulty-table thead th {
+        font-size: 0.68rem;
+    }
+
+    .difficulty-label {
+        max-width: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .early-table th,
+    .early-table td,
+    .difficulty-table th,
+    .difficulty-table td,
+    .pivot-table th,
+    .pivot-table td {
+        padding: 0.34rem 0.2rem;
+    }
+}
+
+/* ---- when a table genuinely cannot fit ------------------------------------
+   It scrolls inside its frame, and the frame shows a shadow at the edge that
+   has more content behind it, so a half-cut column reads as "there is more to
+   the side" rather than as a defect. The shadows are painted by the frame and
+   scroll with the content, so they disappear at the ends. */
+.table-scroll,
+.early-frame,
+.difficulty-frame,
+.pivot-frame {
+    background-image:
+        /* two covers that scroll with the content ... */
+        linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)),
+        linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)),
+        /* ... over two shadows that stay on the frame's edges */
+        radial-gradient(farthest-side at 0 50%, rgba(18, 18, 30, 0.2), rgba(18, 18, 30, 0)),
+        radial-gradient(farthest-side at 100% 50%, rgba(18, 18, 30, 0.2), rgba(18, 18, 30, 0));
+    background-position: left center, right center, left center, right center;
+    background-repeat: no-repeat;
+    background-size: 2.5rem 100%, 2.5rem 100%, 1rem 100%, 1rem 100%;
+    background-attachment: local, local, scroll, scroll;
 }

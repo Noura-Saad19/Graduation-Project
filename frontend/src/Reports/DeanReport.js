@@ -96,7 +96,7 @@ export default class DeanReport extends Component {
                                 <th>{tr('hdr.course_name', 'Course Name')}</th>
                                 <th>{tr('hdr.doctor_name', 'Doctor Name')}</th>
                                 <th>{tr('hdr.year', 'Year')}</th>
-                                <th>Average Of Grades</th>
+                                <th>{tr('hdr.average_grades', 'Average Of Grades')}</th>
 
                             </tr>
                             </thead>

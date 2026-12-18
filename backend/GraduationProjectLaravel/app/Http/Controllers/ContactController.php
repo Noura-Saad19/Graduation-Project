@@ -28,7 +28,7 @@ class ContactController extends Controller
             ], 500);
         }
 
-        Mail::to($to)->send(new ContactMessage($data['name'], $data['email'], $data['message']));
+        Mail::to($to)->send(new ContactMessage($data['name'], $data['email'], $data['subject'], $data['message']));
 
         return response()->json([
             'status' => 200,
