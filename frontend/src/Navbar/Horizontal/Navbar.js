@@ -1,8 +1,7 @@
 import {appUrl} from "../../appPaths";
 import React from 'react';
-import {homeForRole} from '../../roles';
 import fpauslogo from "./img-2.png";
-import {Nav, NavLink, NavMenu} from './NavbarElements';
+import {Nav, NavLink} from './NavbarElements';
 import './nav.css';
 import {useI18n} from '../../i18n';
 import LanguageSwitch from '../../components/LanguageSwitch';
@@ -25,6 +24,15 @@ function SignOutIcon() {
     );
 }
 
+/**
+ * The top bar: the brand, the language switch and the way out.
+ *
+ * It used to repeat three entries the drawer already carries - the dashboard,
+ * the contact page and the about page. The same navigation in two places on one
+ * screen is noise, and the drawer is the one that knows which entries the
+ * signed-in role may actually open, so the bar has no links of its own. Every
+ * route those three pointed at is still reachable from the drawer.
+ */
 const Navbar = () => {
     const {t} = useI18n();
 
@@ -33,18 +41,6 @@ const Navbar = () => {
             <NavLink to='/' className="nav-brand" aria-label="FPAUS">
                 <img className="nav-brand__logo" src={fpauslogo} alt="FPAUS"/>
             </NavLink>
-
-            <NavMenu className="nav-links">
-                <NavLink to={homeForRole(localStorage.getItem('role'))}>
-                    {t('header.dashboard', 'Dashboard')}
-                </NavLink>
-                <NavLink to='/SendEmail/contact'>
-                    {t('header.sendEmail', 'Send Email')}
-                </NavLink>
-                <NavLink to='/about'>
-                    {t('header.about', 'About Us')}
-                </NavLink>
-            </NavMenu>
 
             <div className="nav-actions">
                 <LanguageSwitch/>

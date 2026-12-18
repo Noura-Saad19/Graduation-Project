@@ -1,5 +1,7 @@
 /* The pieces of the top bar that are not styled-components: the brand, the
-   group of controls at the end of the bar, and the sign-out button. */
+   group of controls at the end of the bar, and the sign-out button. The bar has
+   no links of its own - navigation lives in the drawer - so there is no rule
+   here for a link row. */
 
 .nav-brand {
     padding-inline: 0 !important;
@@ -100,10 +102,4 @@
         width: 34px;
         height: 34px;
     }
-}
-
-.nav-links {
-    grid-column: 2;
-    justify-self: start;
-    min-width: 0;
 }
