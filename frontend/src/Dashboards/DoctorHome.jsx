@@ -11,6 +11,7 @@ import BarList from '../components/BarList';
 import {ChartLoading, ChartFailed} from '../Charts/ChartStates';
 import {useI18n} from '../i18n';
 import './DoctorHome.css';
+import SelectField from '../components/SelectField';
 
 /**
  * The doctor's dashboard: one course at a time.
@@ -102,17 +103,15 @@ export default function DoctorHome() {
                     </p>
                 ) : (
                     <section className="doctor-home__card">
-                        <label className="doctor-home__label" htmlFor="doctor-course">{t('doctorHome.course', 'Course')}</label>
-                        <select
-                            id="doctor-course"
-                            className="form-select doctor-home__select"
+                        <SelectField
+                            inputId="doctor-course"
+                            className="doctor-home__select"
+                            label={t('doctorHome.course', 'Course')}
                             value={course}
-                            onChange={(event) => setCourse(event.target.value)}
-                        >
-                            {courses.map((name) => (
-                                <option key={name} value={name}>{name}</option>
-                            ))}
-                        </select>
+                            options={courses.map((name) => ({value: name, label: name}))}
+                            onChange={setCourse}
+                            placeholder={t('course.pick', 'Choose a course')}
+                        />
 
                         {figures.loading && <ChartLoading/>}
                         {!figures.loading && figures.error && <ChartFailed/>}

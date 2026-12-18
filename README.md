@@ -25,6 +25,8 @@ doctors who teach the courses.
   and read the answer with the number of rows behind every cell.
 - **Import from Excel**: the faculty's own sheet goes in through a page that
   checks every line first and shows what it would write before it writes it.
+  Two sample sheets ship with the front end, one that passes and one with a row
+  for every refusal the page can report (`frontend/public/samples/`).
 - **Sign-in by role**, with a session cookie rather than a token the page keeps.
 
 Every report page explains itself: what it shows, what each column means, and
@@ -41,6 +43,26 @@ fact rows across the 2017-2023 academic years.
 The demo runs on **synthetic data** generated for this project, not on real
 student records.
 
+## How the demo data is built
+
+`Dataset/generate.py` writes every row the application reads, from a fixed
+seed, so the same run produces the same bytes:
+
+```sh
+python3 Dataset/generate.py --out Dataset/generated
+php artisan warehouse:import --path Dataset/generated/warehouse.ndjson.gz --fresh
+```
+
+The marks are the only thing drawn. A mark is the intake year's level, the
+student's own level inside that intake, how far into the degree they are, how
+hard the course is, and a little noise; the coursework and final-exam split
+follows the mark. A student's GPA is then computed from their best mark in each
+course, and each year's average on the dashboard is the average of the GPAs of
+the students who were enrolled that year. Nothing is typed in as a result, so
+the yearly average moves because the marks moved. The seed is the `--seed`
+argument (default `20220713`); change it and every identity, mark and figure
+changes with it.
+
 ## What it is built with
 
 - **Backend**: Laravel 12 (PHP 8.3), MySQL/MariaDB in production and SQLite for
@@ -51,21 +73,6 @@ student records.
   `php artisan warehouse:import`.
 
 ## What it looks like
-
-![The sign-in page](docs/screenshots/login.png)
-
-*The way in. On a demo installation each role also has a button that signs in
-without a password (see [Demo accounts](#demo-accounts)).*
-
-![The quality office dashboard](docs/screenshots/dashboard.png)
-
-*The quality office dashboard: the average GPA over the years, the size of the
-faculty, and the three performance figures the office watches.*
-
-![Failed students per course](docs/screenshots/qa-report.png)
-
-*One of the reports, failed students per course, from the same warehouse as the
-cross-tabs below.*
 
 ## Cross-tab analysis
 

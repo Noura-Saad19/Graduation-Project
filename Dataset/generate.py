@@ -346,10 +346,23 @@ def build_warehouse(rng):
     # Results are recorded in September, the month the faculty registers by.
     september = {row["year"]: row["id"] for row in tables["times"] if row["month"] == 9}
 
-    # How hard that year's exams were: a mark shift for every result recorded in
-    # the year, drawn once. A positive year is an easier paper than the one before
-    # it, a negative year a harder one.
-    difficulty = {year: round(max(-4.0, min(4.0, rng.gauss(0, 2.5))), 2) for year in range(2017, 2024)}
+    # --- how a mark is made -------------------------------------------------
+    # A mark is built from four things and nothing else: the year the student
+    # joined (each intake is a little stronger than the one before it), the
+    # student's own level inside that intake, how far into the degree they are,
+    # and how hard the course is. No GPA is drawn anywhere: the GPA further down
+    # is computed from the marks this loop writes, so the yearly average moves
+    # because the marks moved, not because a number was typed in.
+    intake_mean = {2017: 63.5, 2018: 66.0, 2019: 68.5, 2020: 71.0, 2021: 73.5}
+    growth_per_year = 2.6
+    # One course in five is a hard one: it pulls its students down whatever else
+    # is true about them, which is what makes some courses carry a low average.
+    course_difficulty = {
+        cid: rng.gauss(0, 4.0) - (9.0 if rng.random() < 0.2 else 0.0)
+        for cid in taught
+    }
+    # A paper is a little harder or easier in one year than the next.
+    year_shift = {year: rng.gauss(0, 1.5) for year in range(2017, 2024)}
 
     fact = []
     for student in students:
@@ -358,20 +371,20 @@ def build_warehouse(rng):
         courses_here = taught_by_dept[dept]
         n = counts[sid]
 
-        # The window covers seven years and the results are spread across all of
-        # them, as evenly as the count allows. A year's exams are not as hard as
-        # the next year's, and that is what makes the failure count rise in one
-        # year and fall in the next.
-        years = list(range(2017, 2024))
+        # The intake is the year in the student's id, and a degree takes four
+        # years. Rows fall only inside that window, so a year's rows are the
+        # students who were enrolled in it: the intake that arrived that year
+        # and the three before it. That is why the yearly average moves.
+        intake = sid // 10000
+        years = list(range(intake, min(2023, intake + 3) + 1))
         per_year = [n // len(years)] * len(years)
         for i in range(n % len(years)):
             per_year[i] += 1
         plan = [year for year, times in zip(years, per_year) for _ in range(times)]
 
-        # A student's marks sit around their own level rather than around the
-        # cohort's, which is what makes one student's average differ from another's
-        # and a GPA worth reporting.
-        ability = rng.gauss(0, 9)
+        # The student's own level inside the intake: a real spread of weak to
+        # strong students, not everyone a little above average.
+        ability = rng.gauss(0, 10.0)
 
         # Each of the department's courses once, in the order the years fall.
         assert n <= len(courses_here), (sid, n, len(courses_here))
@@ -379,8 +392,20 @@ def build_warehouse(rng):
         for year in plan:
             course = remaining_courses.pop(rng.randrange(len(remaining_courses)))
 
-            year_work = rng.randint(25, 35)
-            final_work = min(60, max(5, int(round(rng.randint(5, 60) + ability + difficulty[year]))))
+            mark = (intake_mean[intake]
+                    + ability
+                    + growth_per_year * (year - intake)
+                    + course_difficulty[course]
+                    + year_shift[year]
+                    + rng.gauss(0, 5.0))
+            mark = int(round(min(98.0, max(18.0, mark))))
+
+            # The coursework is a third to a little under half of the mark and
+            # the final exam is the rest; the split follows the mark rather than
+            # deciding it.
+            year_work = int(round(mark * rng.uniform(0.36, 0.45)))
+            year_work = max(0, min(40, year_work))
+            final_work = max(0, min(60, mark - year_work))
             mark = year_work + final_work
 
             level, kind = course_exam[course]
@@ -419,7 +444,7 @@ def build_warehouse(rng):
         key = (row["course_id"], row["time_id"])
         ta = sum(coursework[key]) / float(len(coursework[key]))
         dr = sum(exam_marks[key]) / float(len(exam_marks[key]))
-        row["ta_score"] = round((ta - 25) / 10.0, 4)
+        row["ta_score"] = round(min(1.0, max(0.0, (ta - 12.0) / 30.0)), 4)
         row["doctor_score"] = round((dr - 5) / 55.0, 4)
 
     # Attendance follows the marks: half the course's mark and half the student's

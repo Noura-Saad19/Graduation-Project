@@ -14,9 +14,20 @@ test('lists members of both kinds and filters them by department and name', asyn
 
     expect(await screen.findByText('Test Doctor')).toBeInTheDocument();
     expect(screen.getByText('Test Assistant')).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('combobox'), {target: {value: 'Design'}});
+
+    // The department filter is the shared dropdown, not a native select: it
+    // opens on the keyboard, and the choice is the option in its menu.
+    const combo = screen.getByRole('combobox');
+    fireEvent.keyDown(combo, {key: 'ArrowDown'});
+
+    const design = Array.from(document.querySelectorAll('.fp-select__option'))
+        .find((option) => option.textContent === 'Design');
+    expect(design).toBeTruthy();
+    fireEvent.click(design);
+
     expect(screen.queryByText('Test Doctor')).not.toBeInTheDocument();
     expect(screen.getByText('Test Assistant')).toBeInTheDocument();
+
     fireEvent.change(screen.getByRole('searchbox'), {target: {value: 'nobody'}});
     expect(screen.queryByText('Test Assistant')).not.toBeInTheDocument();
 });

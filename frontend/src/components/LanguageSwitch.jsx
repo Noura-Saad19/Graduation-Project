@@ -1,5 +1,6 @@
 import React from 'react';
 import {useI18n} from '../i18n';
+import './LanguageSwitch.css';
 
 /**
  * The language switch: two buttons, the current one marked.

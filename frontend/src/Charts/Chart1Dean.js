@@ -13,6 +13,7 @@ import {
 import axios from "axios";
 import { ChartLoading, ChartFailed } from './ChartStates';
 import ChartFrame from '../components/ChartFrame';
+import {translate as tr} from '../i18n';
 export default class Chart1Dean extends Component {
 // /Dashboard/averageGPA
     state = {
@@ -66,12 +67,12 @@ export default class Chart1Dean extends Component {
                         top: 10,
                         right: 30,
                         left: 0,
-                        bottom: 0
+                        bottom: 26
                     }}
                 >
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" label={{value: 'Academic year', position: 'insideBottom', offset: -6}} />
-                    <YAxis label={{value: 'Failing results', angle: -90, position: 'insideLeft'}} />
+                    <XAxis dataKey="name" label={{value: tr('charts.failedByYear.xAxis', 'Academic year'), position: 'insideBottom', offset: -6}} />
+                    <YAxis label={{value: tr('charts.failedByYear.yAxis', 'Failing results'), angle: -90, position: 'insideLeft'}} />
                     <Tooltip />
                     <Area type="monotone" dataKey="uv" stroke="#8787FF" fill="rgba(135, 135, 255, 1)"
                           isAnimationActive={false} />

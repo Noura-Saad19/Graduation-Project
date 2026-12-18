@@ -8,6 +8,9 @@ import './index.css';
 import './responsive.css';
 import './rtl.css';
 import App from './App';
+// The shell and the shared direction rules load last: they own the sidebar
+// offset for every page root, and they have to win over the page stylesheets.
+import './layout.css';
 import {APP_BASE_PATH} from './appPaths';
 import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from "react-router-dom";

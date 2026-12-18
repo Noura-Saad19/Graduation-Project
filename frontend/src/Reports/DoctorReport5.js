@@ -14,6 +14,7 @@ import {Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import DoctorDashboard from "../Dashboards/DoctorDashboard";
 import {translate as tr} from '../i18n';
+import CoursePicker from '../components/CoursePicker';
 
 export default class DoctorReport5 extends Component {
 
@@ -99,28 +100,11 @@ export default class DoctorReport5 extends Component {
                     <div className="row pt-5">
                         <div className="col-sm-3">
 
-                            <Table className="w-75 " striped bordered hover responsive="sm">
-                                <thead>
-                                <tr style={{
-                                    backgroundColor: '#5C66D0', textAlign: "center"
-                                }}>
-                                    <th>{tr('hdr.courses', 'Courses')}</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {courses.map((course) => (
-                                    <tr key={course.course_name}>
-                                        <td>
-                                            <a name="course"
-                                               onClick={this.handleClick.bind(this, course.course_name)}
-                                            >
-                                                {course.course_name}
-                                            </a>
-                                        </td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </Table>
+                            <CoursePicker
+                            courses={courses}
+                            value={this.state.course}
+                            onPick={(name) => this.handleClick(name)}
+                        />
 
                         </div>
                         <div className="col-sm-9 ">
@@ -130,7 +114,7 @@ export default class DoctorReport5 extends Component {
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>{tr('hdr.department', 'Department')}</th>
-                                    <th className="text-end">{tr('hdr.student_performance', 'Student Performance')}</th>
+                                    <th>{tr('hdr.student_performance', 'Student Performance')}</th>
 
 
 
@@ -143,7 +127,7 @@ export default class DoctorReport5 extends Component {
                                         <>
                                             <tr>
                                                 <td>{item.department_name || item.department_code}</td>
-                                                <td className="text-end"> {item.StudentsPerformance}</td>
+                                                <td> {item.StudentsPerformance}</td>
 
 
 

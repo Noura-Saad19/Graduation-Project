@@ -116,9 +116,9 @@ export default class QAReport extends Component {
                             backgroundColor: '#5C66D0'}}>
                         <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.full_name', 'Full Name')}</th>
                         <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.failed_course', 'Failed Course')}</th>
-                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.grade', 'Grade')}</th>
-                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.year', 'Year')}</th>
-                        <th className="text-end" style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.hours', 'Hours')}</th>
+                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.grade', 'Grade')}</th>
+                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.year', 'Year')}</th>
+                        <th style={{backgroundColor: '#5C66D0', color: '#fff'}}>{tr('hdr.hours', 'Hours')}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -129,9 +129,9 @@ export default class QAReport extends Component {
                                 <tr>
                                     <td>{item.full_name}</td>
                                     <td>{item.course_name}</td>
-                                    <td className="text-end">{formatGrade(item.final_grade)}</td>
-                                    <td className="text-end">{item.year}</td>
-                                    <td className="text-end">{item.credit_hours}</td>
+                                    <td>{formatGrade(item.final_grade)}</td>
+                                    <td>{item.year}</td>
+                                    <td>{item.credit_hours}</td>
                                 </tr>
                             </>
                         )

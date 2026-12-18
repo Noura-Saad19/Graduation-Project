@@ -1,0 +1,75 @@
+/* The GPA chart: the trend line above the plot and the full-scale strip below
+   it. */
+
+.chart-trend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    margin: 0.25rem 1.5rem 0.35rem;
+    padding: 0.55rem 0.85rem;
+    background: #f6f7fd;
+    border: 1px solid #e6e8f5;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    color: #2f3450;
+}
+
+.chart-trend__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5c66d0;
+}
+
+.chart-trend__value {
+    font-weight: 600;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.chart-trend__note {
+    color: #6d7288;
+}
+
+.chart-inset {
+    margin: 0 1.5rem 0.5rem;
+    padding-top: 0.35rem;
+    border-top: 1px dashed #e2e4ef;
+}
+
+.chart-inset__caption {
+    margin: 0;
+    font-size: 0.76rem;
+    color: #6d7288;
+}
+
+.chart-tooltip {
+    background: #fff;
+    border: 1px solid #e2e4ef;
+    border-radius: 8px;
+    padding: 0.5rem 0.7rem;
+    box-shadow: 0 6px 18px rgba(18, 18, 30, 0.12);
+    font-size: 0.85rem;
+    color: #2f3450;
+}
+
+.chart-tooltip__title {
+    margin: 0 0 0.35rem;
+    font-weight: 700;
+    color: #12121e;
+}
+
+.chart-tooltip__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.1rem 0;
+}
+
+.chart-tooltip__row strong {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+}

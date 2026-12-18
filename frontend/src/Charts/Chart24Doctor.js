@@ -18,6 +18,7 @@ import {Reports} from "../pages/Reports";
 import TechnicalTeam from "../pages/TechnicalTeam";
 import Chart24Doctor2 from "./Chart24Doctor2";
 import DoctorReport from "../Reports/DoctorReport";
+import CoursePicker from '../components/CoursePicker';
 
 export default class Chart24Doctor extends Component {
     //
@@ -163,28 +164,11 @@ export default class Chart24Doctor extends Component {
                     <div className="row ">
                         <div className="col-md-4">
 
-                            <Table className="courseName w-75 me-2" striped bordered hover responsive="sm">
-                                <thead>
-                                <tr style={{
-                                    backgroundColor: '#5C66D0', textAlign: "center"
-                                }}>
-                                    <th>Courses</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {courses.map((course) => (
-                                    <tr key={course.course_name}>
-                                        <td>
-                                            <a name="course"
-                                               onClick={this.handleClick.bind(this, course.course_name)}
-                                            >
-                                                {course.course_name}
-                                            </a>
-                                        </td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </Table>
+                            <CoursePicker
+                            courses={courses}
+                            value={this.state.course}
+                            onPick={(name) => this.handleClick(name)}
+                        />
 
 
                         </div>

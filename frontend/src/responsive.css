@@ -26,21 +26,10 @@ svg {
 @media screen and (max-width: 900px) {
     .container,
     .container1 {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
+        margin-inline: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-
-    .page-intro,
-    .report-cards,
-    .about-page,
-    .doctor-home__card,
-    .doctor-home__notice {
-        margin-left: 1rem !important;
-        margin-right: 1rem !important;
+        padding-inline: 1rem;
     }
 
     .dashboard-page {
@@ -153,7 +142,7 @@ svg {
     .col-sm-12 .table-responsive-md table:has(thead th:nth-child(3)) th:first-child,
     .col-sm-12 .table-responsive-md table:has(thead th:nth-child(3)) td:first-child {
         position: sticky;
-        left: 0;
+        inset-inline-start: 0;
         z-index: 2;
         background: #fff;
     }
@@ -188,14 +177,16 @@ svg {
     nav:not(.sidebar__nav) {
         height: auto !important;
         min-height: 64px;
-        padding: 0.5rem 0.75rem 0.5rem 4rem !important;
-        flex-wrap: wrap;
+        /* The bar owns its own offsets in logical properties, in both
+           directions. This rule used to set a physical left padding here, which
+           in Arabic pushed the bar's content the wrong way and put the
+           sign-out control in the middle of it. */
+        padding-block: 0.5rem !important;
         gap: 0.25rem 0.5rem;
     }
 
     nav:not(.sidebar__nav) > div {
-        flex-wrap: wrap;
-        margin-right: 0 !important;
+        margin-inline-end: 0 !important;
     }
 
     nav:not(.sidebar__nav) a {
@@ -338,8 +329,7 @@ svg {
 
     .doctor-home__card,
     .doctor-home__notice {
-        margin-left: 270px;
-        margin-right: 1.25rem;
+        margin-inline: 0;
     }
 
     .page-intro {

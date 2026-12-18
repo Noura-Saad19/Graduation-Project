@@ -5,7 +5,9 @@
     overflow-x: hidden;
     position: fixed;
     top: 0;
-    left: 0;
+    /* inset-inline-start is the left edge in English and the right edge in
+       Arabic, so the sidebar mirrors without a second rule. */
+    inset-inline-start: 0;
     bottom: 0;
     width: 250px;
     height: 100dvh;
@@ -56,8 +58,7 @@
     box-sizing: border-box;
     /* The stylesheet that ships in public/profileStyle/ sets a left padding on
        every nav for the old horizontal menu; the sidebar has to win that one. */
-    padding-left: 0.6rem !important;
-    padding-right: 0.6rem !important;
+    padding-inline: 0.6rem !important;
 }
 
 .sidebar__link {
@@ -74,7 +75,7 @@
     text-decoration: none;
     font-size: 0.95rem;
     line-height: 1.2;
-    border-left: 3px solid transparent;
+    border-inline-start: 3px solid transparent;
 }
 
 .sidebar__link:hover {
@@ -85,7 +86,7 @@
 .sidebar__link--active {
     background: #24263a;
     color: #fff;
-    border-left-color: #5c66d0;
+    border-inline-start-color: #5c66d0;
 }
 
 .sidebar__icon {
@@ -104,6 +105,17 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+}
+
+.sidebar__lang {
+    display: none;
+}
+
+@media screen and (max-width: 900px) {
+    .sidebar__lang {
+        display: block;
+        margin-bottom: 0.35rem;
+    }
 }
 
 .sidebar__role {
@@ -131,7 +143,7 @@
     display: none;
     position: fixed;
     top: 12px;
-    left: 12px;
+    inset-inline-start: 12px;
     z-index: 30;
     width: 42px;
     height: 42px;
