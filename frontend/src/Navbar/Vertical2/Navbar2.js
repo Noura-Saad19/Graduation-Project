@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import * as FaIcons from 'react-icons/fa';
 import {homeForRole, roleLabel, roleOf} from '../../roles';
@@ -21,6 +21,14 @@ export default function Navbar2() {
     const location = useLocation();
     const {t} = useI18n();
     const role = localStorage.getItem('role');
+
+    // An open drawer owns the screen: the page behind it must not scroll, or a
+    // phone shows the page's scrollbar beside the menu's. The class goes on the
+    // root element, because the document is what scrolls, not the body.
+    useEffect(() => {
+        document.documentElement.classList.toggle('sidebar-open', open);
+        return () => document.documentElement.classList.remove('sidebar-open');
+    }, [open]);
 
     // `roles` is optional: a link without it is for everyone. The import is for
     // the two offices that keep the sheet, so it is the one entry a doctor does

@@ -2,7 +2,12 @@
    width. Under 900px it slides in over the page behind a scrim. */
 
 .sidebar {
-    overflow-x: hidden;
+    /* hidden on both axes, not just x: overflow-x: hidden also makes the panel a
+       scroll container, so on a short window the panel grew a scrollbar of its
+       own beside the menu's, in the operating system's light colours on a dark
+       panel. The menu is the one thing that scrolls; the brand and the foot stay
+       where they are. */
+    overflow: hidden;
     position: fixed;
     top: 0;
     /* inset-inline-start is the left edge in English and the right edge in
@@ -52,8 +57,18 @@
 .sidebar .sidebar__nav {
     display: block;
     padding: 0.9rem 0.6rem;
+    /* auto, so the bar is there only when the menu is longer than the panel,
+       and contain, so reaching the end of the menu does not start scrolling the
+       page behind it. */
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior: contain;
+    /* Firefox: a thin bar, a thumb that shows against the dark panel, no track
+       of its own. Chrome, Edge and Safari read the rules below instead; a
+       browser that reads neither - an older Safari - keeps its own overlay
+       scrollbar, which is thin and hides itself, so it degrades sanely. */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
     width: 100%;
     box-sizing: border-box;
     /* The stylesheet that ships in public/profileStyle/ sets a left padding on
@@ -172,6 +187,25 @@
     cursor: pointer;
 }
 
+/* The menu's own bar, in the panel's colours: a six-pixel track that is the
+   panel, and a rounded thumb that is visible without being a stripe. */
+.sidebar .sidebar__nav::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar .sidebar__nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar .sidebar__nav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.26);
+    border-radius: 999px;
+}
+
+.sidebar .sidebar__nav::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.45);
+}
+
 @media screen and (max-width: 900px) {
     .sidebar-toggle {
         display: inline-flex;
@@ -185,6 +219,15 @@
     .sidebar--open {
         transform: translateX(0);
         box-shadow: 0 0 28px rgba(0, 0, 0, 0.4);
+    }
+}
+
+/* While the drawer is open the page behind it does not scroll: the only bar on
+   the screen is the menu's own. A phone draws scrollbars over the content, so
+   taking the page's away moves nothing. */
+@media screen and (max-width: 900px) {
+    html.sidebar-open {
+        overflow: hidden;
     }
 }
 
