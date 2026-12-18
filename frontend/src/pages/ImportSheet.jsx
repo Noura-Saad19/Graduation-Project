@@ -68,7 +68,10 @@ export default function ImportSheet() {
             setDone(response.data.batch);
             setBatch(null);
         } catch (e) {
-            setError(t('import.error.write', 'The rows were not written. The server refused the batch and nothing was changed.'));
+            const status = e.response && e.response.status;
+            setError(status === 409
+                ? t('import.error.already', 'This batch has already been written, so there is nothing to write again. Check the sheet again if you have more rows to add.')
+                : t('import.error.write', 'The rows were not written and nothing was changed. The checked sheet is still here, so press the button again: there is no need to upload it a second time.'));
         } finally {
             setCommitting(false);
         }

@@ -20,6 +20,20 @@ class ImportBatch extends Model
         'file_name', 'status', 'rows_total', 'rows_accepted', 'rows_rejected', 'created_by',
     ];
 
+    /**
+     * Whether this batch may still be written.
+     *
+     * A commit is one transaction: when it throws, nothing was written and the
+     * batch is marked failed so the last attempt is on the record. That batch is
+     * still committable - the rows it was going to write are still there, and
+     * making the reader upload the same sheet again to retry a write that never
+     * happened is what this prevents. Only a batch that was written is closed.
+     */
+    public function canBeCommitted(): bool
+    {
+        return in_array($this->status, [self::PREVIEWED, self::FAILED], true);
+    }
+
     public function rows()
     {
         return $this->hasMany(ImportRow::class, 'batch_id');

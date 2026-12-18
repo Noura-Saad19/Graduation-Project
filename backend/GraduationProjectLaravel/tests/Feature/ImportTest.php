@@ -9,6 +9,7 @@ use App\Models\ImportBatch;
 use App\Models\ImportRow;
 use App\Models\StudentFactTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Tests\TestCase;
@@ -20,6 +21,17 @@ use Tests\TestCase;
 class ImportTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // A relative URL in a test is resolved against the application root, and
+        // the deployed .env names the app's own subdirectory in APP_URL (/fpaus).
+        // The routes themselves are registered from the root, so the root is
+        // forced here and a test can ask for /api/... and mean it.
+        URL::forceRootUrl('http://localhost');
+    }
 
     private function sheet(array $rows): string
     {
@@ -203,5 +215,88 @@ class ImportTest extends TestCase
         $this->assertSame(3, (int) StudentFactTable::where('student_id', 20210482)->value('department_code'));
         $this->assertSame(3, (int) StudentFactTable::where('student_id', 20210483)->value('department_code'));
         $this->assertSame(4, (int) StudentFactTable::where('student_id', 20210484)->value('department_code'));
+    }
+
+    /**
+     * The sheet is imported twice in the life of a term: once, and then again
+     * when a late result comes in. The second time every row already exists, and
+     * that is the path that failed in production - the table has no id column,
+     * so Eloquent's updateOrCreate wrote "where id is null" and MySQL refused the
+     * whole transaction, leaving the batch failed and the reader with nothing.
+     */
+    public function test_a_row_already_in_the_warehouse_is_corrected_and_the_batch_commits()
+    {
+        $this->fixture();
+
+        $first = $this->sheet([
+            ['20210471', 'Noura Saad', 'Databases', 'doctor@example.test', '', '4', 'MCQ', 'medium', 2023, 9, 30, 40, 0.62],
+        ]);
+        $import = new StudentFactImport($first, 'sheet.xlsx');
+        $import->commit($import->record(ImportBatch::PREVIEWED, $import->plan(), null));
+
+        $this->assertSame(1, StudentFactTable::count());
+
+        // The same student, course and term, with the final mark corrected.
+        $second = $this->sheet([
+            ['20210471', 'Noura Saad', 'Databases', 'doctor@example.test', '', '4', 'MCQ', 'medium', 2023, 9, 30, 45, 0.62],
+        ]);
+        $again = new StudentFactImport($second, 'sheet.xlsx');
+        $batch = $again->record(ImportBatch::PREVIEWED, $again->plan(), null);
+        $again->commit($batch);
+
+        $this->assertSame(1, StudentFactTable::count(), 'the row is corrected, not duplicated');
+        $this->assertSame(45.0, (float) StudentFactTable::first()->final_work);
+        $this->assertSame(ImportBatch::COMMITTED, $batch->fresh()->status);
+    }
+
+    /**
+     * A write that threw wrote nothing: the transaction rolled back. The batch is
+     * marked failed so the attempt is on the record, but the rows it was going to
+     * write are still there, so it can be written again without uploading the
+     * sheet a second time.
+     */
+    public function test_a_batch_that_failed_to_write_can_be_committed_again()
+    {
+        $this->fixture();
+        $this->actingAs(Doctor::forceCreate([
+            'name' => 'QA', 'email' => 'qa@example.test', 'role' => 'qa',
+        ]), 'doctor');
+
+        $path = $this->sheet([
+            ['20210471', 'Noura Saad', 'Databases', 'doctor@example.test', '', '4', 'MCQ', 'medium', 2023, 9, 30, 40, 0.62],
+        ]);
+        $import = new StudentFactImport($path, 'sheet.xlsx');
+        $batch = $import->record(ImportBatch::PREVIEWED, $import->plan(), null);
+
+        // What the last attempt left behind.
+        $batch->update(['status' => ImportBatch::FAILED]);
+
+        $response = $this->postJson('/api/Imports/' . $batch->id . '/commit');
+
+        $response->assertStatus(200);
+        $this->assertSame(ImportBatch::COMMITTED, $batch->fresh()->status);
+        $this->assertSame(1, StudentFactTable::count());
+    }
+
+    /** A batch that was written is closed, and the answer says why. */
+    public function test_a_written_batch_is_refused_and_says_so()
+    {
+        $this->fixture();
+        $this->actingAs(Doctor::forceCreate([
+            'name' => 'QA', 'email' => 'qa@example.test', 'role' => 'qa',
+        ]), 'doctor');
+
+        $path = $this->sheet([
+            ['20210471', 'Noura Saad', 'Databases', 'doctor@example.test', '', '4', 'MCQ', 'medium', 2023, 9, 30, 40, 0.62],
+        ]);
+        $import = new StudentFactImport($path, 'sheet.xlsx');
+        $batch = $import->record(ImportBatch::PREVIEWED, $import->plan(), null);
+
+        $this->postJson('/api/Imports/' . $batch->id . '/commit')->assertStatus(200);
+
+        $second = $this->postJson('/api/Imports/' . $batch->id . '/commit');
+        $second->assertStatus(409);
+        $this->assertSame('This batch has already been written.', $second->json('message'));
+        $this->assertSame(1, StudentFactTable::count());
     }
 }
