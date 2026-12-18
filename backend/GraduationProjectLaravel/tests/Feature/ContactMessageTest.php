@@ -45,6 +45,7 @@ class ContactMessageTest extends TestCase
         $this->postJson('/api/contact', [
             'name' => 'Noura Saad',
             'email' => 'noura@example.test',
+            'subject' => 'A question',
             'message' => 'Hello',
         ])->assertOk();
 
