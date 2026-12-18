@@ -127,3 +127,153 @@ table td {
 .fp-select__single-value {
     white-space: nowrap;
 }
+
+/* ---- the gap between a control and the content it filters ------------------
+   One value, used everywhere: a filter row, a picker or a card is followed by
+   the same space, so the table under a picker never sits against it. */
+:root {
+    --block-gap: 1.5rem;
+}
+
+.early-controls,
+.pivot-controls,
+.difficulty-controls,
+.report-controls,
+.board-controls,
+.course-picker,
+.doctor-home__select,
+.fp-select--filter {
+    margin-block-end: var(--block-gap);
+}
+
+/* A card, a callout or an intro is followed by the same gap as a control. */
+.page-intro,
+.early-rule,
+.difficulty-close,
+.pivot-caption,
+.pivot-note,
+.difficulty-note,
+.early-counts {
+    margin-block-end: var(--block-gap);
+}
+
+/* The last row sits inside the frame rather than against its edge. */
+.early-frame tbody tr:last-child th,
+.early-frame tbody tr:last-child td,
+.difficulty-frame tbody tr:last-child th,
+.difficulty-frame tbody tr:last-child td,
+.pivot-frame tbody tr:last-child th,
+.pivot-frame tbody tr:last-child td {
+    border-block-end: 0;
+}
+
+/* ---- tables that have to fit a phone --------------------------------------
+   Six columns of short numbers fit a 375px screen: the padding comes down, the
+   numeric type comes down a step, and the label column truncates rather than
+   pushing the figures off the edge. Its full text is in the cell's title. */
+@media (max-width: 640px) {
+    .table th,
+    .table td,
+    .early-table th,
+    .early-table td,
+    .difficulty-table th,
+    .difficulty-table td,
+    .pivot-table th,
+    .pivot-table td {
+        padding: 0.42rem 0.34rem;
+    }
+
+    .early-table,
+    .difficulty-table,
+    .pivot-table {
+        font-size: 0.8rem;
+        min-width: 0;
+    }
+
+    .early-table thead th,
+    .difficulty-table thead th {
+        font-size: 0.74rem;
+        white-space: normal;
+    }
+
+    .difficulty-label {
+        max-width: 6.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* The bar inside the average-mark cell is what pushed this table past the
+       screen; the figure beside it is the thing being compared. */
+    .difficulty-bar {
+        display: none;
+    }
+
+    .difficulty-mark {
+        display: block;
+    }
+
+    .early-name {
+        max-width: 7rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 400px) {
+    .early-table,
+    .difficulty-table,
+    .pivot-table {
+        font-size: 0.72rem;
+    }
+
+    /* At this width the six columns are given a share of the frame instead of
+       their content: the headings wrap, the label cells truncate, and nothing
+       is pushed past the edge. */
+    .difficulty-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .difficulty-table thead th {
+        font-size: 0.68rem;
+        line-height: 1.25;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .difficulty-label {
+        max-width: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .early-table th,
+    .early-table td,
+    .difficulty-table th,
+    .difficulty-table td,
+    .pivot-table th,
+    .pivot-table td {
+        padding: 0.34rem 0.2rem;
+    }
+}
+
+/* ---- when a table genuinely cannot fit ------------------------------------
+   It scrolls inside its frame, and the frame shows a shadow at the edge that
+   has more content behind it, so a half-cut column reads as "there is more to
+   the side" rather than as a defect. The shadows are painted by the frame and
+   scroll with the content, so they disappear at the ends. */
+.table-scroll,
+.early-frame,
+.difficulty-frame,
+.pivot-frame {
+    background-image:
+        linear-gradient(to right, rgba(18, 18, 30, 0.18), rgba(18, 18, 30, 0)),
+        linear-gradient(to left, rgba(18, 18, 30, 0.18), rgba(18, 18, 30, 0));
+    background-position: left 0, right 0;
+    background-repeat: no-repeat;
+    background-size: 1.1rem 100%, 1.1rem 100%;
+    background-attachment: local, local;
+}

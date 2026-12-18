@@ -1,29 +1,79 @@
 import React, {useRef, useState} from "react";
 import API_BASE from '../api';
-import styled from "styled-components";
 import Navbar from "../Navbar/Horizontal/Navbar";
-import {Route, Routes} from "react-router-dom";
-import Home from "../pages/Home";
-import DoctorDashboard from "../Dashboards/DoctorDashboard";
-import About from "../pages/About";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
-import {Report1, Report2, Reports} from "../pages/Reports";
-import TechnicalTeam from "../pages/TechnicalTeam";
+import PageIntro from '../components/PageIntro';
+import {useI18n} from '../i18n';
+import './Contact.css';
 
-// The form posts to the API, which sends the message from the academy's own
-// mailbox. Nothing here needs a key: the address it goes to is a setting on the
-// server, not something a reader of this file can change.
+/**
+ * Writing to the unit.
+ *
+ * The page used to be a form pinned to the middle of the window with
+ * `position: absolute`, so on a phone it started part-way across the screen and
+ * ran off the edge, its labels were plain English with no required marks, and
+ * its button said "Send" in an Arabic page. It is the same shell as every other
+ * page now: the intro that says what the page is for, four labelled fields, the
+ * messages under the field they belong to, and one primary button that says what
+ * it is doing while it works.
+ *
+ * The form posts to the API, which sends the message from the academy's own
+ * mailbox. Nothing here needs a key: the address it goes to is a setting on the
+ * server, not something a reader of this file can change.
+ */
 const Contact = () => {
+    const {t} = useI18n();
     const form = useRef();
-    const [status, setStatus] = useState('');
+    const [status, setStatus] = useState(null);
     const [sending, setSending] = useState(false);
+    const [errors, setErrors] = useState({});
+
+    // The field is checked here before the call, so the reader is told under the
+    // field rather than by a sentence at the foot of the form.
+    const validate = () => {
+        const fields = new FormData(form.current);
+        const next = {};
+
+        if (!String(fields.get('user_name') || '').trim()) {
+            next.user_name = t('contact.err.name', 'Write your name so the reply has someone to address.');
+        }
+
+        const email = String(fields.get('user_email') || '').trim();
+
+        if (!email) {
+            next.user_email = t('contact.err.emailRequired', 'We need an address to reply to.');
+        } else if (!/^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(email)) {
+            next.user_email = t('contact.err.emailFormat', 'That does not look like an email address.');
+        }
+
+        if (!String(fields.get('subject') || '').trim()) {
+            next.subject = t('contact.err.subject', 'Write a subject so the message is filed under it.');
+        }
+
+        const message = String(fields.get('message') || '').trim();
+
+        if (!message) {
+            next.message = t('contact.err.message', 'Write a message and we will answer it.');
+        } else if (message.length > 2000) {
+            next.message = t('contact.err.messageLong', 'Keep the message under 2000 characters.');
+        }
+
+        setErrors(next);
+
+        return Object.keys(next).length === 0;
+    };
 
     const sendEmail = async (e) => {
         e.preventDefault();
 
+        setStatus(null);
+
+        if (!validate()) {
+            return;
+        }
+
         const fields = new FormData(form.current);
         setSending(true);
-        setStatus('');
 
         try {
             const response = await fetch(`${API_BASE}/api/contact`, {
@@ -32,6 +82,7 @@ const Contact = () => {
                 body: JSON.stringify({
                     name: fields.get('user_name'),
                     email: fields.get('user_email'),
+                    subject: fields.get('subject'),
                     message: fields.get('message'),
                 }),
             });
@@ -39,121 +90,146 @@ const Contact = () => {
             const payload = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                const firstError = payload.errors
-                    ? Object.values(payload.errors)[0][0]
-                    : payload.message;
-                setStatus(firstError || 'The message could not be sent.');
+                // A field the API refuses is shown under that field; anything
+                // else is one sentence at the foot of the form.
+                if (payload.errors) {
+                    const under = {};
+
+                    if (payload.errors.name) under.user_name = t('contact.err.name', 'Write your name so the reply has someone to address.');
+                    if (payload.errors.email) under.user_email = t('contact.err.emailFormat', 'That does not look like an email address.');
+                    if (payload.errors.subject) under.subject = t('contact.err.subject', 'Write a subject so the message is filed under it.');
+                    if (payload.errors.message) under.message = t('contact.err.message', 'Write a message and we will answer it.');
+
+                    setErrors(under);
+                } else {
+                    setStatus({
+                        kind: 'error',
+                        text: payload.message || t('contact.err.send', 'The message could not be sent. Check your connection and try again.'),
+                    });
+                }
             } else {
-                setStatus(payload.message || 'Thank you - your message is on its way.');
+                setStatus({kind: 'ok', text: t('contact.sent', 'Thank you - your message is on its way.')});
+                setErrors({});
                 form.current.reset();
             }
         } catch (error) {
-            setStatus('The message could not be sent. Check your connection and try again.');
+            setStatus({
+                kind: 'error',
+                text: t('contact.err.send', 'The message could not be sent. Check your connection and try again.'),
+            });
         } finally {
             setSending(false);
         }
     };
 
     return (
-
         <React.Fragment>
             <Navbar/>
-            <Routes>
-                <Route path='/sendEmail' element={< Home/>}/>
-                <Route path='/Dashboards/DoctorDashboard' element={< DoctorDashboard/>}/>
-                <Route path='/about' element={< About/>}/>
-            </Routes>
-            <StyledContactForm>
 
-                <form ref={form} onSubmit={sendEmail}>
-                    <label>Name</label>
-                    <input type="text" name="user_name"/>
-                    <label>Email</label>
-                    <input type="email" name="user_email"/>
-                    <label>Message</label>
-                    <textarea name="message"/>
-                    <input type="submit" value={sending ? 'Sending...' : 'Send'} disabled={sending}/>
-                    {status && <p className="contact-status" role="status">{status}</p>}
+            <main className="page-shell contact-page">
+                <PageIntro
+                    title={t('contact.title', 'Contact us')}
+                    summary={t('contact.summary', "Write to the unit that keeps the faculty's teaching records. Your message reaches the unit's own mailbox, and the reply goes to the address you write here.")}
+                    columns={[
+                        [t('contact.col1', 'Your name'), t('contact.col1Body', 'So the reply has someone to address.')],
+                        [t('contact.col2', 'Your email'), t('contact.col2Body', 'Where the answer is sent. Use an address you actually read.')],
+                        [t('contact.col3', 'Subject'), t('contact.col3Body', 'One line on what the message is about, so it is filed under it.')],
+                        [t('contact.col4', 'Message'), t('contact.col4Body', 'The question or the fault in your own words. The course, the report and the term help us answer it.')],
+                    ]}
+                    takeaway={t('contact.takeaway', 'A message that names the course, the report and the term can be answered in one reply; one that does not usually needs a second.')}
+                />
+
+                <form className="contact-form" ref={form} onSubmit={sendEmail} noValidate>
+                    <div className="contact-field">
+                        <label className="contact-label contact-label--required" htmlFor="contact-name">
+                            {t('contact.name', 'Name')}
+                        </label>
+                        <input
+                            id="contact-name"
+                            className={errors.user_name ? 'contact-input contact-input--invalid' : 'contact-input'}
+                            type="text"
+                            name="user_name"
+                            autoComplete="name"
+                            placeholder={t('contact.namePlaceholder', 'Your full name')}
+                            aria-invalid={errors.user_name ? 'true' : 'false'}
+                            aria-describedby={errors.user_name ? 'contact-name-error' : undefined}
+                        />
+                        {errors.user_name && (
+                            <p className="contact-field-error" id="contact-name-error" role="alert">{errors.user_name}</p>
+                        )}
+                    </div>
+
+                    <div className="contact-field">
+                        <label className="contact-label contact-label--required" htmlFor="contact-email">
+                            {t('contact.email', 'Email')}
+                        </label>
+                        <input
+                            id="contact-email"
+                            className={errors.user_email ? 'contact-input contact-input--invalid' : 'contact-input'}
+                            type="email"
+                            name="user_email"
+                            autoComplete="email"
+                            placeholder={t('contact.emailPlaceholder', 'you@fci-cu.edu.eg')}
+                            aria-invalid={errors.user_email ? 'true' : 'false'}
+                            aria-describedby={errors.user_email ? 'contact-email-error' : undefined}
+                        />
+                        {errors.user_email && (
+                            <p className="contact-field-error" id="contact-email-error" role="alert">{errors.user_email}</p>
+                        )}
+                    </div>
+
+                    <div className="contact-field">
+                        <label className="contact-label contact-label--required" htmlFor="contact-subject">
+                            {t('contact.subject', 'Subject')}
+                        </label>
+                        <input
+                            id="contact-subject"
+                            className={errors.subject ? 'contact-input contact-input--invalid' : 'contact-input'}
+                            type="text"
+                            name="subject"
+                            placeholder={t('contact.subjectPlaceholder', 'What the message is about')}
+                            aria-invalid={errors.subject ? 'true' : 'false'}
+                            aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                        />
+                        {errors.subject && (
+                            <p className="contact-field-error" id="contact-subject-error" role="alert">{errors.subject}</p>
+                        )}
+                    </div>
+
+                    <div className="contact-field">
+                        <label className="contact-label contact-label--required" htmlFor="contact-message">
+                            {t('contact.message', 'Message')}
+                        </label>
+                        <textarea
+                            id="contact-message"
+                            className={errors.message ? 'contact-input contact-textarea contact-input--invalid' : 'contact-input contact-textarea'}
+                            name="message"
+                            rows={6}
+                            placeholder={t('contact.messagePlaceholder', 'Write your message here')}
+                            aria-invalid={errors.message ? 'true' : 'false'}
+                            aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                        />
+                        {errors.message && (
+                            <p className="contact-field-error" id="contact-message-error" role="alert">{errors.message}</p>
+                        )}
+                    </div>
+
+                    <button type="submit" className="contact-submit" disabled={sending}>
+                        {sending ? t('contact.sending', 'Sending...') : t('contact.send', 'Send')}
+                    </button>
+
+                    {status && (
+                        <p className={status.kind === 'ok' ? 'contact-status contact-status--ok' : 'contact-status contact-status--error'}
+                           role="status">
+                            {status.text}
+                        </p>
+                    )}
                 </form>
+            </main>
 
-
-            </StyledContactForm>
             <Navbar2/>
-            <Routes>
-                <Route path='/Reports' exact component={< Reports/>}/>
-                {/*<Route path='/Reports/Report1' exact component={< Report1/>}/>*/}
-                {/*<Route path='/Reports/Report2' exact component={< Report2/>}/>*/}
-                <Route path='/TechnicalTeam' exact component={< TechnicalTeam/>}/>
-            </Routes>
-
         </React.Fragment>
-
     );
 };
 
 export default Contact;
-
-// Styles
-const StyledContactForm = styled.div`
-  width: 400px;
-
-  .contact-status {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #1c4fd8;
-  }
-  
-  form {
-    display: flex;
-    align-content: flex-center
-    align-items: flex-start;
-    flex-direction: column;
-    width: 500px;
-    font-size: 16px;
-    position:absolute;
-    left:38%;
-    top:40%;
-    margin-left:-50px;
-    margin-top:-200px;
-
-    input {
-      width: 100%;
-      height: 35px;
-      padding: 7px;
-      outline: none;
-      border-radius: 5px;
-      border: 1px solid rgb(220, 220, 220);
-      &:focus {
-        border: 2px solid rgba(0, 206, 158, 1);
-      }
-    }
-
-    textarea {
-      max-width: 100%;
-      min-width: 100%;
-      width: 100%;
-      max-height: 100px;
-      min-height: 100px;
-      padding: 7px;
-      outline: none;
-      border-radius: 5px;
-      border: 1px solid rgb(220, 220, 220);
-
-      &:focus {
-        border: 2px solid rgba(0, 206, 158, 1);
-      }
-    }
-
-    label {
-      margin-top: 1rem;
-    }
-
-    input[type="submit"] {
-      margin-top: 2rem;
-      cursor: pointer;
-      background: #12121E;
-      color: white;
-      border: none;
-    }
-  }
-`;
