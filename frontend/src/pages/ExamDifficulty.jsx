@@ -100,8 +100,12 @@ export default function ExamDifficulty() {
                                 <tbody>
                                 {data.kinds.map((kind) => (
                                     <tr key={kind.exam_type + kind.exam_level}>
-                                        <th scope="row">{valueLabel(kind.exam_type)}</th>
-                                        <td>{valueLabel(kind.exam_level)}</td>
+                                        <th scope="row" className="difficulty-label" title={valueLabel(kind.exam_type)}>
+                                            {valueLabel(kind.exam_type)}
+                                        </th>
+                                        <td className="difficulty-label" title={valueLabel(kind.exam_level)}>
+                                            {valueLabel(kind.exam_level)}
+                                        </td>
                                         <td>
                                             <Figure value={kind.students.toLocaleString()}/>
                                             {kind.thin_evidence && (

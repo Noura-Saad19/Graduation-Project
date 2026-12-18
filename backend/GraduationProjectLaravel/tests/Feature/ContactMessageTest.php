@@ -24,6 +24,7 @@ class ContactMessageTest extends TestCase
         $this->postJson('/api/contact', [
             'name' => 'Noura Saad',
             'email' => 'noura@example.test',
+            'subject' => 'Evening web development course',
             'message' => 'Do you run the web development course in the evening?',
         ])->assertOk()->assertJson(['status' => 200]);
 
@@ -31,6 +32,7 @@ class ContactMessageTest extends TestCase
             return $mail->hasTo('academy@example.test')
                 && $mail->hasReplyTo('noura@example.test')
                 && $mail->senderName === 'Noura Saad'
+                && $mail->subjectLine === 'Evening web development course'
                 && $mail->bodyText === 'Do you run the web development course in the evening?';
         });
     }

@@ -22,6 +22,7 @@ class ContactMessageRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150'],
+            'subject' => ['required', 'string', 'max:150'],
             'message' => ['required', 'string', 'max:2000'],
         ];
     }
@@ -32,6 +33,8 @@ class ContactMessageRequest extends FormRequest
             'name.required' => 'Tell us your name so the reply has someone to address.',
             'email.required' => 'We need an address to reply to.',
             'email.email' => 'That does not look like an email address.',
+            'subject.required' => 'Write a subject so the message is filed under it.',
+            'subject.max' => 'Keep the subject under 150 characters.',
             'message.required' => 'Write a message and we will answer it.',
             'message.max' => 'Keep the message under 2000 characters.',
         ];
