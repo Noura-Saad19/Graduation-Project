@@ -57,7 +57,7 @@ export default function ExamDifficulty() {
                         [t('exam.col.students', 'Students'), t('exam.col.students.desc', 'How many student results the row is computed over.')],
                         [t('exam.col.average', 'Average mark'), t('exam.col.average.desc', 'Year work plus final work, averaged over those results, out of 100.')],
                         [t('exam.col.pass', 'Pass rate'), t('exam.col.pass.desc', 'The share of those results at or above the pass mark.')],
-                        [t('exam.col.against', 'Against the average'), t('exam.col.against.desc', 'How far this kind sits from the college average, in marks.')],
+                        [t('exam.col.against', 'Difference from the average'), t('exam.col.against.desc', "The gap between this kind's average and the college average, in marks: a positive value is above it, a negative one below.")],
                     ]}
                     takeaway={t('exam.takeaway', 'The warehouse holds marks per student per course, not per question, so this says which kinds of exam end in lower marks and cannot say which question caused it. A row with few students is marked, because a small group is not the college.')}
                 />
@@ -94,7 +94,7 @@ export default function ExamDifficulty() {
                                     <th>{tr('hdr.students', 'Students')}</th>
                                     <th>{t('exam.col.average', 'Average mark')}</th>
                                     <th>{t('exam.col.pass', 'Pass rate')}</th>
-                                    <th>{t('exam.col.against', 'Against the average')}</th>
+                                    <th>{t('exam.col.against', 'Difference from the average')}</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -131,7 +131,7 @@ export default function ExamDifficulty() {
                         </div>
 
                         <p className="difficulty-note">
-                            {t('exam.note', 'Sorted from the lowest average mark down, so the hardest kinds of exam are at the top. The bar is the average mark against 100, not against the other rows.')}
+                            {t('exam.note', 'Sorted from the lowest average mark down, so the hardest kinds of exam are at the top. The bar is the average mark against 100, not against the other rows. Difference from the average is this row\'s average minus the college average, in marks: positive is above it, negative below.')}
                         </p>
                     </React.Fragment>
                 )}
