@@ -44,9 +44,6 @@
   /*height: 100%;*/
   /*width: 100%;*/
 }
-.container{
-  margin-left: 20% !important;
-}
 .home2,
 .reports,
 .products {
@@ -184,29 +181,23 @@ h5
    a fixed 250px sidebar, which pushed content off the screen on anything
    narrower than a laptop. */
 @media screen and (min-width: 901px) {
-  /* Bootstrap gives .container a fixed max-width per breakpoint (1140px at xl).
-     Added to the 250px sidebar offset that is 1390px, which overflowed every
-     report page on a 1280px screen by 110px. Let it fill the space that is left
-     instead of using bootstrap's fixed width. */
-  .container {
-    margin-left: 250px !important;
-    width: calc(100% - 250px);
-    max-width: 100% !important;
+  /* The sidebar offset is owned by layout.css now: every page root gets it as
+     padding-inline-start. What is left here is the legacy column classes, which
+     were positioned with percentage left margins to clear the sidebar and no
+     longer need a margin at all. */
+  .col1,
+  .col11,
+  .col2,
+  .col22,
+  .courseName,
+  .col-one,
+  .col-two {
+    margin-inline-start: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
   }
 
-  /* The dashboards lay themselves out in .container1, which never got the
-     sidebar offset, so their cards started under the fixed 250px sidebar and
-     the titles were cut off. Offset it the same way .container is offset. */
-  .container1 {
-    margin-left: 250px !important;
-    width: calc(100% - 250px);
-    padding: 0 24px 24px;
-  }
-
-  /* .container1 is a flex row, so the dashboard's two .row blocks sat beside
-     each other and the second one ran off the right edge. Let it wrap, and give
-     each .row the full width so they stack - without turning .container1 into a
-     block, which would also stack the KPI columns of the charts inside it. */
   .container1 {
     flex-wrap: wrap;
   }
@@ -216,30 +207,10 @@ h5
     margin: 0 0 24px;
   }
 
-
-  .col1,
-  .col11,
-  .col2,
-  .col22,
-  .courseName,
-  .col-one,
-  .col-two {
-    margin-left: 0 !important;
-    width: auto !important;
-    height: auto !important;
-    padding: 0 !important;
-  }
-
   .chart3,
   .chart4 {
     width: 100% !important;
     height: auto !important;
-  }
-
-  /* The top bar is not inside the content column, so its logo sat behind the
-     sidebar and rendered as "AUS". */
-  nav:not(.nav-menu) {
-    padding-left: calc(250px + 0.5rem) !important;
   }
 }
 
@@ -336,18 +307,12 @@ h5
     }
 }
 
-/* The dashboard grid sits beside the fixed sidebar, which is 250px wide, rather
-   than under it: at 1280 the sidebar was covering the left of every card. */
-.dashboard-page {
-    padding-left: 250px;
-}
-
 /* The dashboards: one column of cards, each the full width of the page, so a
    chart gets the room it needs and the reader reads them top to bottom. These
    replace the old margins (40% and 75% of the page) that pushed each card out
    of line with the one above it. */
 .dashboard-page {
-  padding: 1.5rem 2rem 2.5rem max(280px, 20%);
+  padding-block: 0 2.5rem;
 }
 
 .dashboard-grid {
@@ -376,7 +341,7 @@ h5
 
 @media screen and (max-width: 900px) {
   .dashboard-page {
-    padding: 1rem;
+    padding-block: 1rem;
   }
 }
 

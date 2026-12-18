@@ -6,6 +6,7 @@ import PagedTable from "../components/PagedTable";
 import Navbar from "../Navbar/Horizontal/Navbar";
 import Navbar2 from "../Navbar/Vertical2/Navbar2";
 import {withI18n} from "../i18n";
+import SelectField from '../components/SelectField';
 
 // Who teaches at the faculty: the doctors and the teaching assistants, with the
 // department each of them belongs to and the role the doctors' degree gives them.
@@ -94,17 +95,18 @@ class TeachingBoard extends Component {
                                     value={this.state.search}
                                     onChange={e => this.setState({search: e.target.value})}
                                 />
-                                <select
-                                    className="form-select"
-                                    style={{maxWidth: '220px'}}
-                                    value={this.state.department}
-                                    onChange={e => this.setState({department: e.target.value})}
-                                >
-                                    <option value="">{t('teachingBoard.allDepartments', 'All departments')}</option>
-                                    {departments.map(name => (
-                                        <option key={name} value={name}>{name}</option>
-                                    ))}
-                                </select>
+                                <div style={{minWidth: '220px'}}>
+                                    <SelectField
+                                        inputId="board-department"
+                                        value={this.state.department}
+                                        options={[{value: '', label: t('teachingBoard.allDepartments', 'All departments')}].concat(
+                                            departments.map(name => ({value: name, label: name}))
+                                        )}
+                                        onChange={value => this.setState({department: value})}
+                                        ariaLabel={t('teachingBoard.allDepartments', 'All departments')}
+                                        isSearchable={false}
+                                    />
+                                </div>
                             </div>
 
                             <h5 className="mb-3">{t('teachingBoard.doctors', 'Doctors ({count})', {count: doctors.length})}</h5>
@@ -138,7 +140,7 @@ class TeachingBoard extends Component {
                                     <tr style={{backgroundColor: '#5C66D0'}}>
                                         <th>{t('common.name', 'Name')}</th>
                                         <th>{t('common.department', 'Department')}</th>
-                                        <th className="text-end">{t('teachingBoard.officeHours', 'Office hours')}</th>
+                                        <th>{t('teachingBoard.officeHours', 'Office hours')}</th>
                                         <th>{t('common.email', 'Email')}</th>
                                     </tr>
                                     </thead>
@@ -147,7 +149,7 @@ class TeachingBoard extends Component {
                                         <tr key={`ta-${item.id}`}>
                                             <td>{item.name}</td>
                                             <td>{item.Department || t('teachingBoard.notRecorded', 'Not recorded')}</td>
-                                            <td className="text-end">{item.office_hours}</td>
+                                            <td>{item.office_hours}</td>
                                             <td>{item.email}</td>
                                         </tr>
                                     ))}

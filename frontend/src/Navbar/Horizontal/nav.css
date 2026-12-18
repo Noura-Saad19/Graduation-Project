@@ -1,15 +1,109 @@
-.icons {
+/* The pieces of the top bar that are not styled-components: the brand, the
+   group of controls at the end of the bar, and the sign-out button. */
+
+.nav-brand {
+    padding-inline: 0 !important;
+    /* The zone each piece belongs to is named rather than left to document
+       order: on a phone the links are not shown, and an unnamed trailing
+       control would slide into the middle column behind them. */
+    grid-column: 1;
+    justify-self: start;
+    /* The brand never shrinks and never clips: it is the first thing in the bar
+       and the sidebar's edge is right beside it. */
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.nav-brand__logo {
+    display: block;
+    width: auto;
+    max-width: 132px;
+    height: 40px;
+    object-fit: contain;
+}
+
+/* The controls sit at the far end of the bar, in the order the reader expects
+   in their language: the language switch first, then the way out. The grid puts
+   them in the last column, so they are flush to the trailing edge in both
+   languages and do not move when the logo changes width. */
+.nav-actions {
     display: flex;
     align-items: center;
-    margin-right: 24px;
-    padding-right: 30px;
-    /* Third Nav */
-    /*justify-content: flex-end;*/
-    /*width: 100vw; */
-    @media screen and (max-width: 768px) {
-      display: none;
-  }
+    gap: 1rem;
+    grid-column: 3;
+    justify-self: end;
+    margin-inline-start: 0;
+    margin-inline-end: 0;
+    flex: 0 0 auto;
 }
-span+span {
-  margin-left: 30px;
+
+.nav-signout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    color: #3c3f5c;
+    text-decoration: none;
+}
+
+.nav-signout:hover {
+    background: #d7d9e6;
+    color: #12121e;
+}
+
+.nav-signout:focus-visible {
+    outline: 3px solid rgba(122, 131, 223, 0.55);
+    outline-offset: 2px;
+}
+
+@media screen and (max-width: 768px) {
+    .nav-brand__logo {
+        max-width: 104px;
+        height: 32px;
+    }
+}
+
+/* A narrow phone: the bar stays one row, with the logo small enough that the
+   switch and the way out still fit beside it. */
+/* The drawer's toggle sits at the start edge of the bar, so the brand keeps
+   clear of it with a margin of its own rather than depending on the bar's
+   padding, which the drawer rules also touch. */
+@media screen and (max-width: 900px) {
+    .nav-brand {
+        margin-inline-start: 2.9rem !important;
+    }
+}
+
+@media screen and (max-width: 560px) {
+    /* The switch moves into the drawer at this width, so the bar is one row. */
+    .nav-actions .lang-switch {
+        display: none;
+    }
+
+    .nav-brand__logo {
+        max-width: 84px;
+        height: 26px;
+    }
+
+    .nav-actions {
+        gap: 0.5rem;
+    }
+
+    .lang-switch__button {
+        padding-inline: 0.6rem;
+        font-size: 0.76rem;
+    }
+
+    .nav-signout {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+.nav-links {
+    grid-column: 2;
+    justify-self: start;
+    min-width: 0;
 }

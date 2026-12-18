@@ -19,7 +19,18 @@ const MESSAGES = {en: {}, ar};
 // component - the report pages are classes - can ask for a word without being
 // rewritten into a function component to reach the hook. The provider keeps it
 // current, and a language change re-renders the tree from the top anyway.
+// Read from the page itself, not from the provider's effect: a class component
+// that asks for a word during its first render would otherwise get English and
+// never be told the language changed, because it does not consume the context.
 let current = 'en';
+
+if (typeof window !== 'undefined') {
+    try {
+        current = window.localStorage.getItem('lang') === 'ar' ? 'ar' : 'en';
+    } catch (error) {
+        current = 'en';
+    }
+}
 
 export function translate(key, english, vars) {
     const table = MESSAGES[current] || {};
@@ -38,6 +49,10 @@ const LanguageContext = createContext({lang: 'en', dir: 'ltr', setLang: () => {}
 
 export function LanguageProvider({children}) {
     const [lang, setLang] = useState(() => (localStorage.getItem('lang') === 'ar' ? 'ar' : 'en'));
+
+    // Set before the children render, so anything that reads a word through
+    // translate() sees the language the page is in.
+    current = lang;
 
     useEffect(() => {
         current = lang;
@@ -66,7 +81,14 @@ export function LanguageProvider({children}) {
         t,
     }), [lang, t]);
 
-    return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+    // The key is the language: a class component that reads words through
+    // translate() does not consume the context, so switching language has to
+    // re-render the tree from the top for it to see the new one.
+    return (
+        <LanguageContext.Provider value={value}>
+            <React.Fragment key={lang}>{children}</React.Fragment>
+        </LanguageContext.Provider>
+    );
 }
 
 export function useI18n() {

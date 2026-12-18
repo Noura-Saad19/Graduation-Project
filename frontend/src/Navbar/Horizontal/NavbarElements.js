@@ -1,18 +1,40 @@
 import { NavLink as Link } from 'react-router-dom';
 import styled from 'styled-components';
 
+/* The top bar.
+ *
+ * It used to clear the sidebar by measuring its own padding from the full
+ * window, which put the logo underneath the sidebar in one direction and a
+ * screen's width away from it in the other. The offset is a logical padding now:
+ * the bar starts where the sidebar ends, in both languages. */
 export const Nav = styled.nav`
   background: #E5E5E5;
-  height: 80px;
-  display: flex;
-  justify-content: space-between;
-  padding: 0.5rem calc((100vw - 1000px) / 2);
-  /* The sidebar is fixed over the left 250px of the page, and this bar was
-     measuring its own padding from the full viewport, so the logo started
-     underneath the sidebar and came out clipped. Measure the width that is
-     left once the sidebar has taken its share. */
-  padding-left: max(1rem, calc(250px + (100vw - 1250px) / 2));
+  min-height: 72px;
+  /* Three zones, in the order the reader's language puts them: the brand at the
+     start, the links beside it, and the controls pinned to the far edge. A grid
+     with a flexible middle column keeps the trailing control at the inline-end
+     at every width, whatever the logo or the links measure, instead of letting
+     it follow the brand across the bar. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  padding-block: 0.5rem;
+  padding-inline-start: calc(var(--sidebar-width, 250px) + 1.5rem);
+  padding-inline-end: 1.25rem;
   z-index: 10;
+
+  @media screen and (max-width: 900px) {
+    padding-inline-start: 4.25rem;
+    padding-inline-end: 0.75rem;
+    column-gap: 0.5rem;
+  }
+
+  @media screen and (max-width: 560px) {
+    padding-inline-start: 4.4rem;
+    padding-inline-end: 0.5rem;
+    column-gap: 0.35rem;
+  }
 `;
 
 export const NavLink = styled(Link)`
@@ -20,23 +42,23 @@ export const NavLink = styled(Link)`
   display: flex;
   align-items: center;
   text-decoration: none;
-  padding: 0 1rem;
+  padding-inline: 0.85rem;
   height: 100%;
+  font-weight: 500;
   cursor: pointer;
   &.active {
     color: #15cdfc;
+  }
+  &:hover {
+    color: #5c66d0;
   }
 `;
 
 export const NavMenu = styled.div`
   display: flex;
   align-items: center;
-  margin-right: -24px;
-  /* Second Nav */
-  /* margin-right: 24px; */
-  /* Third Nav */
-  /* width: 100vw;
-  white-space: nowrap; */
+  gap: 0.25rem;
+
   @media screen and (max-width: 768px) {
     display: none;
   }
@@ -45,13 +67,6 @@ export const NavMenu = styled.div`
 export const NavBtn = styled.nav`
   display: flex;
   align-items: center;
-  margin-right: 24px;
-  /* Third Nav */
-  /* justify-content: flex-end;
-  width: 100vw; */
-  @media screen and (max-width: 768px) {
-    display: none;
-  }
 `;
 
 export const NavBtnLink = styled(Link)`
@@ -64,8 +79,6 @@ export const NavBtnLink = styled(Link)`
   cursor: pointer;
   transition: all 0.2s ease-in-out;
   text-decoration: none;
-  /* Second Nav */
-  margin-left: 24px;
   &:hover {
     transition: all 0.2s ease-in-out;
     background: #fff;

@@ -7,6 +7,7 @@ import PageIntro from '../components/PageIntro';
 import {useI18n} from '../i18n';
 import './ExamDifficulty.css';
 import {translate as tr} from '../i18n';
+import Figure from '../components/Figure';
 
 /**
  * Which kinds of exam end in lower marks.
@@ -90,10 +91,10 @@ export default function ExamDifficulty() {
                                 <tr>
                                     <th>{t('exam.th.type', 'Exam type')}</th>
                                     <th>{t('exam.th.level', 'Level')}</th>
-                                    <th className="text-end">{tr('hdr.students', 'Students')}</th>
+                                    <th>{tr('hdr.students', 'Students')}</th>
                                     <th>{t('exam.col.average', 'Average mark')}</th>
-                                    <th className="text-end">{t('exam.col.pass', 'Pass rate')}</th>
-                                    <th className="text-end">{t('exam.col.against', 'Against the average')}</th>
+                                    <th>{t('exam.col.pass', 'Pass rate')}</th>
+                                    <th>{t('exam.col.against', 'Against the average')}</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -101,8 +102,8 @@ export default function ExamDifficulty() {
                                     <tr key={kind.exam_type + kind.exam_level}>
                                         <th scope="row">{valueLabel(kind.exam_type)}</th>
                                         <td>{valueLabel(kind.exam_level)}</td>
-                                        <td className="text-end">
-                                            {kind.students.toLocaleString()}
+                                        <td>
+                                            <Figure value={kind.students.toLocaleString()}/>
                                             {kind.thin_evidence && (
                                                 <span className="difficulty-thin" title={'Fewer than ' + data.thin_evidence_below + ' students: thin evidence'}>
                                                     thin
@@ -113,12 +114,11 @@ export default function ExamDifficulty() {
                                             <span className="difficulty-bar" aria-hidden="true">
                                                 <span style={{width: bar(kind.average_mark) + '%'}}/>
                                             </span>
-                                            <span className="difficulty-value">{kind.average_mark.toFixed(1)}</span>
+                                            <Figure value={kind.average_mark} decimals={1}/>
                                         </td>
-                                        <td className="text-end">{kind.pass_rate.toFixed(1)}%</td>
-                                        <td className="text-end">
-                                            {kind.against_the_average > 0 ? '+' : ''}
-                                            {kind.against_the_average.toFixed(1)}
+                                        <td><Figure value={kind.pass_rate} decimals={1} suffix="%"/></td>
+                                        <td>
+                                            <Figure value={kind.against_the_average} decimals={1}/>
                                         </td>
                                     </tr>
                                 ))}

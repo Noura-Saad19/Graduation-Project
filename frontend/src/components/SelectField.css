@@ -1,0 +1,97 @@
+/* The shared dropdown. react-select brings its own inline styles; these are the
+   few things it leaves to the page, written once so no two dropdowns differ. */
+
+.fp-select {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fp-select__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #5c66d0;
+}
+
+.fp-select .fp-select__control {
+    min-height: 44px;
+    border-color: #c9c9d6;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.fp-select .fp-select__control:hover {
+    border-color: #a9aec9;
+}
+
+.fp-select .fp-select__control--is-focused {
+    border-color: #5c66d0;
+    box-shadow: 0 0 0 3px rgba(122, 131, 223, 0.35);
+}
+
+.fp-select .fp-select__placeholder {
+    color: #7b8095;
+}
+
+.fp-select .fp-select__menu {
+    z-index: 40;
+    border-radius: 10px;
+    box-shadow: 0 18px 40px rgba(18, 18, 30, 0.22);
+    overflow: hidden;
+}
+
+/* The list scrolls inside the cap rather than running down the page. */
+.fp-select .fp-select__menu-list {
+    padding-block: 0.25rem;
+    overscroll-behavior: contain;
+}
+
+.fp-select .fp-select__option {
+    cursor: pointer;
+}
+
+.fp-select .fp-select__option--is-focused {
+    background: #eef0fb;
+}
+
+.fp-select .fp-select__option--is-selected {
+    background: #5c66d0;
+    color: #fff;
+}
+
+.fp-select .fp-select__indicator-separator {
+    background: #dcdce6;
+}
+
+/* In Arabic the chevron and the menu belong on the right edge, which is the
+   reading edge there, so the control's two groups are laid out from the left
+   and the indicators end up against it. */
+[dir="rtl"] .fp-select .fp-select__control {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .fp-select .fp-select__indicators {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .fp-select .fp-select__value-container {
+    text-align: right;
+}
+
+[dir="rtl"] .fp-select .fp-select__menu {
+    right: 0;
+    left: auto;
+    text-align: right;
+}
+
+[dir="rtl"] .fp-select .fp-select__single-value {
+    right: 2px;
+    left: auto;
+    text-align: right;
+}

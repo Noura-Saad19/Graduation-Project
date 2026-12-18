@@ -136,9 +136,9 @@ export default class YearReport extends Component {
                                 <tr style={{
                                     backgroundColor: '#5C66D0'}}>
                                     <th>{tr('hdr.course_name', 'Course Name')}</th>
-                                    <th className="text-end">{tr('hdr.student_performance', 'Student Performance')}</th>
-                                    <th className="text-end">Teacher Assistant Performance</th>
-                                    <th className="text-end">Doctor Performance</th>
+                                    <th>{tr('hdr.student_performance', 'Student Performance')}</th>
+                                    <th>Teacher Assistant Performance</th>
+                                    <th>Doctor Performance</th>
 
                                 </tr>
                                 </thead>
@@ -149,9 +149,9 @@ export default class YearReport extends Component {
                                         <React.Fragment key={item.course_name}>
                                             <tr>
                                                 <td>{item.course_name}</td>
-                                                <td className="text-end">{num(item.student_performance)}</td>
-                                                <td className="text-end">{num(item.ta_performance)}</td>
-                                                <td className="text-end">{num(item.dr_performance)}</td>
+                                                <td>{num(item.student_performance)}</td>
+                                                <td>{num(item.ta_performance)}</td>
+                                                <td>{num(item.dr_performance)}</td>
                                             </tr>
                                         </React.Fragment>
                                     )

@@ -95,8 +95,8 @@ export default class DeanReport extends Component {
                                 backgroundColor: '#5C66D0'}}>
                                 <th>{tr('hdr.course_name', 'Course Name')}</th>
                                 <th>{tr('hdr.doctor_name', 'Doctor Name')}</th>
-                                <th className="text-end">{tr('hdr.year', 'Year')}</th>
-                                <th className="text-end">Average Of Grades</th>
+                                <th>{tr('hdr.year', 'Year')}</th>
+                                <th>Average Of Grades</th>
 
                             </tr>
                             </thead>
@@ -108,8 +108,8 @@ export default class DeanReport extends Component {
                                         <tr>
                                             <td> {item.course_name}</td>
                                             <td>{item.doctor_name}</td>
-                                            <td className="text-end">{item.year}</td>
-                                            <td className="text-end">{isNaN(item.AverageOfGrades) ? item.AverageOfGrades : Number(item.AverageOfGrades).toFixed(2)}</td>
+                                            <td>{item.year}</td>
+                                            <td>{isNaN(item.AverageOfGrades) ? item.AverageOfGrades : Number(item.AverageOfGrades).toFixed(2)}</td>
                                         </tr>
                                     </>
                                 )

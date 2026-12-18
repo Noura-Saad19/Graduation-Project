@@ -5,8 +5,8 @@ import Chart1 from './Chart1';
 jest.mock('axios');
 jest.mock('recharts', () => ({
     ResponsiveContainer: ({children}) => <div>{children}</div>,
-    LineChart: ({data}) => <ol>{data.map(point => <li key={point.name}>{point.name}: {point.uv}</li>)}</ol>,
-    Line: () => null,
+    AreaChart: ({data}) => <ol>{data.map(point => <li key={point.name}>{point.name}: {point.uv}</li>)}</ol>,
+    Area: () => null,
     XAxis: () => null,
     YAxis: () => null,
     CartesianGrid: () => null,
