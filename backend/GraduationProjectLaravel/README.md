@@ -7,6 +7,45 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
 </p>
 
+## The demo, and the cleanup that keeps it
+
+`DEMO_MODE=true` turns the warehouse into a demo anyone can try: one account per
+role signs in from the sign-in page, and a visitor can add courses, edit rows and
+import their own data.
+
+**Nothing rebuilds the demo, so the copy is the definition of it.** The warehouse
+is imported with `php artisan warehouse:import`, not seeded, so there is no
+seeder to run again and no reset command. Instead:
+
+- `php artisan demo:baseline` records every row the demo is made of, with its key
+  and its contents, in the `demo_baseline` table. Run it once after the deploy,
+  when the demo looks the way it should.
+- `php artisan demo:clean` removes the rows that were not there when the copy was
+  recorded, writes the recorded values back over the rows a visitor changed, and
+  touches nothing else. It runs hourly when `DEMO_MODE` is on, in one
+  transaction, and it refuses without `DEMO_MODE` and without a copy, so it can
+  never decide that a real installation is all visitor rows.
+
+The keys are compared as strings, because this warehouse keys on doubles:
+compared as numbers, a visitor's course `101.5` would look like the demo's course
+`101` and survive. Tables keyed on something other than `id` say so in
+`DemoBaseline::TABLES` (`departments` keys on `code`).
+
+**Content added by hand is deleted by the next cleanup unless you record it.**
+The copy is the definition of what the demo is, so a course, a user or a row
+added after the copy was taken is, as far as `demo:clean` can tell, something a
+visitor left behind. The order matters: change the demo, then
+`php artisan demo:baseline --fresh`, then let the schedule carry on. The same
+warning applies to `--fresh` itself: it records whatever is in the database at
+that moment, so run it when the demo looks right.
+
+**Recovery.** There is no reset and no rebuild command here. If the copy itself
+goes wrong, or the demo has drifted past what the cleanup can repair, the way
+back is to import the warehouse again (`php artisan warehouse:import`) and then
+`php artisan demo:baseline --fresh`. That is worth a `demo:rebuild` command if
+the import is ever made repeatable against a live database; until then it is a
+manual, deliberate step.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
