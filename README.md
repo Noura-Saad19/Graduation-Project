@@ -101,23 +101,27 @@ Both screenshots are of the live demo, signed in as the quality office account.
 
 ## Demo accounts
 
-There are three roles and each has a button on the sign-in page. On the hosted
-demo all three are on. On a local install they appear only when the Laravel
-`.env` has `APP_ENV=local` and `LOCAL_DEMO_LOGIN=true`; with either missing the
-button is not offered and the route answers 404.
+There are three roles and each has a card on the sign-in page. Tapping a card
+signs that account in directly, so no password is needed. On the hosted demo all
+three cards are on; on a local install they appear only when the Laravel `.env`
+has `APP_ENV=local` and `LOCAL_DEMO_LOGIN=true` - with either missing the card is
+not offered and the route answers 404. The hosted build also has to be made with
+`REACT_APP_DEMO_LOGIN=true`, because the cards are switched on at build time.
 
-| Button | Signs in as | Address in the warehouse | How that account exists |
+| Card | Signs in as | Address in the warehouse | How that account exists |
 | --- | --- | --- | --- |
-| **Try QA demo** | the quality office | `qa.demo@fci-cu.edu.eg` | written by the migrations and kept in the QA role by `Roles::BY_EMAIL` after every import |
-| **Try dean demo** | the dean | `dean.demo@fci-cu.edu.eg` | the same way, in the dean role |
-| **Try doctor demo** | a doctor | the first row in `doctors` with the doctor role, so the address follows the import | the warehouse import |
+| **Quality office** | the quality office | `qa.demo@fci-cu.edu.eg` | written by the data generator and kept in the QA role by `Roles::BY_EMAIL` after every import |
+| **The dean** | the dean | `dean.demo@fci-cu.edu.eg` | the same way, in the dean role |
+| **A doctor** | a doctor | the first row in `doctors` with the doctor role, so the address follows the import | the warehouse import |
 
-None of the three has a password to type: the button signs the account in
-directly, which is why the table has no password column. To sign in by typing,
-take any doctor address from the `doctors` table and use **Forgot password?** —
+Typing instead of tapping: on the hosted demo the three accounts share the
+password `FPAUSDemo-2026`, case-sensitive. That password belongs to that demo's
+database, not to the repository: a fresh install creates the three accounts with
+no password, so there either use the cards or set a password on the row in
+`doctors` yourself. To sign in as any other doctor, use **Forgot password?** -
 the reset link is written to `backend/GraduationProjectLaravel/storage/logs/laravel.log`
-because the local `.env` sets `MAIL_MAILER=log`. The demo accounts cannot change
-or reset their own passwords.
+because the local `.env` sets `MAIL_MAILER=log`. The three demo accounts cannot
+change or reset their own passwords.
 
 ## Run locally (Windows / XAMPP)
 
