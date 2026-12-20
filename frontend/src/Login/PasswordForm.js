@@ -3,6 +3,8 @@ import {Link, useLocation} from 'react-router-dom';
 import axios from 'axios';
 import API_BASE, {ensureCsrfCookie} from '../api';
 import {translate as tr} from '../i18n';
+import './LoginForm.css';
+import fpauslogo from '../images/img-2.png';
 
 const titles = {
     forgot: ['password.title.forgot', 'Forgot password'],
@@ -82,53 +84,59 @@ export default function PasswordForm({mode}) {
     const showForm = !success && !missingToken && (mode !== 'change' || canChange === true);
 
     return (
-        <main className="container-fluid px-3 py-5">
-            <div className="card shadow-sm mx-auto" style={{maxWidth: '32rem'}}>
-                <div className="card-body p-4">
-                    <h1 className="h3 mb-3">{tr(titles[mode][0], titles[mode][1])}</h1>
-                    {mode === 'change' && canChange === null && !error && <p role="status">{tr('password.checking', 'Checking your account…')}</p>}
-                    {mode === 'change' && canChange === false && <p>{tr('password.demo', 'Demo accounts cannot change passwords.')}</p>}
-                    {missingToken && <p>{tr('password.openLink', 'Open the full reset link or')}{' '}
-                        <Link to="/forgot-password">{tr('password.requestNew', 'request a new link')}</Link>.</p>}
-                    {error && <p className="alert alert-danger" role="alert">{error}</p>}
-                    {success && <p className="alert alert-success" role="status">{success}</p>}
-                    {showForm && (
-                        <form onSubmit={submit} className="mb-3">
-                            {mode === 'forgot' && <div className="mb-3">
-                                <label className="form-label" htmlFor="reset-email">{tr('password.email', 'Account email')}</label>
-                                <input className="form-control" id="reset-email" type="email" autoComplete="username"
-                                       value={email} onChange={e => setEmail(e.target.value)} required />
-                            </div>}
-                            {mode === 'change' && <div className="mb-3">
-                                <label className="form-label" htmlFor="current-password">{tr('password.current', 'Current password')}</label>
-                                <input className="form-control" id="current-password" type="password" autoComplete="current-password"
-                                       value={current} onChange={e => setCurrent(e.target.value)} required />
-                            </div>}
-                            {mode !== 'forgot' && <>
-                                <div className="mb-3">
-                                    <label className="form-label" htmlFor="new-password">{tr('password.new', 'New password')}</label>
-                                    <input className="form-control" id="new-password" type="password" autoComplete="new-password"
-                                           minLength={12} maxLength={72} value={password} onChange={e => setPassword(e.target.value)}
-                                           aria-describedby="password-help" required />
-                                    <div className="form-text" id="password-help">{tr('password.help', 'Use at least 12 characters.')}</div>
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label" htmlFor="confirm-password">{tr('password.confirm', 'Confirm new password')}</label>
-                                    <input className="form-control" id="confirm-password" type="password" autoComplete="new-password"
-                                           value={confirmation} onChange={e => setConfirmation(e.target.value)} required />
-                                </div>
-                            </>}
-                            <button type="submit" className="btn btn-primary" disabled={busy}>
-                                {busy ? tr('password.wait', 'Please wait…')
-                                    : mode === 'forgot' ? tr('password.send', 'Send reset link') : tr('password.save', 'Save new password')}
-                            </button>
-                        </form>
-                    )}
-                    <Link to={mode === 'change' && !success ? '/showProfile' : '/'}>
-                        {mode === 'change' && !success ? tr('password.backProfile', 'Back to profile') : tr('password.backSignIn', 'Back to sign in')}
-                    </Link>
+        <div className="login-page">
+            <div className="form-container">
+                <div className="form-content-left">
+                    <img className="form-img" src={fpauslogo} alt="FPAUS" />
+                    <p className="form-content-left__caption">Faculty Performance Analysis Unit System</p>
+                </div>
+                <div className="form-content-right">
+                    <div className="form">
+                        <h1>{tr(titles[mode][0], titles[mode][1])}</h1>
+                            {mode === 'change' && canChange === null && !error && <p role="status">{tr('password.checking', 'Checking your account…')}</p>}
+                            {mode === 'change' && canChange === false && <p>{tr('password.demo', 'Demo accounts cannot change passwords.')}</p>}
+                            {missingToken && <p>{tr('password.openLink', 'Open the full reset link or')}{' '}
+                                <Link to="/forgot-password">{tr('password.requestNew', 'request a new link')}</Link>.</p>}
+                            {error && <p className="alert alert-danger" role="alert">{error}</p>}
+                            {success && <p className="alert alert-success" role="status">{success}</p>}
+                            {showForm && (
+                                <form onSubmit={submit} className="mb-3">
+                                    {mode === 'forgot' && <div className="mb-3">
+                                        <label className="form-label" htmlFor="reset-email">{tr('password.email', 'Account email')}</label>
+                                        <input className="form-control" id="reset-email" type="email" autoComplete="username"
+                                               value={email} onChange={e => setEmail(e.target.value)} required />
+                                    </div>}
+                                    {mode === 'change' && <div className="mb-3">
+                                        <label className="form-label" htmlFor="current-password">{tr('password.current', 'Current password')}</label>
+                                        <input className="form-control" id="current-password" type="password" autoComplete="current-password"
+                                               value={current} onChange={e => setCurrent(e.target.value)} required />
+                                    </div>}
+                                    {mode !== 'forgot' && <>
+                                        <div className="mb-3">
+                                            <label className="form-label" htmlFor="new-password">{tr('password.new', 'New password')}</label>
+                                            <input className="form-control" id="new-password" type="password" autoComplete="new-password"
+                                                   minLength={12} maxLength={72} value={password} onChange={e => setPassword(e.target.value)}
+                                                   aria-describedby="password-help" required />
+                                            <div className="form-text" id="password-help">{tr('password.help', 'Use at least 12 characters.')}</div>
+                                        </div>
+                                        <div className="mb-3">
+                                            <label className="form-label" htmlFor="confirm-password">{tr('password.confirm', 'Confirm new password')}</label>
+                                            <input className="form-control" id="confirm-password" type="password" autoComplete="new-password"
+                                                   value={confirmation} onChange={e => setConfirmation(e.target.value)} required />
+                                        </div>
+                                    </>}
+                                    <button type="submit" className="btn btn-primary" disabled={busy}>
+                                        {busy ? tr('password.wait', 'Please wait…')
+                                            : mode === 'forgot' ? tr('password.send', 'Send reset link') : tr('password.save', 'Save new password')}
+                                    </button>
+                                </form>
+                            )}
+                        <Link to={mode === 'change' && !success ? '/showProfile' : '/'}>
+                            {mode === 'change' && !success ? tr('password.backProfile', 'Back to profile') : tr('password.backSignIn', 'Back to sign in')}
+                        </Link>
+                    </div>
                 </div>
             </div>
-        </main>
+        </div>
     );
 }
