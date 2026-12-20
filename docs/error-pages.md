@@ -6,17 +6,17 @@ it two ways: through the React application, and straight at Laravel.
 ## The application's page
 
 `frontend/src/pages/NotFound.js` renders on the router's `*` route. Any client
-route the app does not know - `/fpaus/Dashboards/Nope`, or the build directory
-itself, `/fpaus/ui/` - gets this page inside the normal shell: the bar, the
-drawer, the language switch.
+route the app does not know - `/fpaus/Dashboards/Nope` - gets this page.
 
-It shows the number, one line saying what happened, one line saying what to do
-about it, and two actions:
+Who is reading decides what it looks like:
 
-| Action | Where it goes |
-| --- | --- |
-| Back to the dashboard | the dashboard the signed-in role owns (`roles.js`); the sign-in page when there is no session |
-| Tell us about it | the contact page |
+| Reader | The page | The actions |
+| --- | --- | --- |
+| signed in | inside the normal shell: the bar, the drawer, the language switch | Back to the dashboard (the dashboard the role owns, from `roles.js`), and Tell us about it |
+| no session | on its own: the sign-in screen's backdrop, no bar, no drawer, no sign-out button for a session that does not exist | Go to the sign-in page |
+
+The menu hint and the "tell us about it" link are shown only to a reader with a
+session, because both talk about a menu they would not otherwise have.
 
 The address that failed is printed under the buttons, so a reader who reports it
 can copy it instead of describing it.
@@ -32,6 +32,10 @@ words and the mark.
 Neither page loads a stylesheet or a script: the styles are inline, and the only
 image is the logo in `public/img/fpaus-logo.png`. An error page has to render
 when something else did not.
+
+The 404's main button says **Go to the sign-in page** and points at the app root,
+because that is what a reader with no session meets there; the 500 keeps the
+dashboard wording, since its main button is Try again.
 
 ### Language
 

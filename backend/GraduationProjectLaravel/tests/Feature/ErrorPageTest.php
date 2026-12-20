@@ -24,7 +24,9 @@ class ErrorPageTest extends TestCase
 
         $response->assertNotFound();
         $response->assertSee('That page does not exist');
-        $response->assertSee('Back to the dashboard');
+        // The way back goes to the app root, which is the sign-in page for a
+        // reader who has no session, so the button says that and not "dashboard".
+        $response->assertSee('Go to the sign-in page');
         // The logo is served from the application's own public directory, so
         // the page carries the brand even when the SPA build is the thing that
         // went missing.
@@ -37,7 +39,7 @@ class ErrorPageTest extends TestCase
 
         $response->assertNotFound();
         $response->assertSee('هذه الصفحة غير موجودة');
-        $response->assertSee('العودة إلى لوحة التحكم');
+        $response->assertSee('الانتقال إلى صفحة الدخول');
         $response->assertSee('dir="rtl"', false);
     }
 

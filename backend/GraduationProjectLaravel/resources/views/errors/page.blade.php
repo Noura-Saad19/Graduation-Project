@@ -40,7 +40,7 @@
                 'summary' => "The address you followed is not one of the system's pages. It may have been mistyped, or the page may have been moved.",
                 'hint' => 'The menu lists every page your account can open. If a link inside the system brought you here, send us the address below and we will fix it.',
                 'asked' => 'Address you asked for',
-                'back' => 'Back to the dashboard',
+                'back' => 'Go to the sign-in page',
                 'second' => 'Tell us about it',
             ],
             'ar' => [
@@ -48,7 +48,7 @@
                 'summary' => 'العنوان الذي فتحته ليس من صفحات النظام. قد يكون مكتوباً خطأً، أو تكون الصفحة قد نُقلت.',
                 'hint' => 'القائمة تعرض كل صفحة يستطيع حسابك فتحها. وإذا وصلت إلى هنا من رابط داخل النظام فأرسل إلينا العنوان أدناه حتى نصلحه.',
                 'asked' => 'العنوان المطلوب',
-                'back' => 'العودة إلى لوحة التحكم',
+                'back' => 'الانتقال إلى صفحة الدخول',
                 'second' => 'أبلغنا عن المشكلة',
             ],
         ],
@@ -76,9 +76,10 @@
     $dir = $lang === 'ar' ? 'rtl' : 'ltr';
     $asked = '/'.ltrim(request()->path(), '/');
 
-    // The two things a reader can do about it. A missing page offers the
-    // dashboard and a way to tell us about the link; a fault offers the same
-    // request again and the dashboard behind it.
+    // The two things a reader can do about it. A missing page offers the way
+    // back to the start - the app root, which is the sign-in page for a reader
+    // with no session - and a way to tell us about the link; a fault offers the
+    // same request again and the dashboard behind it.
     $actions = $kind === 'not_found'
         ? [
             ['href' => url('/'), 'label' => $text['back'], 'style' => 'primary'],
