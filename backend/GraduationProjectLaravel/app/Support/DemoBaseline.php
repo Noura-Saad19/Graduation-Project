@@ -130,72 +130,88 @@ class DemoBaseline
     /**
      * Walk the tables and remove what is not in the copy.
      *
+     * The warehouse is large - this installation holds 88,000 exam rows - so
+     * nothing here pulls a table into memory or sends 99,000 keys in one
+     * statement: MySQL refuses a prepared statement with that many placeholders,
+     * and a run that did it would take minutes. Keys are compared as strings, a
+     * chunk at a time, and a row is only written when it actually differs.
+     *
      * @param  array{deleted: int, restored: int, kept: int, skipped: string[]}  $counts
      */
     private static function cleanTables(array &$counts): void
     {
-        $deleted = &$counts['deleted'];
-        $restored = &$counts['restored'];
-        $kept = &$counts['kept'];
-        $skipped = &$counts['skipped'];
-
         foreach (self::TABLES as $table => $key) {
-                if (! self::usable($table, $key)) {
-                    $skipped[] = $table;
+            if (! self::usable($table, $key)) {
+                $counts['skipped'][] = $table;
 
-                    continue;
-                }
+                continue;
+            }
 
-                $known = DB::table('demo_baseline')
-                    ->where('table_name', $table)
-                    ->pluck('payload', 'row_key');
+            $known = [];
 
-                $keys = $known->keys()->map(fn ($value) => (string) $value)->all();
+            foreach (DB::table('demo_baseline')->where('table_name', $table)->pluck('row_key') as $value) {
+                $known[(string) $value] = true;
+            }
 
-                // rows the demo did not ship with. An empty copy means the demo
-                // shipped none of this table, so all of it is a visitor's.
-                $extra = $keys === []
-                    ? DB::table($table)->pluck($key)
-                    : DB::table($table)->whereNotIn($key, $keys)->pluck($key);
+            $present = [];
 
-                foreach ($extra as $value) {
-                    DB::table($table)->where($key, $value)->delete();
-                    $deleted++;
-                }
+            foreach (DB::table($table)->pluck($key) as $value) {
+                $present[] = (string) $value;
+            }
 
-                foreach ($known as $value => $payload) {
-                    $original = json_decode((string) $payload, true);
+            // rows the demo did not ship with. An empty copy means the demo
+            // shipped none of this table, so all of it is a visitor's.
+            $extra = array_values(array_filter($present, fn ($value) => ! isset($known[$value])));
 
-                    if (! is_array($original)) {
-                        continue;
-                    }
+            foreach (array_chunk($extra, 500) as $chunk) {
+                $counts['deleted'] += DB::table($table)->whereIn($key, $chunk)->delete();
+            }
 
-                    $current = DB::table($table)->where($key, $value)->first();
+            DB::table('demo_baseline')->where('table_name', $table)->orderBy('row_key')
+                ->chunk(500, function ($rows) use ($table, $key, &$counts) {
+                    $keys = $rows->pluck('row_key')->map(fn ($value) => (string) $value)->all();
 
-                    if ($current === null) {
-                        DB::table($table)->insert($original);
-                        $restored++;
+                    $current = DB::table($table)->whereIn($key, $keys)->get()
+                        ->keyBy(fn ($row) => (string) $row->{$key});
 
-                        continue;
-                    }
+                    foreach ($rows as $copy) {
+                        $original = json_decode((string) $copy->payload, true);
 
-                    $drifted = false;
+                        if (! is_array($original)) {
+                            continue;
+                        }
 
-                    foreach ($original as $column => $expected) {
-                        if ((string) ($current->{$column} ?? '') !== (string) ($expected ?? '')) {
-                            $drifted = true;
-                            break;
+                        $row = $current->get((string) $copy->row_key);
+
+                        // rows the demo shipped with that are gone are put back
+                        if ($row === null) {
+                            DB::table($table)->insert($original);
+                            $counts['restored']++;
+
+                            continue;
+                        }
+
+                        // and the ones that were changed are written back. A row
+                        // that matches is left alone: rewriting 88,000 rows that
+                        // nobody touched is not a cleanup.
+                        $drifted = false;
+
+                        foreach ($original as $column => $expected) {
+                            if ((string) ($row->{$column} ?? '') !== (string) ($expected ?? '')) {
+                                $drifted = true;
+
+                                break;
+                            }
+                        }
+
+                        if ($drifted) {
+                            DB::table($table)->where($key, $row->{$key})->update($original);
+                            $counts['restored']++;
+                        } else {
+                            $counts['kept']++;
                         }
                     }
-
-                    DB::table($table)->where($key, $value)->update($original);
-
-                    if ($drifted) {
-                        $restored++;
-                    } else {
-                        $kept++;
-                    }
-                }
+                });
         }
     }
 
