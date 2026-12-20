@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# The build's own settings, which are part of the repository: no source maps.
+!frontend/.env.production
 *.sqlite
 *.sqlite-*
 
