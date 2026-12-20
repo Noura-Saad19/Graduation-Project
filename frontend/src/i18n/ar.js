@@ -306,7 +306,7 @@ const ar = {
     'notFound.hint': 'القائمة بجانب هذه الصفحة تعرض كل ما يستطيع حسابك فتحه. وإذا وصلت إلى هنا من رابط داخل النظام فأرسل إلينا العنوان حتى نصلحه.',
     'notFound.contact': 'أبلغنا عن المشكلة',
     'notFound.back': 'رجوع إلى البداية',
-    'notFound.backSignIn': 'رجوع إلى صفحة الدخول',
+    'notFound.backSignIn': 'الرجوع إلى صفحة الدخول',
     'auth.passwordPlaceholder': 'كلمة المرور',
     'auth.email': 'البريد الإلكتروني',
     'auth.password': 'كلمة المرور',
