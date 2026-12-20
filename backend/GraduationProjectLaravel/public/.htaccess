@@ -14,6 +14,12 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # The built UI's own folder is not a page. mod_dir would answer /ui/ with the
+    # folder's index.html, which is the shell with no route behind it and no
+    # session in front of it. It goes to the front controller instead, where the
+    # fallback answers 404. The files inside the folder are untouched.
+    RewriteRule ^ui/?$ index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
