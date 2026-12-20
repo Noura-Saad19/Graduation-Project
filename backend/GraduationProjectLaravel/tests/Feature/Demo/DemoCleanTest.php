@@ -89,6 +89,57 @@ class DemoCleanTest extends TestCase
         $this->assertSame(2, DB::table('departments')->count());
     }
 
+    public function test_a_visitor_row_keyed_by_a_fraction_is_removed(): void
+    {
+        // courses are keyed by a double. Compared as numbers 101.5 is 101, so a
+        // visitor's row would look like the demo's own and survive; compared as
+        // strings it is a key of its own and goes, and the demo's 101 stays.
+        DB::table('courses')->insert(['id' => 101.5, 'name' => 'A course a visitor added', 'credit_hours' => 3]);
+
+        $this->artisan('demo:clean')->assertExitCode(0);
+
+        $this->assertSame(0, DB::table('courses')->where('id', 101.5)->count());
+        $this->assertSame('Databases', DB::table('courses')->where('id', 101)->value('name'));
+    }
+
+    public function test_a_demo_row_keyed_by_a_fraction_is_kept(): void
+    {
+        // The demo's own rows can carry a fractional key. Cast to an integer,
+        // 201.5 becomes 201, which is in no copy: the row would be deleted as a
+        // visitor's and written back as missing on the same run, every run.
+        DB::table('courses')->insert(['id' => 201.5, 'name' => 'A course of the demo', 'credit_hours' => 3]);
+
+        DemoBaseline::capture();
+
+        $result = DemoBaseline::clean();
+
+        $this->assertSame(0, $result['deleted'], 'a row of the demo must not be counted as a visitor\'s');
+        $this->assertSame(0, $result['restored'], 'and it must not be written back every run');
+        $this->assertSame(1, DB::table('courses')->where('id', 201.5)->count());
+    }
+
+    public function test_a_failure_half_way_leaves_the_demo_as_it_was(): void
+    {
+        DB::table('courses')->insert(['id' => 999, 'name' => 'A course a visitor added', 'credit_hours' => 3]);
+        DB::table('departments')->insert(['code' => 99, 'department_name' => 'Visitor department']);
+
+        // departments is walked after courses, so the database refusing this
+        // delete means the course the cleanup already removed has to come back.
+        DB::statement("CREATE TRIGGER demo_clean_failure BEFORE DELETE ON departments BEGIN SELECT RAISE(ABORT, 'the database refused this one'); END");
+
+        try {
+            DemoBaseline::clean();
+            $this->fail('the cleanup was expected to stop on the refused delete');
+        } catch (\Illuminate\Database\QueryException $exception) {
+            $this->assertStringContainsString('refused this one', $exception->getMessage());
+        } finally {
+            DB::statement('DROP TRIGGER IF EXISTS demo_clean_failure');
+        }
+
+        $this->assertSame(1, DB::table('courses')->where('id', 999)->count(), 'the course the cleanup deleted before it failed has to be back');
+        $this->assertTrue(DemoBaseline::exists(), 'a failed run must not lose the copy');
+    }
+
     public function test_it_refuses_without_a_copy_to_compare_against(): void
     {
         DB::table('demo_baseline')->delete();

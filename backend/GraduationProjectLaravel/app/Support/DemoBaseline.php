@@ -107,15 +107,39 @@ class DemoBaseline
      */
     public static function clean(): array
     {
-        $deleted = 0;
-        $restored = 0;
-        $kept = 0;
-        $skipped = [];
+        $counts = ['deleted' => 0, 'restored' => 0, 'kept' => 0, 'skipped' => []];
 
+        // The checks are switched off outside the transaction on purpose: SQLite
+        // ignores the pragma once a transaction is open, and the rows have to go
+        // children first without it.
         Schema::disableForeignKeyConstraints();
 
         try {
-            foreach (self::TABLES as $table => $key) {
+            // One transaction, so a failure on the tenth table leaves the demo as
+            // it was rather than half cleaned.
+            DB::transaction(function () use (&$counts) {
+                self::cleanTables($counts);
+            });
+        } finally {
+            Schema::enableForeignKeyConstraints();
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Walk the tables and remove what is not in the copy.
+     *
+     * @param  array{deleted: int, restored: int, kept: int, skipped: string[]}  $counts
+     */
+    private static function cleanTables(array &$counts): void
+    {
+        $deleted = &$counts['deleted'];
+        $restored = &$counts['restored'];
+        $kept = &$counts['kept'];
+        $skipped = &$counts['skipped'];
+
+        foreach (self::TABLES as $table => $key) {
                 if (! self::usable($table, $key)) {
                     $skipped[] = $table;
 
@@ -172,12 +196,7 @@ class DemoBaseline
                         $kept++;
                     }
                 }
-            }
-        } finally {
-            Schema::enableForeignKeyConstraints();
         }
-
-        return ['deleted' => $deleted, 'restored' => $restored, 'kept' => $kept, 'skipped' => $skipped];
     }
 
     /**
