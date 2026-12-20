@@ -1,49 +1,94 @@
-/* A wrong address, on the same card as the rest of the system. */
+/* A wrong address, as a page of its own.
+ *
+ * It used to be a narrow card at the top of an otherwise empty screen, which
+ * read as an app that had half-loaded. The card now takes the width it is
+ * given and sits in the middle of the column: the mark on one side, the
+ * message and the two ways out on the other, and the address that failed
+ * printed underneath for the message the reader sends us.
+ *
+ * Everything is written in logical properties, so Arabic mirrors by itself -
+ * the mark moves to the right edge without a second set of rules. */
 
 .not-found-page {
-    padding-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    min-height: calc(100dvh - var(--topbar-h) - 7rem);
 }
 
 .not-found {
-    max-width: 40rem;
-    padding: 1.6rem 1.5rem 1.7rem;
-    border: 1px solid #e2e4ee;
+    display: grid;
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.25rem, 3.5vw, 3rem);
+    width: 100%;
+    max-width: 62rem;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+    background-color: #fff;
+    background-image: radial-gradient(120% 90% at 50% 0%, #f5f6ff 0%, rgba(255, 255, 255, 0) 58%);
+    border: 1px solid #e6e8f3;
     border-inline-start: 4px solid #5c66d0;
-    border-radius: 14px;
-    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px -34px rgba(18, 18, 30, 0.45), 0 2px 6px rgba(18, 18, 30, 0.04);
 }
 
+.not-found__art {
+    display: flex;
+    justify-content: center;
+}
+
+.not-found__art-svg {
+    width: 100%;
+    max-width: 17rem;
+    height: auto;
+}
+
+.not-found__body {
+    min-width: 0;
+}
+
+/* The number is the loudest thing on the page and the only place the brand
+   gradient is used: one accent, so it stays an accent. */
 .not-found__code {
-    margin: 0 0 0.35rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #8b90a3;
+    margin: 0 0 0.45rem;
+    font-size: clamp(2.6rem, 5.5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    background-image: linear-gradient(135deg, #4b55bd 0%, #8b8ff0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
 }
 
 .not-found__title {
-    margin: 0 0 0.6rem;
-    font-size: 1.35rem;
-    color: #22252f;
+    margin: 0 0 0.7rem;
+    font-size: clamp(1.4rem, 2.3vw, 1.8rem);
+    line-height: 1.35;
+    color: #12121e;
 }
 
-.not-found__summary,
-.not-found__hint {
+.not-found__summary {
+    max-width: 46ch;
     margin: 0 0 0.6rem;
-    color: #4b5063;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #3d4258;
+}
+
+.not-found__hint {
+    max-width: 52ch;
+    margin: 0 0 1.5rem;
+    font-size: 0.92rem;
     line-height: 1.7;
-}
-
-.not-found__hint {
-    font-size: 0.9rem;
-    color: #6b7080;
+    color: #6d7288;
 }
 
 .not-found__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-block-start: 1.1rem;
 }
 
 .not-found__primary,
@@ -51,63 +96,134 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    padding: 0.6rem 1.3rem;
-    border-radius: 9px;
+    gap: 0.55rem;
+    min-height: 48px;
+    padding: 0.7rem 1.4rem;
+    border-radius: 12px;
+    font-size: 0.95rem;
     font-weight: 600;
     text-decoration: none;
+    transition: transform 120ms ease, box-shadow 160ms ease, background-color 160ms ease,
+        border-color 160ms ease;
 }
 
 .not-found__primary {
-    background: #5c66d0;
+    background-image: linear-gradient(135deg, #5c66d0 0%, #4b55bd 100%);
     color: #fff;
+    box-shadow: 0 12px 24px -14px rgba(92, 102, 208, 0.95);
 }
 
 .not-found__primary:hover {
-    background: #4b55bd;
     color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 16px 28px -14px rgba(92, 102, 208, 1);
 }
 
 .not-found__secondary {
-    border: 1px solid #c9c9d6;
-    color: #3c3f5c;
     background: #fff;
-}
-
-.not-found__secondary:hover {
-    border-color: #5c66d0;
+    border: 1px solid #d5d8e8;
     color: #2f3450;
 }
 
-@media (max-width: 480px) {
-    .not-found {
-        padding: 1.2rem 1rem 1.3rem;
+.not-found__secondary:hover {
+    background: #f8f9ff;
+    border-color: #5c66d0;
+    color: #3c3f5c;
+}
+
+.not-found__primary:focus-visible,
+.not-found__secondary:focus-visible {
+    outline: 3px solid rgba(122, 131, 223, 0.55);
+    outline-offset: 2px;
+}
+
+.not-found__asked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 1.4rem 0 0;
+    padding-block-start: 1.1rem;
+    border-block-start: 1px solid #eef0f8;
+    font-size: 0.85rem;
+    color: #6d7288;
+}
+
+.not-found__asked-path {
+    max-width: 100%;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid #e6e8f3;
+    border-radius: 7px;
+    background: #f5f6fc;
+    color: #3d4258;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+/* Phone and tablet: one column, the mark above the message, both buttons full
+   width so neither is the harder one to hit. */
+@media screen and (max-width: 900px) {
+    .not-found-page {
+        min-height: 0;
+        align-items: flex-start;
     }
 
+    .not-found {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.1rem;
+        padding: 1.5rem 1.15rem 1.75rem;
+        border-radius: 16px;
+        text-align: center;
+    }
+
+    .not-found__art-svg {
+        max-width: 9rem;
+    }
+
+    .not-found__summary,
+    .not-found__hint {
+        margin-inline: auto;
+    }
+
+    .not-found__actions {
+        justify-content: center;
+    }
+
+    .not-found__asked {
+        justify-content: center;
+    }
+}
+
+@media screen and (max-width: 480px) {
     .not-found__actions > * {
         flex: 1 1 100%;
     }
+
+    .not-found__code {
+        font-size: 2.7rem;
+    }
 }
 
-/* Signed out, the 404 is the whole page: the same navy backdrop and card as the
-   sign-in screen, the unit's mark, and one way back. */
-.not-found--standalone {
-    width: min(34rem, 100%);
-    max-width: none;
-    padding: 2.5rem 2rem 2.75rem;
-    border: 0;
-    border-radius: 16px;
-    box-shadow: 0 24px 60px rgba(6, 8, 24, 0.45), 0 2px 6px rgba(6, 8, 24, 0.25);
-    text-align: center;
+@media (prefers-reduced-motion: reduce) {
+    .not-found__primary,
+    .not-found__secondary {
+        transition: none;
+    }
+
+    .not-found__primary:hover {
+        transform: none;
+    }
 }
 
-.not-found__logo {
-    display: block;
-    width: 148px;
-    height: auto;
-    margin: 0 auto 1.25rem;
+/* Signed out, the 404 is the whole page: the same navy backdrop as the sign-in
+   screen, the card centred on it, and one way back. There is no menu behind it
+   to leave room for, so the page takes the height it needs. */
+.not-found-page--standalone {
+    min-height: 0;
+    width: min(62rem, 100%);
 }
 
-.not-found--standalone .not-found__summary {
-    margin-bottom: 1.4rem;
+.not-found-page--standalone .not-found {
+    border-inline-start-width: 1px;
 }
