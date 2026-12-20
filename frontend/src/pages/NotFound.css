@@ -88,3 +88,26 @@
         flex: 1 1 100%;
     }
 }
+
+/* Signed out, the 404 is the whole page: the same navy backdrop and card as the
+   sign-in screen, the unit's mark, and one way back. */
+.not-found--standalone {
+    width: min(34rem, 100%);
+    max-width: none;
+    padding: 2.5rem 2rem 2.75rem;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(6, 8, 24, 0.45), 0 2px 6px rgba(6, 8, 24, 0.25);
+    text-align: center;
+}
+
+.not-found__logo {
+    display: block;
+    width: 148px;
+    height: auto;
+    margin: 0 auto 1.25rem;
+}
+
+.not-found--standalone .not-found__summary {
+    margin-bottom: 1.4rem;
+}

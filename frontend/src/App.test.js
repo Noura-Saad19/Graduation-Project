@@ -20,9 +20,22 @@ test('opens on the sign-in page', () => {
     expect(screen.getByRole('button', {name: 'Sign in'})).toBeInTheDocument();
 });
 
-test('an address the app does not know says so', () => {
+test('an address the app does not know says so, and offers a way back to the sign-in page', () => {
+    localStorage.removeItem('role');
+    renderAt('/no-such-page');
+
+    expect(screen.getByText('That page does not exist')).toBeInTheDocument();
+    expect(screen.getByRole('link', {name: 'Back to the sign in page'})).toBeInTheDocument();
+    // Nobody is signed in, so there is no menu and no sign-out button to offer.
+    expect(screen.queryByText('Sign out')).not.toBeInTheDocument();
+});
+
+test('a signed-in reader who mistypes an address keeps the menu', () => {
+    localStorage.setItem('role', 'qa');
     renderAt('/no-such-page');
 
     expect(screen.getByText('That page does not exist')).toBeInTheDocument();
     expect(screen.getByRole('link', {name: 'Back to the start'})).toBeInTheDocument();
+    expect(screen.getByText('Sign out')).toBeInTheDocument();
+    localStorage.removeItem('role');
 });
